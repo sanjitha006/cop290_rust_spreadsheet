@@ -94,42 +94,45 @@ fn scroll_to(sheet: &mut Spreadsheet, ptr: &str) {
 
 //testcase
 
-// #[derive(Clone)]
-// struct Cell {
-//     is_error: bool,
-//     value: i32,
-// }
+#[derive(Clone)]
+struct Cell {
+    is_error: bool,
+    value: i32,
+    formulae : String,
+}
 
-// struct Spreadsheet {
-//     output_enabled: bool,
-//     scroll_col: usize,
-//     scroll_row: usize,
-//     cols: usize,
-//     rows: usize,
-//     cells: Vec<Vec<Cell>>, 
-// }
+struct Spreadsheet {
+    output_enabled: bool,
+    scroll_col: usize,
+    scroll_row: usize,
+    cols: usize,
+    rows: usize,
+    cells: Vec<Vec<Cell>>, 
+}
 
-// fn main() {
-//     let rows = 100;
-//     let cols = 100;
+fn main() {
+    let rows = 100;
+    let cols = 100;
 
-//     // Initialize all cells with value 0 and is_error as false
-//     let cells = vec![
-//         vec![Cell { is_error: false, value: 0 }; cols];
-//         rows
-//     ];
+    // Initialize all cells with value 0 and is_error as false
+    let cells = vec![
+        vec![Cell { is_error: false, value: 0 }; cols];
+        rows
+    ];
 
-//     let mut sheet = Spreadsheet {
-//         output_enabled: true,
-//         scroll_col: 15,
-//         scroll_row: 15,
-//         cols,
-//         rows,
-//         cells,
-//     };
+    let mut sheet = Spreadsheet {
+        output_enabled: true,
+        scroll_col: 15,
+        scroll_row: 15,
+        cols,
+        rows,
+        cells,
+    };
 
     
-//     scroll_to(&mut sheet,"AA27");
-// }
-
-
+    scroll_to(&mut sheet,"A27");
+    handle_scrolling(&mut sheet,"w");
+    handle_scrolling(&mut sheet,"a");
+    handle_scrolling(&mut sheet,"d");
+    
+}
