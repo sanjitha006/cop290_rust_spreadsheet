@@ -61,6 +61,7 @@ fn find_row_and_column(Spreadsheet: &Spreadsheet, input: &str, v: &mut i32) {
     if(i==l){*v = 0;return;}
     Spreadsheet[r][c].formulae = input[i:l].to_string();
     if (Spreadsheet[r][c].formulae == "") {*v=0;return;}
+    let mut recalc = 0;
     call_by_formulae(Spreadsheet, Spreadsheet[r][c].formulae, v, recalc, &mut r, &mut c);
 }
 
