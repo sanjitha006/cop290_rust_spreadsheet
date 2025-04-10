@@ -1,5 +1,5 @@
 use spreadsheet::Spreadsheet;
-mod formula_1;
+
 // use crate::spreadsheet::Spreadsheet::*; // added to access Spreadsheet type
 use crate::formula_1::*; // allow formula.rs to be used by expression.rs
 use depend::{

@@ -118,7 +118,6 @@ pub fn additionofcellandvalue(
                 sheet.cells[r][c].value = sheet.cells[r1][c1].value + sheet.cells[r2][c2].value;
                 sheet.cells[r][c].is_error = false;
             }
-            }
             *v = 1;
             return;
         }
