@@ -410,5 +410,17 @@ fn call_by_formulae(Spreadsheet: &Spreadsheet, input: &str, v: &mut i3,recalc: &
                 }
             }
         }
+
     }
+    *v = 0;
+    return;
+}
+
+fn calc(sheet: &Spreadsheet, r: i32, c: i32, v: &mut i32, recalc: &mut i32) {
+    let cell = &sheet.cells[r][c];
+    let formulae = &cell.formulae;
+
+    call_by_formulae(sheet, formulae, v, recalc, r, c);
+
+    *v = 1;
 }
