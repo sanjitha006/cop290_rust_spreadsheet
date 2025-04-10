@@ -1,4 +1,8 @@
-fn additionofcellandvalue(sheet: &mut Spreadsheet,r : i32,c: i32,r1: i32,c1: i32,val: i32,v: &mut i32,recalc: &mut i32,) {
+
+use crate::spreadsheet::Spreadsheet;
+use crate::depend; // added depend.rs to formula.rs
+
+pub fn additionofcellandvalue(sheet: &mut Spreadsheet,r : i32,c: i32,r1: i32,c1: i32,val: i32,v: &mut i32,recalc: &mut i32,) {
     if *recalc == 1 {
         if sheet.cells[r1][c1].is_error {
             sheet.cells[r][c].is_error = true;
@@ -42,7 +46,7 @@ fn additionofcellandvalue(sheet: &mut Spreadsheet,r : i32,c: i32,r1: i32,c1: i32
     }
 }
 
-fn additionofvalueandcell(sheet: &mut Spreadsheet, r : i32, c : i32,val : i32 , r : i322, c2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn additionofvalueandcell(sheet: &mut Spreadsheet, r : i32, c : i32,val : i32 , r : i322, c2 : i32,v: &mut i32,recalc: &mut i32){
     if(*recalc==1){
         if(sheet.cells[r2][c2].is_error) sheet.cells[r][c].is_error=true;
         else {sheet.cells[r][c].value = val + sheet.cells[r2][c2].value;sheet.cells[r][c].is_error=false;}
@@ -85,7 +89,7 @@ fn additionofvalueandcell(sheet: &mut Spreadsheet, r : i32, c : i32,val : i32 , 
 }
 
 
-fn additionwithcells(Spreadsheet *sheet, r : i32, c : i32,r : i321, c1 : i32, r : i322, c2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn additionwithcells(Spreadsheet *sheet, r : i32, c : i32,r : i321, c1 : i32, r : i322, c2 : i32,v: &mut i32,recalc: &mut i32){
     if(*recalc==1){
      
         if(sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error) sheet.cells[r][c].is_error=true;
@@ -126,7 +130,7 @@ else {
 return;
 }
 
-fn additionwithvalues(Spreadsheet *sheet, r : i32, c : i32,v1 : i32,v2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn additionwithvalues(Spreadsheet *sheet, r : i32, c : i32,v1 : i32,v2 : i32,v: &mut i32,recalc: &mut i32){
     // int prev_val=sheet.cells[r][c].value;
     sheet.cells[r][c].value = v1+v2;sheet.cells[r][c].is_error=false;
     *v=1;
@@ -141,7 +145,7 @@ fn additionwithvalues(Spreadsheet *sheet, r : i32, c : i32,v1 : i32,v2 : i32,v: 
     return;
 
 }
-fn multiplicationofcellandvalue(Spreadsheet *sheet, r : i32, c : i32, r : i321, c1 : i32,val : i32,v: &mut i32,recalc: &mut i32){
+pub fn multiplicationofcellandvalue(Spreadsheet *sheet, r : i32, c : i32, r : i321, c1 : i32,val : i32,v: &mut i32,recalc: &mut i32){
     if(*recalc==1){
         if(sheet.cells[r1][c1].is_error) sheet.cells[r][c].is_error=true;
         else {sheet.cells[r][c].value = val * sheet.cells[r1][c1].value;sheet.cells[r][c].is_error=false;}
@@ -186,7 +190,7 @@ fn multiplicationofcellandvalue(Spreadsheet *sheet, r : i32, c : i32, r : i321, 
     //update_cell(sheet," 0");
 
 }
-fn multiplicationwithcells(Spreadsheet *sheet, r : i32, c : i32,r : i321, c1 : i32, r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn multiplicationwithcells(Spreadsheet *sheet, r : i32, c : i32,r : i321, c1 : i32, r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
     if(*recalc==1){
         if(sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error ) sheet.cells[r][c].is_error=true;
         else {sheet.cells[r][c].value = (sheet.cells[r1][c1].value) * sheet.cells[r2][c2].value;sheet.cells[r][c].is_error=false;}
@@ -225,7 +229,7 @@ fn multiplicationwithcells(Spreadsheet *sheet, r : i32, c : i32,r : i321, c1 : i
     //update_cell(sheet," 0");
     
 }
-fn multiplicationofvalueandcell(Spreadsheet *sheet, r : i32, c : i32,val : i32 , r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn multiplicationofvalueandcell(Spreadsheet *sheet, r : i32, c : i32,val : i32 , r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
     if(*recalc==1){
         
         if(sheet.cells[r2][c2].is_error) sheet.cells[r][c].is_error=true;
@@ -265,7 +269,7 @@ fn multiplicationofvalueandcell(Spreadsheet *sheet, r : i32, c : i32,val : i32 ,
     //update_cell(sheet," 0");
 
 }
-fn multiplicationwithvalues(Spreadsheet *sheet, r : i32, c : i32,v1 : i32,v2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn multiplicationwithvalues(Spreadsheet *sheet, r : i32, c : i32,v1 : i32,v2 : i32,v: &mut i32,recalc: &mut i32){
     sheet.cells[r][c].value = v1*v2;sheet.cells[r][c].is_error=false;
     *v=1;
     //update_cell(sheet," 0");
@@ -281,7 +285,7 @@ fn multiplicationwithvalues(Spreadsheet *sheet, r : i32, c : i32,v1 : i32,v2 : i
     
 }
 
-fn subtractionwithcells(Spreadsheet *sheet, r : i32, c : i32,r1 : i32, c1 : i32, r2 : i32, c2 : i32,v: &mut i32,int*recalc){
+pub fn subtractionwithcells(Spreadsheet *sheet, r : i32, c : i32,r1 : i32, c1 : i32, r2 : i32, c2 : i32,v: &mut i32,int*recalc){
     if(*recalc==1){
         if(sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error) sheet.cells[r][c].is_error=true;
         else {sheet.cells[r][c].value = sheet.cells[r1][c1].value - sheet.cells[r2][c2].value;sheet.cells[r][c].is_error=false;}
@@ -307,7 +311,7 @@ fn subtractionwithcells(Spreadsheet *sheet, r : i32, c : i32,r1 : i32, c1 : i32,
             else {sheet.cells[r][c].value = sheet.cells[r1][c1].value - sheet.cells[r2][c2].value;sheet.cells[r][c].is_error=false;}
             recalculate(sheet,r,c);
         }else{
-            printf("yescycle\n");
+            // printf("yescycle\n");
             sheet.cells[r][c].adj = old_adj;
             sheet.cells[r][c].radj = old_radj;
             dfs_add_depend(sheet, &sheet.cells[r][c].adj, r, c);
@@ -323,7 +327,7 @@ fn subtractionwithcells(Spreadsheet *sheet, r : i32, c : i32,r1 : i32, c1 : i32,
     //update_cell(sheet," 0");
     
 }
-fn subtractionwithvalues(Spreadsheet *sheet, r : i32, c : i32,v1 : i32,v2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn subtractionwithvalues(Spreadsheet *sheet, r : i32, c : i32,v1 : i32,v2 : i32,v: &mut i32,recalc: &mut i32){
     sheet.cells[r][c].value = v1- v2;sheet.cells[r][c].is_error=false;
     *v=1;
     //update_cell(sheet," 0");
@@ -337,7 +341,7 @@ fn subtractionwithvalues(Spreadsheet *sheet, r : i32, c : i32,v1 : i32,v2 : i32,
     return;
     
 }
-fn subtractionofcellandvalue(Spreadsheet *sheet, r : i32, c : i32, r1 : i32, c1 : i32,val : i32,v: &mut i32,recalc: &mut i32){
+pub fn subtractionofcellandvalue(Spreadsheet *sheet, r : i32, c : i32, r1 : i32, c1 : i32,val : i32,v: &mut i32,recalc: &mut i32){
     
     if(*recalc==1){
         if(sheet.cells[r1][c1].is_error) sheet.cells[r][c].is_error=true;
@@ -374,7 +378,7 @@ fn subtractionofcellandvalue(Spreadsheet *sheet, r : i32, c : i32, r1 : i32, c1 
     return;
     //update_cell(sheet," 0");
 }
-fn subtractionofvalueandcell(Spreadsheet *sheet, r : i32, c : i32,val : i32 , r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn subtractionofvalueandcell(Spreadsheet *sheet, r : i32, c : i32,val : i32 , r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
     if(*recalc==1){
         if(sheet.cells[r2][c2].is_error) sheet.cells[r][c].is_error=true;
         else {sheet.cells[r][c].value = val - sheet.cells[r2][c2].value;sheet.cells[r][c].is_error=false;}
@@ -413,7 +417,7 @@ fn subtractionofvalueandcell(Spreadsheet *sheet, r : i32, c : i32,val : i32 , r2
 }
 
 // update division with checks whether value is not zero or not
-fn divisionwithcells(Spreadsheet *sheet, r : i32, c : i32,r1 : i32, c1 : i32, r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn divisionwithcells(Spreadsheet *sheet, r : i32, c : i32,r1 : i32, c1 : i32, r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
     
     if(*recalc==1){
         if(sheet.cells[r2][c2].value==0 || sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error) sheet.cells[r][c].is_error=true;
@@ -457,7 +461,7 @@ fn divisionwithcells(Spreadsheet *sheet, r : i32, c : i32,r1 : i32, c1 : i32, r2
     //update_cell(sheet," 0");
     
 }
-fn divisionofcellandvalue(Spreadsheet *sheet, r : i32, c : i32, r1 : i32, c1 : i32,val : i32,v: &mut i32,recalc: &mut i32){
+pub fn divisionofcellandvalue(Spreadsheet *sheet, r : i32, c : i32, r1 : i32, c1 : i32,val : i32,v: &mut i32,recalc: &mut i32){
     if(*recalc==1){
         *v=1;
         if(val==0 || sheet.cells[r1][c1].is_error) sheet.cells[r][c].is_error=true; 
@@ -493,10 +497,10 @@ fn divisionofcellandvalue(Spreadsheet *sheet, r : i32, c : i32, r1 : i32, c1 : i
     return;
     //update_cell(sheet," 0");
 }
-fn divisionofvalueandcell(Spreadsheet *sheet, r : i32, c : i32,val : i32 , r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn divisionofvalueandcell(Spreadsheet *sheet, r : i32, c : i32,val : i32 , r2 : i32, c2 : i32,v: &mut i32,recalc: &mut i32){
     
     //update_cell(sheet," 0");
-    printf("value of cell %d\n",sheet.cells[r2][c2].value);
+    // printf("value of cell %d\n",sheet.cells[r2][c2].value);
     if(*recalc==1){
         if(sheet.cells[r2][c2].value==0 || sheet.cells[r2][c2].is_error) {sheet.cells[r][c].is_error=true;}  
         else {sheet.cells[r][c].value = (int)(val/sheet.cells[r2][c2].value);sheet.cells[r][c].is_error=false;}
@@ -532,7 +536,7 @@ fn divisionofvalueandcell(Spreadsheet *sheet, r : i32, c : i32,val : i32 , r2 : 
     return;
     //update_cell(sheet," 0");
 }
-fn divisionofvalues(Spreadsheet *sheet, r : i32,c : i32, v1 : i32,v2 : i32,v: &mut i32,recalc: &mut i32){
+pub fn divisionofvalues(Spreadsheet *sheet, r : i32,c : i32, v1 : i32,v2 : i32,v: &mut i32,recalc: &mut i32){
     if(v2==0) sheet.cells[r][c].is_error=true;
     else {sheet.cells[r][c].value = (int)(v1/v2); sheet.cells[r][c].is_error=false;}
     *v=1;
@@ -547,7 +551,7 @@ fn divisionofvalues(Spreadsheet *sheet, r : i32,c : i32, v1 : i32,v2 : i32,v: &m
     return;
 }
 
-fn assign_value(sheet: &mut Spreadsheet, r: i32, c: i32, val: i32, v: &mut i32, recalc: &mut i32) {
+pub fn assign_value(sheet: &mut Spreadsheet, r: i32, c: i32, val: i32, v: &mut i32, recalc: &mut i32) {
     sheet.cells[r as usize][c as usize].value = val;
     sheet.cells[r as usize][c as usize].is_error = false;
     
@@ -561,7 +565,7 @@ fn assign_value(sheet: &mut Spreadsheet, r: i32, c: i32, val: i32, v: &mut i32, 
     *v = 1;
 }
 
-fn assign_cell(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, v: &mut i32, recalc: &mut i32) {
+pub fn assign_cell(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, v: &mut i32, recalc: &mut i32) {
     if *recalc == 1 {
         if sheet.cells[r1 as usize][c1 as usize].is_error {
             sheet.cells[r as usize][c as usize].is_error = true;
@@ -606,7 +610,7 @@ fn assign_cell(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, v: &mu
     }
 }
 
-fn minimum(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
+pub fn minimum(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
     if r1 > r2 || c1 > c2 {
         *v = 0;
         return;
@@ -704,7 +708,7 @@ fn minimum(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c
         *v = 1;
     }
 }
-fn maximum(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
+pub fn maximum(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
     if r1 > r2 || c1 > c2 {
         *v = 0;
         return;
@@ -797,7 +801,7 @@ fn maximum(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c
         *v = 1;
     }
 }
-fn summation(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
+pub fn summation(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
     if r1 > r2 || c1 > c2 {
         *v = 0;
         return;
@@ -883,7 +887,7 @@ fn summation(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32,
     }
 }
 
-fn average(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
+pub fn average(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
     if r1 > r2 || c1 > c2 {
         *v = 0;
         return;
@@ -972,7 +976,7 @@ fn average(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c
     }
 }
 
-fn stdev(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
+pub fn stdev(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2: i32, v: &mut i32, recalc: &mut i32) {
     if r1 > r2 || c1 > c2 {
         *v = 0;
         return;
@@ -1079,11 +1083,11 @@ fn stdev(sheet: &mut Spreadsheet, r: i32, c: i32, r1: i32, c1: i32, r2: i32, c2:
     }
 }
 
-fn sleep_cell(Spreadsheet *sheet, r : i32, c : i32,r1 : i32,c1 : i32, val : i32,v: &mut i32,recalc: &mut i32) {
+pub fn sleep_cell(Spreadsheet *sheet, r : i32, c : i32,r1 : i32,c1 : i32, val : i32,v: &mut i32,recalc: &mut i32) {
 
-        printf("sleep\n");
+        // printf("sleep\n");
         if (r1 == -1){
-            printf("sleep\n");
+            // printf("sleep\n");
             Sleep(val);
         
         sheet.cells[r][c].value = val;
