@@ -1,6 +1,6 @@
 use crate::spreadsheet::Spreadsheet; // Fixed import for Spreadsheet
 use crate::depend::*; // Import depend.rs functions
-
+use std::collections::BTreeSet;
 pub fn additionofcellandvalue(
     sheet: &mut Spreadsheet,
     r: usize, c: usize,
@@ -53,11 +53,11 @@ pub fn additionofcellandvalue(
 
     pub fn additionofvalueandcell(
         sheet: &mut Spreadsheet,
-        r: i32,
-        c: i32,
+        r: usize,
+        c: usize,
         val: i32,
-        r2: i32,
-        c2: i32,
+        r2: usize,
+        c2: usize,
         v: &mut i32,
         recalc: &mut i32,
     ) {
@@ -342,15 +342,20 @@ pub fn additionofcellandvalue(
     
 
     pub fn subtractionwithcells(
+        // sheet: &mut Spreadsheet,
+        // r: i32,
+        // c: i32,
+        // r1: i32,
+        // c1: i32,
+        // r2: i32,
+        // c2: i32,
+        // v: &mut i32,
+        // recalc: &mut i32,
         sheet: &mut Spreadsheet,
-        r: i32,
-        c: i32,
-        r1: i32,
-        c1: i32,
-        r2: i32,
-        c2: i32,
-        v: &mut i32,
-        recalc: &mut i32,
+        r: usize, c: usize,
+        r1: usize, c1: usize,
+        r2: usize, c2: usize,
+        v: &mut i32, recalc: &mut i32
     ) {
         if *recalc == 1 {
             if sheet.cells[r1 as usize][c1 as usize].is_error || sheet.cells[r2 as usize][c2 as usize].is_error {
@@ -400,13 +405,11 @@ pub fn additionofcellandvalue(
     }
     
     pub fn subtractionwithvalues(
+        
         sheet: &mut Spreadsheet,
-        r: i32,
-        c: i32,
-        v1: i32,
-        v2: i32,
-        v: &mut i32,
-        recalc: &mut i32,
+        r: usize, c: usize,
+        v1: i32, v2: i32,
+        v: &mut i32, recalc: &mut i32
     ) {
         sheet.cells[r as usize][c as usize].value = v1 - v2;
         sheet.cells[r as usize][c as usize].is_error = false;
@@ -423,10 +426,10 @@ pub fn additionofcellandvalue(
     
     pub fn subtractionofcellandvalue(
         sheet: &mut Spreadsheet,
-        r: i32,
-        c: i32,
-        r1: i32,
-        c1: i32,
+        r: usize,
+        c: usize,
+        r1:usize,
+        c1: usize,
         val: i32,
         v: &mut i32,
         recalc: &mut i32,
@@ -475,11 +478,11 @@ pub fn additionofcellandvalue(
     
     pub fn subtractionofvalueandcell(
         sheet: &mut Spreadsheet,
-        r: i32,
-        c: i32,
+        r: usize,
+        c: usize,
         val: i32,
-        r2: i32,
-        c2: i32,
+        r2: usize,
+        c2:usize,
         v: &mut i32,
         recalc: &mut i32,
     ) {
@@ -526,12 +529,17 @@ pub fn additionofcellandvalue(
     }
 
     pub fn divisionwithcells(
+        // sheet: &mut Spreadsheet,
+        // r: i32, c: i32,
+        // r1: i32, c1: i32,
+        // r2: i32, c2: i32,
+        // v: &mut i32,
+        // recalc: &mut i32
         sheet: &mut Spreadsheet,
-        r: i32, c: i32,
-        r1: i32, c1: i32,
-        r2: i32, c2: i32,
-        v: &mut i32,
-        recalc: &mut i32
+        r: usize, c: usize,
+        r1: usize, c1: usize,
+        r2: usize, c2: usize,
+        v: &mut i32, recalc: &mut i32
     ) {
         if *recalc == 1 {
             if sheet.cells[r2 as usize][c2 as usize].value == 0
@@ -593,8 +601,8 @@ pub fn additionofcellandvalue(
     
     pub fn divisionofcellandvalue(
         sheet: &mut Spreadsheet,
-        r: i32, c: i32,
-        r1: i32, c1: i32,
+        r: usize, c: usize,
+        r1: usize, c1: usize,
         val: i32,
         v: &mut i32,
         recalc: &mut i32
@@ -646,9 +654,9 @@ pub fn additionofcellandvalue(
     
     pub fn divisionofvalueandcell(
         sheet: &mut Spreadsheet,
-        r: i32, c: i32,
+        r: usize,c: usize,
         val: i32,
-        r2: i32, c2: i32,
+        r2: usize, c2: usize,
         v: &mut i32,
         recalc: &mut i32
     ) {
@@ -700,11 +708,11 @@ pub fn additionofcellandvalue(
     }
     
     pub fn divisionwithvalues(
+        
         sheet: &mut Spreadsheet,
-        r: i32, c: i32,
+        r: usize, c: usize,
         v1: i32, v2: i32,
-        v: &mut i32,
-        recalc: &mut i32
+        v: &mut i32, recalc: &mut i32
     ) {
         if v2 == 0 {
             sheet.cells[r as usize][c as usize].is_error = true;
@@ -724,7 +732,7 @@ pub fn additionofcellandvalue(
     
     pub fn assignvalue(
         sheet: &mut Spreadsheet,
-        r: i32, c: i32,
+        r: usize, c: usize,
         val: i32,
         v: &mut i32,
         recalc: &mut i32
@@ -745,8 +753,8 @@ pub fn additionofcellandvalue(
     
     pub fn assigncell(
         sheet: &mut Spreadsheet,
-        r: i32, c: i32,
-        r1: i32, c1: i32,
+        r: usize, c: usize,
+        r1: usize, c1: usize,
         v: &mut i32,
         recalc: &mut i32
     ) {
@@ -798,9 +806,9 @@ pub fn additionofcellandvalue(
 
     pub fn minimum(
         sheet: &mut Spreadsheet,
-        r: i32, c: i32,
-        r1: i32, c1: i32,
-        r2: i32, c2: i32,
+        r: usize, c: usize,
+        r1:usize , c1:usize,
+        r2: usize, c2: usize,
         v: &mut i32,
         recalc: &mut i32
     ) {
@@ -894,10 +902,11 @@ pub fn additionofcellandvalue(
     }
 
     pub fn maximum(
+        
         sheet: &mut Spreadsheet,
-        r: i32, c: i32,
-        r1: i32, c1: i32,
-        r2: i32, c2: i32,
+        r: usize, c: usize,
+        r1:usize , c1:usize,
+        r2: usize, c2: usize,
         v: &mut i32,
         recalc: &mut i32
     ) {
@@ -987,9 +996,9 @@ pub fn additionofcellandvalue(
     
     pub fn summation(
         sheet: &mut Spreadsheet,
-        r: i32, c: i32,
-        r1: i32, c1: i32,
-        r2: i32, c2: i32,
+        r: usize, c: usize,
+        r1:usize , c1:usize,
+        r2: usize, c2: usize,
         v: &mut i32,
         recalc: &mut i32
     ) {
@@ -1082,15 +1091,15 @@ use std::time::Duration;
 
 pub fn sleep_cell(
     sheet: &mut Spreadsheet,
-    r: i32,
-    c: i32,
-    r1: i32,
-    c1: i32,
+    r: usize,
+    c: usize,
+    r1: usize,
+    c1: usize,
     val: i32,
     v: &mut i32,
     _recalc: &mut i32,
 ) {
-    if r1 == -1 {
+    if r1 == 0 {
         sleep(Duration::from_millis(val as u64));
         sheet.cells[r as usize][c as usize].value = val;
         *v = 1;
@@ -1110,14 +1119,11 @@ pub fn sleep_cell(
 
 pub fn average(
     sheet: &mut Spreadsheet,
-    r: i32,
-    c: i32,
-    r1: i32,
-    c1: i32,
-    r2: i32,
-    c2: i32,
-    v: &mut i32,
-    recalc: &mut i32,
+        r: usize, c: usize,
+        r1:usize , c1:usize,
+        r2: usize, c2: usize,
+        v: &mut i32,
+        recalc: &mut i32
 ) {
     if r1 > r2 || c1 > c2 {
         *v = 0;
@@ -1208,14 +1214,11 @@ pub fn average(
 
 pub fn stdev(
     sheet: &mut Spreadsheet,
-    r: i32,
-    c: i32,
-    r1: i32,
-    c1: i32,
-    r2: i32,
-    c2: i32,
-    v: &mut i32,
-    recalc: &mut i32,
+        r: usize, c: usize,
+        r1:usize , c1:usize,
+        r2: usize, c2: usize,
+        v: &mut i32,
+        recalc: &mut i32
 ) {
     if r1 > r2 || c1 > c2 {
         *v = 0;

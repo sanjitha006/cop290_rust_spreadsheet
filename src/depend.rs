@@ -70,8 +70,8 @@
 // }
 use std::collections::BTreeSet;
 
-use spreadsheet::Spreadsheet; // fixed scope issue
-
+use crate::spreadsheet::Spreadsheet; // fixed scope issue
+use crate::expression::calc; // fixed scope issue
 pub fn insert(mut set: BTreeSet<(usize, usize)>, r: usize, c: usize) -> BTreeSet<(usize, usize)> {
     set.insert((r, c));
     set
@@ -126,7 +126,7 @@ pub fn dfs_check(sheet: &Spreadsheet, mark: &mut Vec<Vec<bool>>, r: usize, c: us
 
     mark[r][c] = false;
     true
-}
+}   
 
 pub fn check_cycle(sheet: &Spreadsheet, r: usize, c: usize) -> bool {
     let mut mark = vec![vec![false; sheet.cols]; sheet.rows];
@@ -147,15 +147,15 @@ pub fn inorder(
 pub fn recalculate(sheet: &mut Spreadsheet, r: usize, c: usize) {
     let mut mark = vec![vec![false; sheet.cols]; sheet.rows];
     let mut stack = Vec::new();
-
+    let mut v:i32=1;
     let dependents = &sheet.cells[r][c].radj;
     inorder(sheet, dependents, &mut mark, &mut stack);
 
     while let Some((row, col)) = stack.pop() {
-        calc(sheet, row, col);
+        calc(sheet, row, col,&mut v,&mut 1);
     }
 }
 
-pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize) {
-    println!("Recalculating cell ({}, {})", r, c);
-}
+// pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize) {
+//     println!("Recalculating cell ({}, {})", r, c);
+// }

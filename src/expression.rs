@@ -1,25 +1,26 @@
-use spreadsheet::Spreadsheet;
+use crate::spreadsheet::Spreadsheet;
 
 // use crate::spreadsheet::Spreadsheet::*; // added to access Spreadsheet type
 use crate::formula_1::*; // allow formula.rs to be used by expression.rs
-use depend::{
-    check_cycle,
-    recalculate,
-    dfs_add_depend,
-    dfs_remove_depend,
-    delete_node,
-    insert,
-};
+use crate::depend::*;
+// {
+//     check_cycle,
+//     recalculate,
+//     dfs_add_depend,
+//     dfs_remove_depend,
+//     delete_node,
+//     insert,
+// };
 use std::collections::BTreeSet;
 use std::env;
-pub fn find_r_c(i: usize, input: &str) -> Option<(i32, i32, usize)> {
-    let mut r: i32 = 0;
-    let mut c: i32 = 0;
+pub fn find_r_c(i: usize, input: &str) -> Option<(usize,usize, usize)> {
+    let mut r: usize = 0;
+    let mut c: usize = 0;
     let chars: Vec<char> = input.chars().collect();
-    let mut idx = i;
+    let mut idx:usize = i;
     // Parse the uppercase letter part for 'r'
     while idx < chars.len() && chars[idx].is_ascii_uppercase() {
-        c = c * 26 + ((chars[idx] as i32) - ('A' as i32) + 1);
+        c = c * 26 + ((chars[idx] as usize ) - ('A' as usize ) + 1);
         idx += 1;
     }
     if c == 0 {
@@ -28,7 +29,7 @@ pub fn find_r_c(i: usize, input: &str) -> Option<(i32, i32, usize)> {
 
     // Parse the digit part for 'c'
     while idx < chars.len() && chars[idx].is_ascii_digit() {
-        r = r * 10 + ((chars[idx] as i32) - ('0' as i32));
+        r = r * 10 + ((chars[idx] as usize ) - ('0' as usize));
         idx += 1;
     }
 
@@ -53,7 +54,7 @@ pub fn find_val(i: usize, input: &str) -> Option<(i32, usize)> {
     Some((val, idx))
 }
 
-pub fn check(spreadsheet: &Spreadsheet, i: i32, j: i32) -> bool {
+pub fn check(spreadsheet: &Spreadsheet, i:usize, j: usize) -> bool {
     if i < 1 || i > spreadsheet.rows || j < 1 || j > spreadsheet.cols {
         return false;
     }
@@ -62,7 +63,7 @@ pub fn check(spreadsheet: &Spreadsheet, i: i32, j: i32) -> bool {
 
 pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32) {
     let l = input.len();
-    let mut i = 0;
+    let mut i :usize= 0;
     let (r, c, new_i) = match find_r_c(i, input) {
         Some(tuple) => tuple,
         None => { *v = 0; return; },
@@ -78,18 +79,18 @@ pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i
     call_by_formulae(spreadsheet, &spreadsheet.cells[(r-1) as usize][(c-1) as usize].formula, v, &mut recalc, &mut r, &mut c);
 }
 
-pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32, recalc: &mut i32, r: &mut i32, c: &mut i32) {
+pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32, recalc: &mut i32, r: &mut usize, c: &mut usize) {
     let l = input.len();
     let chars: Vec<char> = input.chars().collect();
-    let mut i = 0;
-    let mut val1 = 0;
-    let mut val2 = 0;
-    let mut r1 = 0;
-    let mut c1 = 0;
-    let mut r2 = 0;
-    let mut c2 = 0;
+    let mut i :usize= 0;
+    let mut val1:i32 = 0;
+    let mut val2 :i32= 0;
+    let mut r1:usize = 0;
+    let mut c1:usize = 0;
+    let mut r2 :usize= 0;
+    let mut c2 :usize= 0;
 
-    let mut j = i;
+    let mut j:usize = i;
     if i < l && chars[i].is_ascii_uppercase() {
         let (nr1, nc1, new_i) = match find_r_c(i, input) {
             Some(tuple) => tuple,
@@ -106,7 +107,7 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
             return;
         }
     } else {
-        let mut neg = 1;
+        let mut neg:i32 = 1;
         if i < l && chars[i] == '-' {
             neg = -1;
             i += 1;
@@ -149,7 +150,7 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
         if i != l { *v = 0; return; }
         if !check(spreadsheet, r1, c1) { *v = 0; return; }
         if !check(spreadsheet, r2, c2) { *v = 0; return; }
-        minimum(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, v, recalc);
+        minimum(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1,r2-1,c2-1, v, recalc);
         if *v == 0 { return; }
         *v = 1;
         return;
@@ -264,23 +265,23 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
         if i != l { *v = 0; return; }
         if !check(spreadsheet, r1, c1) { *v = 0; return; }
         if !check(spreadsheet, r2, c2) { *v = 0; return; }
-        count(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, r2 - 1, c2 - 1, v, recalc);
+        sleep_cell(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1,val1, v, recalc);
         if *v == 0 { return; }
         *v = 1;
         return;
     } else {
         while i < l && chars[i].is_ascii_uppercase() {
-            c1 = c1 * 26 + ((chars[i] as i32) - ('A' as i32) + 1);
+            c1 = c1 * 26 + ((chars[i] as usize  - 'A' as usize) as usize )+ 1;
             i += 1;
         }
-        let mut neg1 = 1;
+        let mut neg1:i32 = 1;
         if i < l && chars[i] == '-' {
             neg1 = -1;
             i += 1;
         }
         let mut c1check = i;
         while i < l && chars[i].is_ascii_digit() {
-            r1 = r1 * 10 + ((chars[i] as i32) - ('0' as i32));
+            r1 = r1 * 10 + ((chars[i] as usize - '0' as usize) as usize);
             i += 1;
         }
         if i - c1check == 0 { *v = 0; return; }
@@ -293,17 +294,17 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
         let sign = chars[i];
         i += 1;
         while i < l && chars[i].is_ascii_uppercase() {
-            c2 = c2 * 26 + ((chars[i] as i32) - ('A' as i32) + 1);
+            c2 = c2 * 26 + ((chars[i] as usize) - ('A' as usize))+ 1;
             i += 1;
         }
-        let mut neg2 = 1;
+        let mut neg2 :i32= 1;
         if i < l && chars[i] == '-' {
             neg2 = -1;
             i += 1;
         }
         let mut c2check = i;
         while i < l && chars[i].is_ascii_digit() {
-            r2 = r2 * 10 + ((chars[i] as i32) - ('0' as i32));
+            r2 = r2 * 10 + ((chars[i] as usize) - ('0' as usize)) as usize;
             i += 1;
         }
         if i - c2check == 0 { *v = 0; return; }
@@ -314,19 +315,19 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
         if sign == '+' {
             if c1 == 0 {
                 if c2 == 0 {
-                    additionwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * r1, neg2 * r2, v, recalc);
+                    additionwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 *( r1 as i32), neg2 *(r2 as i32) , v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
                 } else {
-                    additionofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * r1, (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
+                    additionofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 *(r1 as i32), (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
                 }
             } else {
                 if c2 == 0 {
-                    additionofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * r2, v, recalc);
+                    additionofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * (r2 as i32), v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
@@ -341,19 +342,19 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
         if sign == '-' {
             if c1 == 0 {
                 if c2 == 0 {
-                    subtractionwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * r1, neg2 * r2, v, recalc);
+                    subtractionwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), neg2 * (r2 as i32), v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
                 } else {
-                    subtractionofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * r1, (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
+                    subtractionofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
                 }
             } else {
                 if c2 == 0 {
-                    subtractionofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * r2, v, recalc);
+                    subtractionofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 *(r2 as i32), v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
@@ -368,19 +369,19 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
         if sign == '*' {
             if c1 == 0 {
                 if c2 == 0 {
-                    multiplicationwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * r1, neg2 * r2, v, recalc);
+                    multiplicationwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), neg2 * (r2 as i32), v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
                 } else {
-                    multiplicationofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * r1, (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
+                    multiplicationofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
                 }
             } else {
                 if c2 == 0 {
-                    multiplicationofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * r2, v, recalc);
+                    multiplicationofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * (r2 as i32), v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
@@ -395,19 +396,19 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
         if sign == '/' {
             if c1 == 0 {
                 if c2 == 0 {
-                    divisionwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * r1, neg2 * r2, v, recalc);
+                    divisionwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), neg2 * (r2 as i32), v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
                 } else {
-                    divisionofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * r1, (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
+                    divisionofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
                 }
             } else {
                 if c2 == 0 {
-                    divisionofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * r2, v, recalc);
+                    divisionofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * (r2 as i32), v, recalc);
                     if *v == 0 { return; }
                     *v = 1;
                     return;
@@ -424,7 +425,7 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
     return;
 }
 
-pub fn calc(sheet: &mut Spreadsheet, r: i32, c: i32, v: &mut i32, recalc: &mut i32) {
+pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize, v: &mut i32, recalc: &mut i32) {
     let formula = &sheet.cells[r as usize][c as usize].formula;
     call_by_formulae(sheet, formula, v, recalc, &mut (r.clone()), &mut (c.clone()));
     *v = 1;
