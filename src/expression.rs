@@ -76,10 +76,10 @@ pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i
     spreadsheet.cells[(r-1) as usize][(c-1) as usize].formula = input[i..].to_string();
     if spreadsheet.cells[(r-1) as usize][(c-1) as usize].formula.is_empty() { *v = 0; return; }
     let mut recalc = 0;
-    call_by_formulae(spreadsheet, &spreadsheet.cells[(r-1) as usize][(c-1) as usize].formula, v, &mut recalc, &mut r, &mut c);
+    call_by_formulae(spreadsheet, &spreadsheet.cells[(r-1) as usize][(c-1) as usize].formula, v, &mut recalc, & r, & c);
 }
 
-pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32, recalc: &mut i32, r: &mut usize, c: &mut usize) {
+pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32, recalc: &mut i32, r: & usize, c: &usize) {
     let l = input.len();
     let chars: Vec<char> = input.chars().collect();
     let mut i :usize= 0;
@@ -426,7 +426,10 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
 }
 
 pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize, v: &mut i32, recalc: &mut i32) {
-    let formula = &sheet.cells[r as usize][c as usize].formula;
-    call_by_formulae(sheet, formula, v, recalc, &mut (r.clone()), &mut (c.clone()));
+    let formula ;
+    {
+        formula= &sheet.cells[r][c].formula;
+    }
+    call_by_formulae(sheet, formula, v, recalc, & (r.clone()), & (c.clone()));
     *v = 1;
 }

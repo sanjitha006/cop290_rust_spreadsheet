@@ -29,7 +29,8 @@ pub fn additionofcellandvalue(
     root = insert(root, r1, c1);
 
     sheet.cells[r1][c1].radj = insert(sheet.cells[r1][c1].radj.clone(), r, c);
-    sheet.cells[r][c].adj = root.clone();
+    sheet.cells[r][c].adj =root.clone();
+    // .unwrap_or_default();
 
     if check_cycle(sheet, r, c) {
         if sheet.cells[r1][c1].is_error {
@@ -77,11 +78,18 @@ pub fn additionofcellandvalue(
     
             dfs_remove_depend(sheet, &root_depends_on, r, c);
     
-            let mut root = None;
-            root = insert(root, r2, c2);
+            let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+            let updated = match root {
+                Some(set) => insert(set, r2,c2),
+                None => insert(BTreeSet::new(), r2,c2),
+            };
+            root = Some(updated);
             sheet.cells[r2 as usize][c2 as usize].radj =
                 insert(sheet.cells[r2 as usize][c2 as usize].radj.clone(), r, c);
-            sheet.cells[r as usize][c as usize].adj = root.clone();
+            sheet.cells[r as usize][c as usize].adj =root.unwrap_or_default();
+            // .clone();
+            // .unwrap_or_default();
     
             if check_cycle(sheet, r, c) {
                 if sheet.cells[r2 as usize][c2 as usize].is_error {
@@ -133,7 +141,8 @@ pub fn additionofcellandvalue(
     
         sheet.cells[r1][c1].radj = insert(sheet.cells[r1][c1].radj.clone(), r, c);
         sheet.cells[r2][c2].radj = insert(sheet.cells[r2][c2].radj.clone(), r, c);
-        sheet.cells[r][c].adj = root.clone();
+        sheet.cells[r][c].adj =root.clone();
+        // .unwrap_or_default();
     
         if check_cycle(sheet, r, c) {
             if sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error {
@@ -200,7 +209,8 @@ pub fn additionofcellandvalue(
             root = insert(root, r1, c1);
     
             sheet.cells[r1][c1].radj = insert(sheet.cells[r1][c1].radj.clone(), r, c);
-            sheet.cells[r][c].adj = root.clone();
+            sheet.cells[r][c].adj =root.clone();
+            // .unwrap_or_default();
     
             if check_cycle(sheet, r, c) {
                 if sheet.cells[r1][c1].is_error {
@@ -250,7 +260,8 @@ pub fn additionofcellandvalue(
     
             sheet.cells[r1][c1].radj = insert(sheet.cells[r1][c1].radj.clone(), r, c);
             sheet.cells[r2][c2].radj = insert(sheet.cells[r2][c2].radj.clone(), r, c);
-            sheet.cells[r][c].adj = root.clone();
+            sheet.cells[r][c].adj =root.clone();;
+            // .unwrap_or_default();
     
             if check_cycle(sheet, r, c) {
                 if sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error {
@@ -299,7 +310,8 @@ pub fn additionofcellandvalue(
             root = insert(root, r2, c2);
     
             sheet.cells[r2][c2].radj = insert(sheet.cells[r2][c2].radj.clone(), r, c);
-            sheet.cells[r][c].adj = root.clone();
+            sheet.cells[r][c].adj =root.clone();
+            // .unwrap_or_default();
     
             if check_cycle(sheet, r, c) {
                 if sheet.cells[r2][c2].is_error {
@@ -372,15 +384,27 @@ pub fn additionofcellandvalue(
             let root_depends_on = old_adj.clone();
             dfs_remove_depend(sheet, &root_depends_on, r, c);
     
-            let mut root = None;
-            root = insert(root, r1, c1);
-            root = insert(root, r2, c2);
+            // let mut root = None;
+            // root = insert(root, r1, c1);
+            // root = insert(root, r2, c2);
     
+            let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+            let updated = match root {
+                Some(set) => insert(set, r2,c2),
+                None => insert(BTreeSet::new(), r2,c2),
+            };
+            root = Some(updated);
+            let updated = match root {
+                Some(set) => insert(set, r1,c1),
+                None => insert(BTreeSet::new(), r1,c1),
+            };
+            root = Some(updated);
             sheet.cells[r1 as usize][c1 as usize].radj =
                 insert(sheet.cells[r1 as usize][c1 as usize].radj.clone(), r, c);
             sheet.cells[r2 as usize][c2 as usize].radj =
                 insert(sheet.cells[r2 as usize][c2 as usize].radj.clone(), r, c);
-            sheet.cells[r as usize][c as usize].adj = root;
+            sheet.cells[r as usize][c as usize].adj = root.unwrap_or_default();
     
             if check_cycle(sheet, r, c) {
                 if sheet.cells[r1 as usize][c1 as usize].is_error || sheet.cells[r2 as usize][c2 as usize].is_error {
@@ -418,7 +442,7 @@ pub fn additionofcellandvalue(
         if *recalc == 0 {
             let root_depends_on = sheet.cells[r as usize][c as usize].adj.clone();
             dfs_remove_depend(sheet, &root_depends_on, r, c);
-            sheet.cells[r as usize][c as usize].adj = None;
+            sheet.cells[r as usize][c as usize].adj =BTreeSet::new();
             recalculate(sheet, r, c);
             *v = 1;
         }
@@ -449,11 +473,19 @@ pub fn additionofcellandvalue(
             let root_depends_on = old_adj.clone();
             dfs_remove_depend(sheet, &root_depends_on, r, c);
     
-            let mut root = None;
-            root = insert(root, r1, c1);
+            // let mut root = None;
+            // root = insert(root, r1, c1);
+            let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            
+            
+            let updated = match root {
+                Some(set) => insert(set, r1,c1),
+                None => insert(BTreeSet::new(), r1,c1),
+            };
+            root = Some(updated);
             sheet.cells[r1 as usize][c1 as usize].radj =
                 insert(sheet.cells[r1 as usize][c1 as usize].radj.clone(), r, c);
-            sheet.cells[r as usize][c as usize].adj = root;
+            sheet.cells[r as usize][c as usize].adj = root.unwrap_or_default();
     
             if check_cycle(sheet, r, c) {
                 if sheet.cells[r1 as usize][c1 as usize].is_error {
@@ -501,11 +533,17 @@ pub fn additionofcellandvalue(
             let root_depends_on = old_adj.clone();
             dfs_remove_depend(sheet, &root_depends_on, r, c);
     
-            let mut root = None;
-            root = insert(root, r2, c2);
+            let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+            let updated = match root {
+                Some(set) => insert(set, r2,c2),
+                None => insert(BTreeSet::new(), r2,c2),
+            };
+            root = Some(updated);
+           
             sheet.cells[r2 as usize][c2 as usize].radj =
                 insert(sheet.cells[r2 as usize][c2 as usize].radj.clone(), r, c);
-            sheet.cells[r as usize][c as usize].adj = root;
+            sheet.cells[r as usize][c as usize].adj = root.unwrap_or_default();
     
             if check_cycle(sheet, r, c) {
                 if sheet.cells[r2 as usize][c2 as usize].is_error {
@@ -561,10 +599,21 @@ pub fn additionofcellandvalue(
         let root_depends_on = sheet.cells[r as usize][c as usize].adj.clone();
         dfs_remove_depend(sheet, &root_depends_on, r, c);
     
-        let mut root = None;
-        root = insert(root, r1, c1);
-        root = insert(root, r2, c2);
-    
+        // let mut root = None;
+        // root = insert(root, r1, c1);
+        // root = insert(root, r2, c2);
+        let mut root :Option<BTreeSet<(usize, usize)>> = None;
+        // root = insert(root, r2, c2);
+        let updated = match root {
+            Some(set) => insert(set, r2,c2),
+            None => insert(BTreeSet::new(), r2,c2),
+        };
+        root = Some(updated);
+        let updated = match root {
+            Some(set) => insert(set, r1,c1),
+            None => insert(BTreeSet::new(), r1,c1),
+        };
+        root = Some(updated);
         sheet.cells[r2 as usize][c2 as usize].radj = insert(
             sheet.cells[r2 as usize][c2 as usize].radj.clone(), r, c
         );
@@ -572,7 +621,7 @@ pub fn additionofcellandvalue(
             sheet.cells[r1 as usize][c1 as usize].radj.clone(), r, c
         );
     
-        sheet.cells[r as usize][c as usize].adj = root.clone();
+        sheet.cells[r as usize][c as usize].adj =root.unwrap_or_default();
     
         if check_cycle(sheet, r, c) {
             if sheet.cells[r2 as usize][c2 as usize].value == 0
@@ -624,12 +673,18 @@ pub fn additionofcellandvalue(
         let root_depends_on = sheet.cells[r as usize][c as usize].adj.clone();
         dfs_remove_depend(sheet, &root_depends_on, r, c);
     
-        let mut root = None;
-        root = insert(root, r1, c1);
+        let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+            
+            let updated = match root {
+                Some(set) => insert(set, r1,c1),
+                None => insert(BTreeSet::new(), r1,c1),
+            };
+            root = Some(updated);
         sheet.cells[r1 as usize][c1 as usize].radj = insert(
             sheet.cells[r1 as usize][c1 as usize].radj.clone(), r, c
         );
-        sheet.cells[r as usize][c as usize].adj = root;
+        sheet.cells[r as usize][c as usize].adj = root.unwrap_or_default();
     
         if check_cycle(sheet, r, c) {
             if val == 0 || sheet.cells[r1 as usize][c1 as usize].is_error {
@@ -678,12 +733,18 @@ pub fn additionofcellandvalue(
         let root_depends_on = sheet.cells[r as usize][c as usize].adj.clone();
         dfs_remove_depend(sheet, &root_depends_on, r, c);
     
-        let mut root = None;
-        root = insert(root, r2, c2);
+        let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+            let updated = match root {
+                Some(set) => insert(set, r2,c2),
+                None => insert(BTreeSet::new(), r2,c2),
+            };
+            root = Some(updated);
+        
         sheet.cells[r2 as usize][c2 as usize].radj = insert(
             sheet.cells[r2 as usize][c2 as usize].radj.clone(), r, c
         );
-        sheet.cells[r as usize][c as usize].adj = root;
+        sheet.cells[r as usize][c as usize].adj = root.unwrap_or_default();
     
         if check_cycle(sheet, r, c) {
             if sheet.cells[r2 as usize][c2 as usize].value == 0
@@ -725,7 +786,7 @@ pub fn additionofcellandvalue(
         if *recalc == 0 {
             let root_depends_on = sheet.cells[r as usize][c as usize].adj.clone();
             dfs_remove_depend(sheet, &root_depends_on, r, c);
-            sheet.cells[r as usize][c as usize].adj = None;
+            sheet.cells[r as usize][c as usize].adj = BTreeSet::new();
             recalculate(sheet, r, c);
         }
     }
@@ -744,7 +805,7 @@ pub fn additionofcellandvalue(
         if *recalc == 0 {
             let depends_on = cell.adj.clone();
             dfs_remove_depend(sheet, &depends_on, r, c);
-            cell.adj = None;
+            cell.adj = BTreeSet::new();
             recalculate(sheet, r, c);
         }
     
@@ -778,12 +839,18 @@ pub fn additionofcellandvalue(
         let depends_on = target.adj.clone();
         dfs_remove_depend(sheet, &depends_on, r, c);
     
-        let mut root = None;
-        root = insert(root, r1, c1);
+        let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+            
+            let updated = match root {
+                Some(set) => insert(set, r1,c1),
+                None => insert(BTreeSet::new(), r1,c1),
+            };
+            root = Some(updated);
         sheet.cells[r1 as usize][c1 as usize].radj = insert(
             sheet.cells[r1 as usize][c1 as usize].radj.clone(), r, c
         );
-        target.adj = root;
+        target.adj = root.unwrap_or_default();
     
         if check_cycle(sheet, r, c) {
             let source = &sheet.cells[r1 as usize][c1 as usize];
@@ -848,7 +915,9 @@ pub fn additionofcellandvalue(
         let old_radj = target.radj.clone();
         dfs_remove_depend(sheet, &target.adj, r, c);
     
-        let mut root = None;
+        let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+           
         let mut err = false;
         let mut min_val = i32::MAX;
     
@@ -862,7 +931,15 @@ pub fn additionofcellandvalue(
                     min_val = min_val.min(cell.value);
                 }
     
-                root = insert(root, i, j);
+                // root = insert(root, i, j);
+                let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+            let updated = match root {
+                Some(set) => insert(set, i,j),
+                None => insert(BTreeSet::new(), i,j),
+            };
+            root = Some(updated);
+            
                 sheet.cells[i as usize][j as usize].radj = insert(
                     sheet.cells[i as usize][j as usize].radj.clone(),
                     r,
@@ -871,7 +948,7 @@ pub fn additionofcellandvalue(
             }
         }
     
-        target.adj = root;
+        target.adj = root.unwrap_or_default();
     
         if !check_cycle(sheet, r, c) {
             // Cycle detected — rollback
@@ -944,7 +1021,9 @@ pub fn additionofcellandvalue(
         let old_radj = target.radj.clone();
         dfs_remove_depend(sheet, &target.adj, r, c);
     
-        let mut root = None;
+        let mut root :Option<BTreeSet<(usize, usize)>> = None;
+        // root = insert(root, r2, c2);
+        
         let mut err = false;
         let mut max_val = i32::MIN;
     
@@ -957,7 +1036,15 @@ pub fn additionofcellandvalue(
                 if !err {
                     max_val = max_val.max(cell.value);
                 }
-                root = insert(root, i, j);
+                // root = insert(root, i, j);
+                // let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+            let updated = match root {
+                Some(set) => insert(set,i,j),
+                None => insert(BTreeSet::new(), i,j),
+            };
+            root = Some(updated);
+            
                 sheet.cells[i as usize][j as usize].radj = insert(
                     sheet.cells[i as usize][j as usize].radj.clone(),
                     r,
@@ -966,11 +1053,11 @@ pub fn additionofcellandvalue(
             }
         }
     
-        target.adj = root;
+        target.adj = root.unwrap_or_default();
     
         if !check_cycle(sheet, r, c) {
             target.value = prev_val;
-            target.adj = old_adj;
+            target.adj = old_adj.clone();
             target.radj = old_radj;
             dfs_add_depend(sheet, &old_adj, r, c);
     
@@ -1036,7 +1123,9 @@ pub fn additionofcellandvalue(
         let old_radj = target.radj.clone();
         dfs_remove_depend(sheet, &target.adj, r, c);
     
-        let mut root = None;
+        let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            // root = insert(root, r2, c2);
+           
         let mut err = false;
         let mut total: i64 = 0;
     
@@ -1049,7 +1138,12 @@ pub fn additionofcellandvalue(
                 if !err {
                     total += cell.value as i64;
                 }
-                root = insert(root, i, j);
+                // root = insert(root, i, j);
+                let updated = match root {
+                    Some(set) => insert(set,i,j),
+                    None => insert(BTreeSet::new(), i,j),
+                };
+                root = Some(updated);
                 sheet.cells[i as usize][j as usize].radj = insert(
                     sheet.cells[i as usize][j as usize].radj.clone(),
                     r,
@@ -1058,11 +1152,11 @@ pub fn additionofcellandvalue(
             }
         }
     
-        target.adj = root;
+        target.adj = root.unwrap_or_default();
     
         if !check_cycle(sheet, r, c) {
             target.value = prev_val;
-            target.adj = old_adj;
+            target.adj = old_adj.clone();
             target.radj = old_radj;
             dfs_add_depend(sheet, &old_adj, r, c);
     
@@ -1137,7 +1231,7 @@ pub fn average(
         let root_depends_on = sheet.cells[r as usize][c as usize].adj.clone();
         dfs_remove_depend(sheet, &root_depends_on, r, c);
 
-        let mut root = None;
+        let mut root:Option<BTreeSet<(usize,usize)>> = None;
         let mut err = false;
         let mut req: i64 = 0;
         let mut count = 0;
@@ -1150,19 +1244,26 @@ pub fn average(
                 } else {
                     req += cell.value as i64;
                 }
-                root = insert(root, i, j);
+              
+            
+            let updated = match root {
+                Some(set) => insert(set,i,j),
+                None => insert(BTreeSet::new(),i,j),
+            };
+            root = Some(updated);
+            
                 sheet.cells[i as usize][j as usize].radj =
                     insert(sheet.cells[i as usize][j as usize].radj.clone(), r, c);
                 count += 1;
             }
         }
 
-        sheet.cells[r as usize][c as usize].adj = root;
+        sheet.cells[r as usize][c as usize].adj = root.unwrap_or_default();
 
         let has_cycle = check_cycle(sheet, r, c);
         if !has_cycle || count == 0 {
             sheet.cells[r as usize][c as usize].value = prev_val;
-            sheet.cells[r as usize][c as usize].adj = old_adj;
+            sheet.cells[r as usize][c as usize].adj = old_adj.clone();
             sheet.cells[r as usize][c as usize].radj = old_radj;
             dfs_add_depend(sheet, &old_adj, r, c);
             for k in r1..=r2 {
@@ -1236,7 +1337,10 @@ pub fn stdev(
         let root_depends_on = sheet.cells[r as usize][c as usize].adj.clone();
         dfs_remove_depend(sheet, &root_depends_on, r, c);
 
-        let mut root = None;
+        // let mut root = None;
+        let mut root :Option<BTreeSet<(usize, usize)>> = None;
+            
+        // root = Some(updated);
         let mut err = false;
 
         for i in r1..=r2 {
@@ -1249,19 +1353,27 @@ pub fn stdev(
                     sum += val;
                     sum_sq += val * val;
                 }
-                root = insert(root, i, j);
+                // root = insert(root, i, j);
+                
+            // root = insert(root, r2, c2);
+            let updated = match root {
+                Some(set) => insert(set,i,j),
+                None => insert(BTreeSet::new(), i,j),
+            };
+            root = Some(updated);
+            
                 sheet.cells[i as usize][j as usize].radj =
                     insert(sheet.cells[i as usize][j as usize].radj.clone(), r, c);
                 count += 1;
             }
         }
 
-        sheet.cells[r as usize][c as usize].adj = root;
+        sheet.cells[r as usize][c as usize].adj = root.unwrap_or_default();
 
         let has_cycle = check_cycle(sheet, r, c);
         if !has_cycle || count < 2 {
             sheet.cells[r as usize][c as usize].value = prev_val;
-            sheet.cells[r as usize][c as usize].adj = old_adj;
+            sheet.cells[r as usize][c as usize].adj = old_adj.clone();
             sheet.cells[r as usize][c as usize].radj = old_radj;
             dfs_add_depend(sheet, &old_adj, r, c);
             for k in r1..=r2 {
