@@ -13,8 +13,8 @@ pub fn delete_node(set: &mut BTreeSet<(usize, usize)>, r: usize, c: usize) {
 }
 
 pub fn dfs_add_depend(sheet: &mut Spreadsheet, r: usize, c: usize) {
-    let dependents = &sheet.cells[r][c].adj;
-    for &(r1, c1) in dependents {
+    let dependents = sheet.cells[r][c].adj.clone();
+    for &(r1, c1) in dependents.iter() {
         sheet.cells[r1][c1].radj.insert((r, c));
     }
 }
@@ -29,6 +29,13 @@ pub fn dfs_remove_depend(sheet: &mut Spreadsheet, dependents: &BTreeSet<(usize, 
         sheet.cells[r1][c1].radj.remove(&(r, c));
     }
 }
+
+// pub fn dfs_remove_depend(sheet: &mut Spreadsheet, r: usize, c: usize) {
+//     let dependents = sheet.cells[r][c].adj.clone();
+//     for &(r1, c1) in dependents {
+//         sheet.cells[r1][c1].radj.remove(&(r, c));
+//     }
+// }
 
 pub fn dfs_recalc(
     sheet: &Spreadsheet,

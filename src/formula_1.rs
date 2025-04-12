@@ -873,7 +873,7 @@ pub fn additionofcellandvalue(
             // A cycle was detected – rollback to the previous state.
             sheet.cells[r][c].adj = old_adj;
             sheet.cells[r][c].radj = old_radj;
-            dfs_add_depend1(sheet, &sheet.cells[r][c].adj, r, c);
+            dfs_add_depend(sheet, r, c);
             delete_node(&mut sheet.cells[r1][c1].radj, r, c);
             *v = 0;
         }
@@ -949,7 +949,7 @@ pub fn additionofcellandvalue(
             sheet.cells[r][c].value = prev_val;
             sheet.cells[r][c].adj = old_adj.clone();
             sheet.cells[r][c].radj = old_radj;
-            dfs_add_depend1(sheet, &sheet.cells[r][c].adj, r, c);
+            dfs_add_depend(sheet, r, c);
             for i in r1..=r2 {
                 for j in c1..=c2 {
                     delete_node(&mut sheet.cells[i][j].radj, r, c);
@@ -1039,9 +1039,9 @@ pub fn additionofcellandvalue(
         if !check_cycle(sheet, r, c) {
             // Cycle detected — rollback
             sheet.cells[r][c].value = prev_val;
-            sheet.cells[r][c].adj = old_adj.clone();
+            sheet.cells[r][c].adj = old_adj;
             sheet.cells[r][c].radj = old_radj;
-            dfs_add_depend1(sheet, &old_adj, r, c);
+            dfs_add_depend(sheet, r, c);
             for i in r1..=r2 {
                 for j in c1..=c2 {
                     delete_node(&mut sheet.cells[i][j].radj, r, c);
@@ -1137,9 +1137,9 @@ pub fn additionofcellandvalue(
         // If a cycle is detected, restore the old dependencies and value.
         if !check_cycle(sheet, r, c) {
             sheet.cells[r][c].value = prev_val;
-            sheet.cells[r][c].adj = old_adj.clone();
+            sheet.cells[r][c].adj = old_adj;
             sheet.cells[r][c].radj = old_radj;
-            dfs_add_depend1(sheet, &old_adj, r, c);
+            dfs_add_depend(sheet, r, c);
     
             for i in r1..=r2 {
                 for j in c1..=c2 {
@@ -1245,9 +1245,9 @@ pub fn average(
         let has_cycle = check_cycle(sheet, r, c);
         if !has_cycle || count == 0 {
             sheet.cells[r as usize][c as usize].value = prev_val;
-            sheet.cells[r as usize][c as usize].adj = old_adj.clone();
+            sheet.cells[r as usize][c as usize].adj = old_adj;
             sheet.cells[r as usize][c as usize].radj = old_radj;
-            dfs_add_depend1(sheet, &old_adj, r, c);
+            dfs_add_depend(sheet, r, c);
             for k in r1..=r2 {
                 for l in c1..=c2 {
                     delete_node(&mut sheet.cells[k as usize][l as usize].radj, r, c);
@@ -1355,9 +1355,9 @@ pub fn stdev(
         let has_cycle = check_cycle(sheet, r, c);
         if !has_cycle || count < 2 {
             sheet.cells[r as usize][c as usize].value = prev_val;
-            sheet.cells[r as usize][c as usize].adj = old_adj.clone();
+            sheet.cells[r as usize][c as usize].adj = old_adj;
             sheet.cells[r as usize][c as usize].radj = old_radj;
-            dfs_add_depend1(sheet, &old_adj, r, c);
+            dfs_add_depend(sheet, r, c);
             for k in r1..=r2 {
                 for l in c1..=c2 {
                     delete_node(&mut sheet.cells[k as usize][l as usize].radj, r, c);
