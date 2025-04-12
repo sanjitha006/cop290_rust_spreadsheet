@@ -103,8 +103,8 @@ fn main() {
             },
             _ => {
                 find_row_and_column(&mut sheet,&command,&mut v);
-                println!("Unknown command.");
-                v = 0;
+                spreadsheet::display_spreadsheet(&sheet);
+               
             }
         }
         
