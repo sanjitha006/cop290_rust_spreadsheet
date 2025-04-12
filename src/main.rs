@@ -7,7 +7,8 @@ mod formula_1;
 mod expression; // <-- added to link with expression.rs
 mod depend; // <-- added to link with depend.rs
 use std::collections::BTreeSet;
-
+use crate::spreadsheet::Spreadsheet; // fixed scope issue
+use crate::expression::*;
 const MAX_ROWS: i32 = 999;
 const MAX_COLS: i32 = 18278;
 
@@ -58,7 +59,7 @@ fn main() {
     // Initial display
     spreadsheet::display_spreadsheet(&sheet);
     let time_taken = start.elapsed().as_secs_f64();
-    println!("[{:.1}] (ok) > ", time_taken);
+    print!("[{:.1}] (ok) > ", time_taken);
 
     // Interactive command loop (C-style)
     // let mut v = 1;
@@ -101,7 +102,7 @@ fn main() {
                 println!("Output enabled.");
             },
             _ => {
-                // spreadsheet::find_row_and_column(& sheet,&command,&mut v);
+                find_row_and_column(&mut sheet,&command,&mut v);
                 println!("Unknown command.");
                 v = 0;
             }

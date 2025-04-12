@@ -798,15 +798,23 @@ pub fn additionofcellandvalue(
         v: &mut i32,
         recalc: &mut i32
     ) {
-        let cell = &mut sheet.cells[r as usize][c as usize];
-        cell.value = val;
-        cell.is_error = false;
+        // let cell = &mut sheet.cells[r as usize][c as usize];
+        // cell.value = val;
+        // cell.is_error = false;
     
         if *recalc == 0 {
-            let depends_on = cell.adj.clone();
+            let depends_on = &sheet.cells[r as usize][c as usize].adj.clone();
             dfs_remove_depend(sheet, &depends_on, r, c);
+            let cell = &mut sheet.cells[r as usize][c as usize];
+            cell.value = val;
+            cell.is_error = false;
             cell.adj = BTreeSet::new();
             recalculate(sheet, r, c);
+        }
+        else{
+            let cell = &mut sheet.cells[r as usize][c as usize];
+            cell.value = val;
+            cell.is_error = false;
         }
     
         *v = 1;
@@ -918,7 +926,8 @@ pub fn additionofcellandvalue(
         let prev_val = sheet.cells[r][c].value;
         let old_adj = sheet.cells[r][c].adj.clone();
         let old_radj = sheet.cells[r][c].radj.clone();
-        dfs_remove_depend(sheet, &sheet.cells[r][c].adj, r, c);
+        let root_depends_on = sheet.cells[r][c].adj.clone();
+        dfs_remove_depend(sheet, &root_depends_on, r, c);
     
         let mut root: Option<BTreeSet<(usize, usize)>> = None;
         let mut err = false;
@@ -1010,7 +1019,8 @@ pub fn additionofcellandvalue(
         let prev_val = sheet.cells[r][c].value;
         let old_adj = sheet.cells[r][c].adj.clone();
         let old_radj = sheet.cells[r][c].radj.clone();
-        dfs_remove_depend(sheet, &sheet.cells[r][c].adj, r, c);
+        let root_depends_on = sheet.cells[r][c].adj.clone();
+        dfs_remove_depend(sheet, &root_depends_on, r, c);
     
         let mut root: Option<BTreeSet<(usize, usize)>> = None;
         let mut _err = false;
@@ -1105,7 +1115,8 @@ pub fn additionofcellandvalue(
         let prev_val = sheet.cells[r][c].value;
         let old_adj = sheet.cells[r][c].adj.clone();
         let old_radj = sheet.cells[r][c].radj.clone();
-        dfs_remove_depend(sheet, &sheet.cells[r][c].adj, r, c);
+        let root_depends_on = sheet.cells[r][c].adj.clone();
+        dfs_remove_depend(sheet, &root_depends_on, r, c);
     
         let mut root: Option<BTreeSet<(usize, usize)>> = None;
         let mut err = false;
