@@ -43,7 +43,7 @@ pub fn find_val(i: usize, input: &str) -> Option<(i32, usize)> {
     let mut val: i32 = 0;
     let chars: Vec<char> = input.chars().collect();
     let mut idx = i;
-
+    
     // Parse the digit part for 'val'
     while idx < chars.len() && chars[idx].is_ascii_digit() {
         val = val * 10 + ((chars[idx] as i32) - ('0' as i32));
@@ -255,25 +255,39 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, v: &mut i32, recalc: &mut
         *v = 1;
         return;
     } else if i + 6 <= l && &input[i..i+6] == "SLEEP(" {
+        
         i += 6;
+        let mut flag=0;
         let (nr1, nc1, new_i) = match find_r_c(i, input) {
             Some(tuple) => tuple,
-            None => { *v = 0; return; }
+            None => { flag=1;(0,0,0)}
         };
-        r1 = nr1; c1 = nc1; i = new_i;
-        if i < l && input.chars().nth(i) != Some(':') { *v = 0; return; }
-        i += 1;
-        let (nr2, nc2, new_i2) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r2 = nr2; c2 = nc2; i = new_i2;
+        if flag==0{r1 = nr1; c1 = nc1; i = new_i; val1=-10;
+            if !check(spreadsheet, r1, c1) { *v = 0; return; }}
+        
+        if flag==1 {
+            let (val, new_i) = match find_val(i, input) {
+                Some(tuple) => tuple,
+                None => {*v=0;return; }
+            };
+            val1=val;i=new_i;r1=1;c1=1;
+            
+        }
+        // if i < l && input.chars().nth(i) != Some(':') { *v = 0; return; }
+        // i += 1;
+        // let (nr2, nc2, new_i2) = match find_r_c(i, input) {
+        //     Some(tuple) => tuple,
+        //     None => { *v = 0; return; }
+        // };
+        // r2 = nr2; c2 = nc2; i = new_i2;
+        
         if i < l && input.chars().nth(i) != Some(')') { *v = 0; return; }
         i += 1;
         if i != l { *v = 0; return; }
-        if !check(spreadsheet, r1, c1) { *v = 0; return; }
-        if !check(spreadsheet, r2, c2) { *v = 0; return; }
-        sleep_cell(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1,val1, v, recalc);
+       
+       
+        sleep_cell(spreadsheet, *r - 1, *c - 1, r1-1 , c1-1 ,val1, v, recalc);
+        
         if *v == 0 { return; }
         *v = 1;
         return;

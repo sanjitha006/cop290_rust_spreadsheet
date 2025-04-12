@@ -1201,23 +1201,85 @@ pub fn sleep_cell(
     v: &mut i32,
     recalc: &mut i32,) 
     {
-    if r1 == 0 {
-        sleep(Duration::from_millis(val as u64));
-        sheet.cells[r ][c ].value = val;
-        *v = 1;
-        return;
-    } else {
-        if !sheet.cells[r1 ][c1 ].is_error {
-            let sleep_val = sheet.cells[r1 ][c1 ].value;
-            sleep(Duration::from_millis(sleep_val as u64));
-            sheet.cells[r ][c ].value = sleep_val;
-        } else {
-            sheet.cells[r ][c ].is_error = true;
+
+    if *recalc==1 {
+        if val >= 0 {
+            sleep(Duration::from_secs(val as u64));
+            sheet.cells[r][c].value = val;
+            sheet.cells[r][c].is_error = false;
+            *v = 1;
+        } 
+        else {
+            let r1u = r1 as usize;
+            let c1u = c1 as usize;
+            if !sheet.cells[r1u][c1u].is_error {
+                let sleep_val = sheet.cells[r1u][c1u].value;
+                if sleep_val >= 0 {
+                    sleep(Duration::from_secs(sleep_val as u64));
+                }
+                sheet.cells[r][c].value = sleep_val;
+                sheet.cells[r][c].is_error = false;
+            } else {
+                sheet.cells[r][c].is_error = true;
+            }
+            *v = 1;
         }
-        *v = 1;
         return;
     }
-}
+    
+    if(val>=0) {
+        
+        sleep(Duration::from_secs(val as u64));
+        
+        let depends_on = sheet.cells[r][c].adj.clone();
+        dfs_remove_depend(sheet, &depends_on, r, c);
+        sheet.cells[r][c].adj.clear();
+        sheet.cells[r][c].value = val;
+        sheet.cells[r][c].is_error = false;
+        recalculate(sheet, r, c);
+        *v = 1;
+    }
+    else{   // Save old dependencies
+        let old_adj = sheet.cells[r][c].adj.clone();
+        let old_radj = sheet.cells[r][c].radj.clone();
+        let root_depends_on = sheet.cells[r][c].adj.clone();
+        dfs_remove_depend(sheet, &root_depends_on, r, c);
+
+        // Add new dependency
+        let r1u = r1 as usize;
+        let c1u = c1 as usize;
+        let root = insert(BTreeSet::new(), r1u, c1u);
+        sheet.cells[r1u][c1u].radj = insert(sheet.cells[r1u][c1u].radj.clone(), r, c);
+        sheet.cells[r][c].adj = root;
+
+        // Check cycle
+        if check_cycle(sheet, r, c) {
+            if !sheet.cells[r1u][c1u].is_error {
+                let sleep_val = sheet.cells[r1u][c1u].value;
+                if sleep_val > 0 {
+                    sleep(Duration::from_secs(sleep_val as u64));
+                }
+                sheet.cells[r][c].value = sleep_val;
+                sheet.cells[r][c].is_error = false;
+            } else {
+                sheet.cells[r][c].is_error = true;
+            }
+            recalculate(sheet, r, c);
+            *v = 1;
+            return;
+        } 
+
+        else{
+            sheet.cells[r ][c ].adj = old_adj;
+            sheet.cells[r ][c ].radj = old_radj;
+            dfs_add_depend(sheet,r, c);
+            delete_node(&mut sheet.cells[r1 ][c1 ].radj, r, c);
+            *v = 0;
+            return;
+        }
+    } 
+} 
+    
 
 pub fn average(
     sheet: &mut Spreadsheet,
