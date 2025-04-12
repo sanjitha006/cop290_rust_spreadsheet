@@ -43,7 +43,7 @@ pub fn additionofcellandvalue(
     } else {
         sheet.cells[r][c].adj = old_adj;
         sheet.cells[r][c].radj = old_radj;
-        dfs_add_depend(sheet, &sheet.cells[r][c].adj, r, c);
+        dfs_add_depend(sheet,r, c);
         delete_node(&mut sheet.cells[r1][c1].radj, r, c);
         *v = 0;
         return;
@@ -103,7 +103,7 @@ pub fn additionofcellandvalue(
             } else {
                 sheet.cells[r as usize][c as usize].adj = old_adj;
                 sheet.cells[r as usize][c as usize].radj = old_radj;
-                dfs_add_depend(sheet, &sheet.cells[r as usize][c as usize].adj, r, c);
+                dfs_add_depend(sheet,r, c);
                 delete_node(&mut sheet.cells[r2 as usize][c2 as usize].radj, r, c);
                 *v = 0;
                 return;
@@ -155,7 +155,7 @@ pub fn additionofcellandvalue(
         } else {
             sheet.cells[r][c].adj = old_adj;
             sheet.cells[r][c].radj = old_radj;
-            dfs_add_depend(sheet, &sheet.cells[r][c].adj, r, c);
+            dfs_add_depend(sheet, r, c);
             delete_node(&mut sheet.cells[r1][c1].radj, r, c);
             delete_node(&mut sheet.cells[r2][c2].radj, r, c);
             *v = 0;
@@ -223,7 +223,7 @@ pub fn additionofcellandvalue(
             } else {
                 sheet.cells[r][c].adj = old_adj;
                 sheet.cells[r][c].radj = old_radj;
-                dfs_add_depend(sheet, &sheet.cells[r][c].adj, r, c);
+                dfs_add_depend(sheet, r, c);
                 delete_node(&mut sheet.cells[r1][c1].radj, r, c);
                 *v = 0;
                 return;
@@ -260,7 +260,7 @@ pub fn additionofcellandvalue(
     
             sheet.cells[r1][c1].radj = insert(sheet.cells[r1][c1].radj.clone(), r, c);
             sheet.cells[r2][c2].radj = insert(sheet.cells[r2][c2].radj.clone(), r, c);
-            sheet.cells[r][c].adj =root.clone();;
+            sheet.cells[r][c].adj =root.clone();
             // .unwrap_or_default();
     
             if check_cycle(sheet, r, c) {
@@ -274,7 +274,7 @@ pub fn additionofcellandvalue(
             } else {
                 sheet.cells[r][c].adj = old_adj;
                 sheet.cells[r][c].radj = old_radj;
-                dfs_add_depend(sheet, &sheet.cells[r][c].adj, r, c);
+                dfs_add_depend(sheet, r, c);
                 delete_node(&mut sheet.cells[r1][c1].radj, r, c);
                 delete_node(&mut sheet.cells[r2][c2].radj, r, c);
                 *v = 0;
@@ -324,7 +324,7 @@ pub fn additionofcellandvalue(
             } else {
                 sheet.cells[r][c].adj = old_adj;
                 sheet.cells[r][c].radj = old_radj;
-                dfs_add_depend(sheet, &sheet.cells[r][c].adj, r, c);
+                dfs_add_depend(sheet, r, c);
                 delete_node(&mut sheet.cells[r2][c2].radj, r, c);
                 *v = 0;
                 return;
@@ -418,7 +418,7 @@ pub fn additionofcellandvalue(
             } else {
                 sheet.cells[r as usize][c as usize].adj = old_adj;
                 sheet.cells[r as usize][c as usize].radj = old_radj;
-                dfs_add_depend(sheet, &sheet.cells[r as usize][c as usize].adj, r, c);
+                dfs_add_depend(sheet,  r, c);
                 delete_node(&mut sheet.cells[r1 as usize][c1 as usize].radj, r, c);
                 delete_node(&mut sheet.cells[r2 as usize][c2 as usize].radj, r, c);
                 *v = 0;
@@ -499,7 +499,7 @@ pub fn additionofcellandvalue(
             } else {
                 sheet.cells[r as usize][c as usize].adj = old_adj;
                 sheet.cells[r as usize][c as usize].radj = old_radj;
-                dfs_add_depend(sheet, &sheet.cells[r as usize][c as usize].adj, r, c);
+                dfs_add_depend(sheet, r, c);
                 delete_node(&mut sheet.cells[r1 as usize][c1 as usize].radj, r, c);
                 *v = 0;
                 return;
@@ -557,7 +557,7 @@ pub fn additionofcellandvalue(
             } else {
                 sheet.cells[r as usize][c as usize].adj = old_adj;
                 sheet.cells[r as usize][c as usize].radj = old_radj;
-                dfs_add_depend(sheet, &sheet.cells[r as usize][c as usize].adj, r, c);
+                dfs_add_depend(sheet,r, c);
                 delete_node(&mut sheet.cells[r2 as usize][c2 as usize].radj, r, c);
                 *v = 0;
                 return;
@@ -638,7 +638,7 @@ pub fn additionofcellandvalue(
         } else {
             sheet.cells[r as usize][c as usize].adj = old_adj;
             sheet.cells[r as usize][c as usize].radj = old_radj;
-            dfs_add_depend(sheet, &sheet.cells[r as usize][c as usize].adj, r, c);
+            dfs_add_depend(sheet, r, c);
             delete_node(&mut sheet.cells[r1 as usize][c1 as usize].radj, r, c);
             delete_node(&mut sheet.cells[r2 as usize][c2 as usize].radj, r, c);
             *v = 0;
@@ -698,7 +698,7 @@ pub fn additionofcellandvalue(
         } else {
             sheet.cells[r as usize][c as usize].adj = old_adj;
             sheet.cells[r as usize][c as usize].radj = old_radj;
-            dfs_add_depend(sheet, &sheet.cells[r as usize][c as usize].adj, r, c);
+            dfs_add_depend(sheet, r, c);
             delete_node(&mut sheet.cells[r1 as usize][c1 as usize].radj, r, c);
             *v = 0;
             return;
@@ -759,7 +759,7 @@ pub fn additionofcellandvalue(
         } else {
             sheet.cells[r as usize][c as usize].adj = old_adj;
             sheet.cells[r as usize][c as usize].radj = old_radj;
-            dfs_add_depend(sheet, &sheet.cells[r as usize][c as usize].adj, r, c);
+            dfs_add_depend(sheet,r, c);
             delete_node(&mut sheet.cells[r2 as usize][c2 as usize].radj, r, c);
             *v = 0;
             return;
@@ -814,297 +814,280 @@ pub fn additionofcellandvalue(
     
     pub fn assigncell(
         sheet: &mut Spreadsheet,
-        r: usize, c: usize,
-        r1: usize, c1: usize,
+        r: usize,
+        c: usize,
+        r1: usize,
+        c1: usize,
         v: &mut i32,
-        recalc: &mut i32
+        recalc: &mut i32,
     ) {
-        let target = &mut sheet.cells[r as usize][c as usize];
-    
+        // ======= Recalculation Mode =======
         if *recalc == 1 {
-            let source = &sheet.cells[r1 as usize][c1 as usize];
+            let source = &sheet.cells[r1][c1];
             if source.is_error {
-                target.is_error = true;
+                sheet.cells[r][c].is_error = true;
             } else {
-                target.value = source.value;
-                target.is_error = false;
+                sheet.cells[r][c].value = source.value;
+                sheet.cells[r][c].is_error = false;
             }
             *v = 1;
             return;
         }
     
-        let old_adj = target.adj.clone();
-        let old_radj = target.radj.clone();
+        // ======= Assignment Mode =======
+        // Save the old dependency state before changing dependencies.
+        let old_adj = sheet.cells[r][c].adj.clone();
+        let old_radj = sheet.cells[r][c].radj.clone();
     
-        let depends_on = target.adj.clone();
+        // Remove the current cell's dependencies.
+        let depends_on = sheet.cells[r][c].adj.clone();
         dfs_remove_depend(sheet, &depends_on, r, c);
     
-        let mut root :Option<BTreeSet<(usize, usize)>> = None;
-            // root = insert(root, r2, c2);
-            
-            let updated = match root {
-                Some(set) => insert(set, r1,c1),
-                None => insert(BTreeSet::new(), r1,c1),
-            };
-            root = Some(updated);
-        sheet.cells[r1 as usize][c1 as usize].radj = insert(
-            sheet.cells[r1 as usize][c1 as usize].radj.clone(), r, c
-        );
-        target.adj = root.unwrap_or_default();
+        // Build the new dependency set.
+        let mut root: Option<BTreeSet<(usize, usize)>> = None;
+        let updated = match root {
+            Some(set) => insert(set, r1, c1),
+            None => insert(BTreeSet::new(), r1, c1),
+        };
+        root = Some(updated);
     
+        // Update the reverse dependency list of the source cell.
+        sheet.cells[r1][c1].radj =
+            insert(sheet.cells[r1][c1].radj.clone(), r, c);
+    
+        // Assign the newly built dependency set to the cell.
+        sheet.cells[r][c].adj = root.unwrap_or_default();
+    
+        // Check for cycles after updating dependencies.
         if check_cycle(sheet, r, c) {
-            let source = &sheet.cells[r1 as usize][c1 as usize];
+            let source = &sheet.cells[r1][c1];
             if source.is_error {
-                target.is_error = true;
+                sheet.cells[r][c].is_error = true;
             } else {
-                target.value = source.value;
-                target.is_error = false;
+                sheet.cells[r][c].value = source.value;
+                sheet.cells[r][c].is_error = false;
             }
             recalculate(sheet, r, c);
             *v = 1;
         } else {
-            target.adj = old_adj;
-            target.radj = old_radj;
-            dfs_add_depend(sheet, &target.adj, r, c);
-            delete_node(&mut sheet.cells[r1 as usize][c1 as usize].radj, r, c);
+            // A cycle was detected – rollback to the previous state.
+            sheet.cells[r][c].adj = old_adj;
+            sheet.cells[r][c].radj = old_radj;
+            dfs_add_depend1(sheet, &sheet.cells[r][c].adj, r, c);
+            delete_node(&mut sheet.cells[r1][c1].radj, r, c);
             *v = 0;
         }
     }
-
     pub fn minimum(
         sheet: &mut Spreadsheet,
-        r: usize, c: usize,
-        r1:usize , c1:usize,
-        r2: usize, c2: usize,
+        r: usize,
+        c: usize,
+        r1: usize,
+        c1: usize,
+        r2: usize,
+        c2: usize,
         v: &mut i32,
-        recalc: &mut i32
+        recalc: &mut i32,
     ) {
         if r1 > r2 || c1 > c2 {
             *v = 0;
             return;
         }
     
-        let target = &mut sheet.cells[r as usize][c as usize];
-    
-        // ========== Recalculation Mode ==========
+        // ======= Recalculation Mode =======
         if *recalc == 1 {
-            let mut err = false;
             let mut min_val = i32::MAX;
-    
             for i in r1..=r2 {
                 for j in c1..=c2 {
-                    let cell = &sheet.cells[i as usize][j as usize];
+                    let cell = &sheet.cells[i][j];
                     if cell.is_error {
-                        target.is_error = true;
+                        sheet.cells[r][c].is_error = true;
                         *v = 1;
                         return;
                     }
                     min_val = min_val.min(cell.value);
                 }
             }
-    
-            target.value = min_val;
-            target.is_error = false;
+            sheet.cells[r][c].value = min_val;
+            sheet.cells[r][c].is_error = false;
             *v = 1;
             return;
         }
     
-        // ========== Assignment Mode ==========
-        let prev_val = target.value;
-        let old_adj = target.adj.clone();
-        let old_radj = target.radj.clone();
-        dfs_remove_depend(sheet, &target.adj, r, c);
+        // ======= Assignment Mode =======
+        let prev_val = sheet.cells[r][c].value;
+        let old_adj = sheet.cells[r][c].adj.clone();
+        let old_radj = sheet.cells[r][c].radj.clone();
+        dfs_remove_depend(sheet, &sheet.cells[r][c].adj, r, c);
     
-        let mut root :Option<BTreeSet<(usize, usize)>> = None;
-            // root = insert(root, r2, c2);
-           
+        let mut root: Option<BTreeSet<(usize, usize)>> = None;
         let mut err = false;
         let mut min_val = i32::MAX;
     
         for i in r1..=r2 {
             for j in c1..=c2 {
-                let cell = &sheet.cells[i as usize][j as usize];
+                let cell = &sheet.cells[i][j];
                 if cell.is_error {
                     err = true;
                 }
                 if !err {
                     min_val = min_val.min(cell.value);
                 }
-    
-                // root = insert(root, i, j);
-                let mut root :Option<BTreeSet<(usize, usize)>> = None;
-            // root = insert(root, r2, c2);
-            let updated = match root {
-                Some(set) => insert(set, i,j),
-                None => insert(BTreeSet::new(), i,j),
-            };
-            root = Some(updated);
-            
-                sheet.cells[i as usize][j as usize].radj = insert(
-                    sheet.cells[i as usize][j as usize].radj.clone(),
-                    r,
-                    c
-                );
+                root = Some(match root {
+                    Some(set) => insert(set, i, j),
+                    None => insert(BTreeSet::new(), i, j),
+                });
+                sheet.cells[i][j].radj =
+                    insert(sheet.cells[i][j].radj.clone(), r, c);
             }
         }
     
-        target.adj = root.unwrap_or_default();
+        sheet.cells[r][c].adj = root.unwrap_or_default();
     
         if !check_cycle(sheet, r, c) {
-            // Cycle detected — rollback
-            target.value = prev_val;
-            target.adj = old_adj;
-            target.radj = old_radj;
-            dfs_add_depend(sheet, &target.adj, r, c);
-    
+            // Cycle detected—rollback
+            sheet.cells[r][c].value = prev_val;
+            sheet.cells[r][c].adj = old_adj.clone();
+            sheet.cells[r][c].radj = old_radj;
+            dfs_add_depend1(sheet, &sheet.cells[r][c].adj, r, c);
             for i in r1..=r2 {
                 for j in c1..=c2 {
-                    delete_node(&mut sheet.cells[i as usize][j as usize].radj, r, c);
+                    delete_node(&mut sheet.cells[i][j].radj, r, c);
                 }
             }
-    
             *v = 0;
             return;
         }
     
-        // No cycle — update value or mark error
+        // Update the current cell based on error state
         if err {
-            target.is_error = true;
+            sheet.cells[r][c].is_error = true;
         } else {
-            target.value = min_val;
-            target.is_error = false;
+            sheet.cells[r][c].value = min_val;
+            sheet.cells[r][c].is_error = false;
         }
-    
         *v = 1;
     }
+    
 
     pub fn maximum(
-        
         sheet: &mut Spreadsheet,
-        r: usize, c: usize,
-        r1:usize , c1:usize,
-        r2: usize, c2: usize,
+        r: usize,
+        c: usize,
+        r1: usize,
+        c1: usize,
+        r2: usize,
+        c2: usize,
         v: &mut i32,
-        recalc: &mut i32
+        recalc: &mut i32,
     ) {
         if r1 > r2 || c1 > c2 {
             *v = 0;
             return;
         }
     
-        let target = &mut sheet.cells[r as usize][c as usize];
-    
+        // ======= Recalculation Mode =======
         if *recalc == 1 {
-            let mut err = false;
             let mut max_val = i32::MIN;
-    
             for i in r1..=r2 {
                 for j in c1..=c2 {
-                    let cell = &sheet.cells[i as usize][j as usize];
+                    let cell = &sheet.cells[i][j];
                     if cell.is_error {
-                        target.is_error = true;
+                        sheet.cells[r][c].is_error = true;
                         *v = 1;
                         return;
                     }
                     max_val = max_val.max(cell.value);
                 }
             }
-    
-            target.value = max_val;
-            target.is_error = false;
+            sheet.cells[r][c].value = max_val;
+            sheet.cells[r][c].is_error = false;
             *v = 1;
             return;
         }
     
-        let prev_val = target.value;
-        let old_adj = target.adj.clone();
-        let old_radj = target.radj.clone();
-        dfs_remove_depend(sheet, &target.adj, r, c);
+        // ======= Assignment Mode =======
+        let prev_val = sheet.cells[r][c].value;
+        let old_adj = sheet.cells[r][c].adj.clone();
+        let old_radj = sheet.cells[r][c].radj.clone();
+        dfs_remove_depend(sheet, &sheet.cells[r][c].adj, r, c);
     
-        let mut root :Option<BTreeSet<(usize, usize)>> = None;
-        // root = insert(root, r2, c2);
-        
-        let mut err = false;
+        let mut root: Option<BTreeSet<(usize, usize)>> = None;
+        let mut _err = false;
         let mut max_val = i32::MIN;
     
         for i in r1..=r2 {
             for j in c1..=c2 {
-                let cell = &sheet.cells[i as usize][j as usize];
+                let cell = &sheet.cells[i][j];
                 if cell.is_error {
-                    err = true;
+                    _err = true;
                 }
-                if !err {
+                if !_err {
                     max_val = max_val.max(cell.value);
                 }
-                // root = insert(root, i, j);
-                // let mut root :Option<BTreeSet<(usize, usize)>> = None;
-            // root = insert(root, r2, c2);
-            let updated = match root {
-                Some(set) => insert(set,i,j),
-                None => insert(BTreeSet::new(), i,j),
-            };
-            root = Some(updated);
-            
-                sheet.cells[i as usize][j as usize].radj = insert(
-                    sheet.cells[i as usize][j as usize].radj.clone(),
-                    r,
-                    c,
-                );
+                root = Some(match root {
+                    Some(set) => insert(set, i, j),
+                    None => insert(BTreeSet::new(), i, j),
+                });
+                sheet.cells[i][j].radj =
+                    insert(sheet.cells[i][j].radj.clone(), r, c);
             }
         }
     
-        target.adj = root.unwrap_or_default();
+        sheet.cells[r][c].adj = root.unwrap_or_default();
     
         if !check_cycle(sheet, r, c) {
-            target.value = prev_val;
-            target.adj = old_adj.clone();
-            target.radj = old_radj;
-            dfs_add_depend(sheet, &old_adj, r, c);
-    
+            // Cycle detected — rollback
+            sheet.cells[r][c].value = prev_val;
+            sheet.cells[r][c].adj = old_adj.clone();
+            sheet.cells[r][c].radj = old_radj;
+            dfs_add_depend1(sheet, &old_adj, r, c);
             for i in r1..=r2 {
                 for j in c1..=c2 {
-                    delete_node(&mut sheet.cells[i as usize][j as usize].radj, r, c);
+                    delete_node(&mut sheet.cells[i][j].radj, r, c);
                 }
             }
             *v = 0;
             return;
         }
     
-        if err {
-            target.is_error = true;
+        // Update the current cell based on error state
+        if _err {
+            sheet.cells[r][c].is_error = true;
         } else {
-            target.value = max_val;
-            target.is_error = false;
+            sheet.cells[r][c].value = max_val;
+            sheet.cells[r][c].is_error = false;
         }
     
         recalculate(sheet, r, c);
         *v = 1;
     }
     
+    
     pub fn summation(
         sheet: &mut Spreadsheet,
-        r: usize, c: usize,
-        r1:usize , c1:usize,
-        r2: usize, c2: usize,
+        r: usize,
+        c: usize,
+        r1: usize,
+        c1: usize,
+        r2: usize,
+        c2: usize,
         v: &mut i32,
-        recalc: &mut i32
+        recalc: &mut i32,
     ) {
         if r1 > r2 || c1 > c2 {
             *v = 0;
             return;
         }
     
-        let target = &mut sheet.cells[r as usize][c as usize];
-    
+        // If we are recalculating, simply iterate and sum up the values.
         if *recalc == 1 {
-            let mut err = false;
             let mut total: i64 = 0;
-    
             for i in r1..=r2 {
                 for j in c1..=c2 {
-                    let cell = &sheet.cells[i as usize][j as usize];
+                    let cell = &sheet.cells[i][j];
                     if cell.is_error {
-                        target.is_error = true;
+                        sheet.cells[r][c].is_error = true;
                         *v = 1;
                         return;
                     }
@@ -1112,74 +1095,73 @@ pub fn additionofcellandvalue(
                 }
             }
     
-            target.value = total as i32;
-            target.is_error = false;
+            sheet.cells[r][c].value = total as i32;
+            sheet.cells[r][c].is_error = false;
             *v = 1;
             return;
         }
     
-        let prev_val = target.value;
-        let old_adj = target.adj.clone();
-        let old_radj = target.radj.clone();
-        dfs_remove_depend(sheet, &target.adj, r, c);
+        // Save previous cell values and dependency information.
+        let prev_val = sheet.cells[r][c].value;
+        let old_adj = sheet.cells[r][c].adj.clone();
+        let old_radj = sheet.cells[r][c].radj.clone();
+        dfs_remove_depend(sheet, &sheet.cells[r][c].adj, r, c);
     
-        let mut root :Option<BTreeSet<(usize, usize)>> = None;
-            // root = insert(root, r2, c2);
-           
+        let mut root: Option<BTreeSet<(usize, usize)>> = None;
         let mut err = false;
         let mut total: i64 = 0;
     
+        // Iterate over the region and update the dependency graph.
         for i in r1..=r2 {
             for j in c1..=c2 {
-                let cell = &sheet.cells[i as usize][j as usize];
+                let cell = &sheet.cells[i][j];
                 if cell.is_error {
                     err = true;
                 }
                 if !err {
                     total += cell.value as i64;
                 }
-                // root = insert(root, i, j);
-                let updated = match root {
-                    Some(set) => insert(set,i,j),
-                    None => insert(BTreeSet::new(), i,j),
-                };
-                root = Some(updated);
-                sheet.cells[i as usize][j as usize].radj = insert(
-                    sheet.cells[i as usize][j as usize].radj.clone(),
-                    r,
-                    c,
-                );
+                root = Some(match root {
+                    Some(set) => insert(set, i, j),
+                    None => insert(BTreeSet::new(), i, j),
+                });
+    
+                sheet.cells[i][j].radj =
+                    insert(sheet.cells[i][j].radj.clone(), r, c);
             }
         }
     
-        target.adj = root.unwrap_or_default();
+        // Update the cell at (r, c) with the new adjacency set.
+        sheet.cells[r][c].adj = root.unwrap_or_default();
     
+        // If a cycle is detected, restore the old dependencies and value.
         if !check_cycle(sheet, r, c) {
-            target.value = prev_val;
-            target.adj = old_adj.clone();
-            target.radj = old_radj;
-            dfs_add_depend(sheet, &old_adj, r, c);
+            sheet.cells[r][c].value = prev_val;
+            sheet.cells[r][c].adj = old_adj.clone();
+            sheet.cells[r][c].radj = old_radj;
+            dfs_add_depend1(sheet, &old_adj, r, c);
     
             for i in r1..=r2 {
                 for j in c1..=c2 {
-                    delete_node(&mut sheet.cells[i as usize][j as usize].radj, r, c);
+                    delete_node(&mut sheet.cells[i][j].radj, r, c);
                 }
             }
             *v = 0;
             return;
         }
     
+        // Update the cell error state and value depending on whether an error occurred
         if err {
-            target.is_error = true;
+            sheet.cells[r][c].is_error = true;
         } else {
-            target.value = total as i32;
-            target.is_error = false;
+            sheet.cells[r][c].value = total as i32;
+            sheet.cells[r][c].is_error = false;
         }
     
         recalculate(sheet, r, c);
         *v = 1;
     }
-
+    
     use std::thread::sleep;
 use std::time::Duration;
 
@@ -1265,7 +1247,7 @@ pub fn average(
             sheet.cells[r as usize][c as usize].value = prev_val;
             sheet.cells[r as usize][c as usize].adj = old_adj.clone();
             sheet.cells[r as usize][c as usize].radj = old_radj;
-            dfs_add_depend(sheet, &old_adj, r, c);
+            dfs_add_depend1(sheet, &old_adj, r, c);
             for k in r1..=r2 {
                 for l in c1..=c2 {
                     delete_node(&mut sheet.cells[k as usize][l as usize].radj, r, c);
@@ -1375,7 +1357,7 @@ pub fn stdev(
             sheet.cells[r as usize][c as usize].value = prev_val;
             sheet.cells[r as usize][c as usize].adj = old_adj.clone();
             sheet.cells[r as usize][c as usize].radj = old_radj;
-            dfs_add_depend(sheet, &old_adj, r, c);
+            dfs_add_depend1(sheet, &old_adj, r, c);
             for k in r1..=r2 {
                 for l in c1..=c2 {
                     delete_node(&mut sheet.cells[k as usize][l as usize].radj, r, c);

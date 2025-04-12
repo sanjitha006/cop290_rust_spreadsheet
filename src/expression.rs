@@ -2,7 +2,7 @@ use crate::spreadsheet::Spreadsheet;
 
 // use crate::spreadsheet::Spreadsheet::*; // added to access Spreadsheet type
 use crate::formula_1::*; // allow formula.rs to be used by expression.rs
-use crate::depend::*;
+// use crate::depend::*;
 // {
 //     check_cycle,
 //     recalculate,
@@ -11,8 +11,8 @@ use crate::depend::*;
 //     delete_node,
 //     insert,
 // };
-use std::collections::BTreeSet;
-use std::env;
+// use std::collections::BTreeSet;
+// use std::env;
 pub fn find_r_c(i: usize, input: &str) -> Option<(usize,usize, usize)> {
     let mut r: usize = 0;
     let mut c: usize = 0;
@@ -76,11 +76,13 @@ pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i
     spreadsheet.cells[(r-1) as usize][(c-1) as usize].formula = input[i..].to_string();
     if spreadsheet.cells[(r-1) as usize][(c-1) as usize].formula.is_empty() { *v = 0; return; }
     let mut recalc = 0;
-    call_by_formulae(spreadsheet, &spreadsheet.cells[(r-1) as usize][(c-1) as usize].formula, v, &mut recalc, & r, & c);
+    call_by_formulae(spreadsheet, v, &mut recalc, & r, & c);
 }
 
-pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32, recalc: &mut i32, r: & usize, c: &usize) {
+pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, v: &mut i32, recalc: &mut i32, r: & usize, c: &usize) {
+    let input = &spreadsheet.cells[*r - 1][*c - 1].formula;
     let l = input.len();
+    
     let chars: Vec<char> = input.chars().collect();
     let mut i :usize= 0;
     let mut val1:i32 = 0;
@@ -426,10 +428,7 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32,
 }
 
 pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize, v: &mut i32, recalc: &mut i32) {
-    let formula ;
-    {
-        formula= &sheet.cells[r][c].formula;
-    }
-    call_by_formulae(sheet, formula, v, recalc, & (r.clone()), & (c.clone()));
+    
+    call_by_formulae(sheet, v, recalc, & (r.clone()), & (c.clone()));
     *v = 1;
 }

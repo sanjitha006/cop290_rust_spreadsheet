@@ -61,11 +61,11 @@ fn main() {
     println!("[{:.1}] (ok) > ", time_taken);
 
     // Interactive command loop (C-style)
-    let mut v = 1;
+    // let mut v = 1;
     loop {
         // Display prompt based on v's value
         
-        v = 1; // restore v
+        let mut v = 1; // restore v
         io::stdout().flush().unwrap();
         
         let mut command = String::new();
