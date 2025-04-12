@@ -27,7 +27,6 @@ pub fn find_r_c(i: usize, input: &str) -> Option<(usize,usize, usize)> {
         return None;
     }
 
-    // Parse the digit part for 'c'
     while idx < chars.len() && chars[idx].is_ascii_digit() {
         r = r * 10 + ((chars[idx] as usize ) - ('0' as usize));
         idx += 1;
@@ -68,7 +67,7 @@ pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i
         Some(tuple) => tuple,
         None => { *v = 0; return; },
     };
-    i = new_i;
+   i = new_i;
     if input.chars().nth(i) != Some('=') { *v = 0; return; }
     i += 1;
     if !check(spreadsheet, r, c) { *v = 0; return; }
@@ -123,7 +122,7 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, v: &mut i32, recalc: &mut
         i = new_i;
         if i == l {
             if !check(spreadsheet, *r, *c) { *v = 0; return; }
-            assignvalue(spreadsheet, (*c - 1) as usize, (*r - 1) as usize, neg * val1, v, recalc);
+            assignvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg * val1, v, recalc);
             if *v == 0 { return; }
             *v = 1;
             return;
@@ -429,6 +428,6 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, v: &mut i32, recalc: &mut
 
 pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize, v: &mut i32, recalc: &mut i32) {
     
-    call_by_formulae(sheet, v, recalc, & (r.clone()), & (c.clone()));
+    call_by_formulae(sheet, v, recalc, & ((r.clone())+1), & ((c.clone())+1));
     *v = 1;
 }
