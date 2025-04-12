@@ -93,39 +93,46 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet, v: &mut i32, recalc: &mut
 
     let mut j:usize = i;
     if i < l && chars[i].is_ascii_uppercase() {
+        let mut flag=0; //if min max...flag=1... none case will be matched
         let (nr1, nc1, new_i) = match find_r_c(i, input) {
             Some(tuple) => tuple,
-            None => { *v = 0; return; }
+            None => {flag=1; (0,0,0) }
         };
-        r1 = nr1;
-        c1 = nc1;
-        i = new_i;
-        if i == l {
-            if !check(spreadsheet, r1, c1) { *v = 0; return; }
-            assigncell(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, v, recalc);
-            if *v == 0 { return; }
-            *v = 1;
-            return;
+        if(flag==0){
+            r1 = nr1;
+            c1 = nc1;
+            i = new_i;
+            if i == l {
+                if !check(spreadsheet, r1, c1) { *v = 0; return; }
+                assigncell(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, v, recalc);
+                if *v == 0 { return; }
+                *v = 1;
+                return;
+            }
         }
-    } else {
+    } 
+    else {
         let mut neg:i32 = 1;
         if i < l && chars[i] == '-' {
             neg = -1;
             i += 1;
         }
         if i == l { *v = 0; return; }
+        let mut flag=0;
         let (val, new_i) = match find_val(i, input) {
             Some(tuple) => tuple,
-            None => { *v = 0; return; }
+            None => {flag=1; (0,0) }
         };
-        val1 = val;
-        i = new_i;
-        if i == l {
-            if !check(spreadsheet, *r, *c) { *v = 0; return; }
-            assignvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg * val1, v, recalc);
-            if *v == 0 { return; }
-            *v = 1;
-            return;
+        if(flag==0){
+            val1 = val;
+            i = new_i;
+            if i == l {
+                if !check(spreadsheet, *r, *c) { *v = 0; return; }
+                assignvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg * val1, v, recalc);
+                if *v == 0 { return; }
+                *v = 1;
+                return;
+            }
         }
     }
     i = j;
