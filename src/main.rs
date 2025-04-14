@@ -104,9 +104,46 @@ fn main() {
             "ECSV" if parts.len() == 2  =>{
                 export_to_csv(parts[1],&sheet );
             },
-            "init_csv" if parts.len() == 2 => {
-                init_from_csv(parts[1],&mut sheet );
+            "ICSV" if parts.len() == 2 => {
+                init_from_csv(format!("src/{}",parts[1]).as_str(),&mut sheet );
+                spreadsheet::display_spreadsheet(&sheet);
             },
+            _ if parts[0].starts_with("FOR(") && parts[0].contains(")DO(") && parts[0].ends_with(")") => {
+                if let Some((for_part, formula_part)) = parts[0].strip_prefix("FOR(")
+                                                              .and_then(|s| s.split_once(")DO(")) {
+                    let formula = formula_part.strip_suffix(")").unwrap_or(formula_part);
+                    let loop_args: Vec<&str> = for_part.split(',').collect();
+                    if loop_args.len() == 3 {
+                        let var = loop_args[0];
+                        let start = loop_args[1].parse::<i32>().unwrap_or(0);
+                        let stop = loop_args[2].parse::<i32>().unwrap_or(0);
+                    
+                        group_assign(formula, var, start as usize, stop as usize, &mut sheet,&mut v);
+                        
+                        spreadsheet::display_spreadsheet(&sheet);
+                    } else {
+                        v=0;
+                    }
+                } else {
+                    v=0;
+                }
+            },
+            "PRINT()"=>{
+                display_term(&sheet,sheet.rows,sheet.cols);
+            },
+            _ if command.starts_with("PRINT(") && command.ends_with(")") => {
+                let inner = &command["PRINT(".len()..command.len() - 1]; // removes "PRINT(" and ")"
+                if let Some((row_str, col_str)) = inner.split_once(',') {
+                    if let (Ok(row), Ok(col)) = (row_str.trim().parse::<usize>(), col_str.trim().parse::<usize>()) {
+                        display_term(&sheet,row,col); // ✅ Call your target function
+                    } else {
+                        println!("Invalid row or column number in PRINT command.");
+                    }
+                } else {
+                    println!("Invalid format. Use PRINT(row,col)");
+                }
+            },
+            
             _ => {
                 find_row_and_column(&mut sheet,&command,&mut v);
                 spreadsheet::display_spreadsheet(&sheet);

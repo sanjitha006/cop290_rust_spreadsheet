@@ -1,5 +1,8 @@
 use crate::spreadsheet::Spreadsheet;
-
+use crate::spreadsheet::base_26;
+use std::fs::File;
+use std::io::{BufWriter, Write};
+use std::io::{self, BufRead};
 // use crate::spreadsheet::Spreadsheet::*; // added to access Spreadsheet type
 use crate::formula_1::*; // allow formula.rs to be used by expression.rs
 // use crate::depend::*;
@@ -61,6 +64,7 @@ pub fn check(spreadsheet: &Spreadsheet, i:usize, j: usize) -> bool {
 }
 
 pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32) {
+    println!("inside{}",input);
     let l = input.len();
     let mut i :usize= 0;
     let (r, c, new_i) = match find_r_c(i, input) {
@@ -454,8 +458,7 @@ pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize, v: &mut i32, recalc: &m
 }
 
 
-use std::fs::File;
-use std::io::{Write, BufWriter};
+
 
 pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()> {
     let file = File::create(filename)?;
@@ -476,18 +479,76 @@ pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()>
     Ok(())
 }
 
-pub fn init_from_csv(filename:&str,sheet:&mut spreadsheet ){
+pub fn init_from_csv(filename: &str, sheet: &mut Spreadsheet) {
+  
     let file = File::open(filename).expect("Unable to open file");
-    let reader = std::io::BufReader::new(file);
-    let mut row:usize=0;
-    for line in reader.lines() {
-        let line = line.expect("Unable to read line");
+    let reader = io::BufReader::new(file);
+
+    let mut row: usize = 0;
+    for l in reader.lines() {
+        let line = l.expect("Unable to read");
+
         let values: Vec<&str> = line.split(',').collect();
         for (col, value) in values.iter().enumerate() {
             if col < sheet.cols as usize && row < sheet.rows as usize {
-                sheet.cells[row][col].value = value.parse::<i32>().unwrap_or(0); // or whatever type you expect
+                sheet.cells[row][col].value = value.parse::<i32>().unwrap_or_default();
             }
         }
+
         row += 1;
+        if row >= sheet.rows as usize {
+            break;
+        }
+    }
+}
+
+pub fn group_assign(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
+    if(start>stop){*v=0;return;}
+    
+    for n in start..(stop+1) {
+        // Replace all instances of the loop variable with the current number
+        let replaced_formula = formula.replace(var, &n.to_string());
+        find_row_and_column( sheet,replaced_formula.as_str(),v);
+        if(*v==0){
+            return;
+        }
+    }
+    *v=1;
+}
+
+
+fn get_terminal_size() -> (usize, usize) {
+    if let Some((width, height)) = term_size::dimensions() {
+        (width, height)
+    } else {
+        (80, 24) // fallback
+    }
+}
+
+pub fn display_term(sheet: &Spreadsheet,r:usize,c:usize) {
+   
+    let (mut max_term_c, mut max_term_r )= get_terminal_size();
+    max_term_c/=15;
+    max_term_r/=4;
+    if !sheet.output_enabled { return; }
+    
+    print!("                ");
+
+    for i in sheet.scroll_col..(sheet.scroll_col + max_term_c).min(sheet.cols).min(c) {
+        let col_label = base_26(i + 1);
+        print!("{:<11}    ", col_label);
+    }
+    println!("\n");
+
+    for j in sheet.scroll_row..(sheet.scroll_row + max_term_r).min(sheet.rows).min(r) {
+        print!("{:<11}     ", j + 1);
+        for k in sheet.scroll_col..(sheet.scroll_col + max_term_c).min(sheet.cols).min(c) {
+            if sheet.cells[j][k].is_error {
+                print!("ERR            ");
+            } else {
+                print!("{:<11}    ", sheet.cells[j][k].value);
+            }
+        }
+        println!("\n");
     }
 }
