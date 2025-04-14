@@ -104,6 +104,9 @@ fn main() {
             "ECSV" if parts.len() == 2  =>{
                 export_to_csv(parts[1],&sheet );
             },
+            "init_csv" if parts.len() == 2 => {
+                init_from_csv(parts[1],&mut sheet );
+            },
             _ => {
                 find_row_and_column(&mut sheet,&command,&mut v);
                 spreadsheet::display_spreadsheet(&sheet);

@@ -476,3 +476,18 @@ pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()>
     Ok(())
 }
 
+pub fn init_from_csv(filename:&str,sheet:&mut spreadsheet ){
+    let file = File::open(filename).expect("Unable to open file");
+    let reader = std::io::BufReader::new(file);
+    let mut row:usize=0;
+    for line in reader.lines() {
+        let line = line.expect("Unable to read line");
+        let values: Vec<&str> = line.split(',').collect();
+        for (col, value) in values.iter().enumerate() {
+            if col < sheet.cols as usize && row < sheet.rows as usize {
+                sheet.cells[row][col].value = value.parse::<i32>().unwrap_or(0); // or whatever type you expect
+            }
+        }
+        row += 1;
+    }
+}
