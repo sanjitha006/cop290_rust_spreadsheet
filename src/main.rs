@@ -101,6 +101,9 @@ fn main() {
                 spreadsheet::enable_output(& mut sheet);
                 println!("Output enabled.");
             },
+            "ECSV" if parts.len() == 2  =>{
+                export_to_csv(parts[1],&sheet );
+            },
             _ => {
                 find_row_and_column(&mut sheet,&command,&mut v);
                 spreadsheet::display_spreadsheet(&sheet);

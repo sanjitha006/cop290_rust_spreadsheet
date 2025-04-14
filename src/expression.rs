@@ -452,3 +452,27 @@ pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize, v: &mut i32, recalc: &m
     call_by_formulae(sheet, v, recalc, & ((r.clone())+1), & ((c.clone())+1));
     *v = 1;
 }
+
+
+use std::fs::File;
+use std::io::{Write, BufWriter};
+
+pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()> {
+    let file = File::create(filename)?;
+    let mut writer = BufWriter::new(file);
+
+    for row in 0..sheet.rows {
+        let mut line: Vec<String> = Vec::new();
+
+        for col in 0..sheet.cols {
+            let cell = &sheet.cells[row][col];
+            line.push(cell.value.to_string()); // or whatever field you want to export
+        }
+
+        writeln!(writer, "{}", line.join(","))?;
+    }
+
+    println!("Spreadsheet exported successfully to {}", filename);
+    Ok(())
+}
+
