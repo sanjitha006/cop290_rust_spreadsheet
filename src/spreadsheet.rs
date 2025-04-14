@@ -41,14 +41,14 @@ pub fn handle_scrolling(sheet: &mut Spreadsheet, dir: &str) {
         "a" => sheet.scroll_col = (sheet.scroll_col as isize - 10).max(0) as usize,
         "d" => {
             if sheet.scroll_col + 20 > (sheet.cols.saturating_sub(1)) {
-                sheet.scroll_col = (sheet.cols as isize - 10).max(sheet.scroll_col as isize) as usize;
+                // sheet.scroll_col = (sheet.cols as isize - 10).max(sheet.scroll_col as isize) as usize;
             } else {
                 sheet.scroll_col += 10;
             }
         }
         "s" => {
             if sheet.scroll_row + 20 > (sheet.rows.saturating_sub(1)) {
-                sheet.scroll_row = (sheet.rows as isize - 10).max(sheet.scroll_row as isize) as usize;
+                // sheet.scroll_row = (sheet.rows as isize - 10).max(sheet.scroll_row as isize) as usize;
             } else {
                 sheet.scroll_row += 10;
             }

@@ -1,0 +1,56 @@
+# Variables
+CARGO = cargo
+TARGET_DIR = target/release
+EXEC = cop290_rust_spreadsheet # Adjusted to match the actual executable name
+ARGS = 999 18278 # Default arguments for rows and columns
+
+# Default target
+all: $(TARGET_DIR)/spreadsheet
+
+# Build the project in release mode
+$(TARGET_DIR)/spreadsheet:
+	@mkdir -p $(TARGET_DIR) # Ensure the target directory exists
+	$(CARGO) build --release
+	@mv ../target/release/$(EXEC) $(TARGET_DIR)/spreadsheet # Rename the executable
+
+# Run the project in release mode with default arguments
+run: $(TARGET_DIR)/spreadsheet
+	$(CARGO) run --release $(ARGS)
+
+# Run the project with custom arguments
+run-custom: $(TARGET_DIR)/$(EXEC)
+	$(CARGO) run --release $(ARGS)
+
+# Clean the project
+clean:
+	$(CARGO) clean
+	rm -rf target/release
+
+# Format the code
+format:
+	$(CARGO) fmt
+
+# Check for errors
+check:
+	$(CARGO) check
+
+# Run tests
+test: $(TARGET_DIR)/$(EXEC)
+	$(CARGO) test
+
+# Create a new binary target
+binary: $(TARGET_DIR)/$(EXEC)
+	@echo "Creating a new binary..."
+	@cp $(TARGET_DIR)/$(EXEC) $(TARGET_DIR)/new_binary
+
+# Help
+help:
+	@echo "Usage:"
+	@echo "  make all          - Build the project in release mode"
+	@echo "  make run          - Run the project in release mode with default arguments"
+	@echo "  make run-custom   - Run the project in release mode with custom arguments"
+	@echo "  make clean        - Clean the project"
+	@echo "  make format       - Format the code"
+	@echo "  make check        - Check for errors"
+	@echo "  make test         - Run tests"
+	@echo "  make binary       - Create a new binary"

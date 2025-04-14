@@ -23,7 +23,7 @@ fn main() {
     }
     let rows: i32 = args[1].parse().expect("Invalid number for rows");
     let cols: i32 = args[2].parse().expect("Invalid number for columns");
-    println!("Rows: {}, Cols: {}", rows, cols);
+    // println!("Rows: {}, Cols: {}", rows, cols);
     if rows < 1 || rows > MAX_ROWS || cols < 1 || cols > MAX_COLS {
         println!("Invalid sheet size.\n");
         return ();
@@ -74,7 +74,7 @@ fn main() {
         let command = command.trim_end();  // Remove newline
         
         if command == "q" {
-            println!("Exiting...");
+            // println!("Exiting...");
             break;
         }
         
@@ -95,11 +95,11 @@ fn main() {
             // },
             "disable_output" => {
                 spreadsheet::disable_output(& mut sheet);
-                println!("Output disabled.");
+                // println!("Output disabled.");
             },
             "enable_output" => {
                 spreadsheet::enable_output(& mut sheet);
-                println!("Output enabled.");
+                // println!("Output enabled.");
             },
             _ => {
                 find_row_and_column(&mut sheet,&command,&mut v);
