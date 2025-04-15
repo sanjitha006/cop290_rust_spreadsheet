@@ -1,13 +1,7 @@
 use crate::spreadsheet::Spreadsheet; // Fixed import for Spreadsheet
 use crate::depend::*; // Import depend.rs functions
 use std::collections::BTreeSet;
-pub fn additionofcellandvalue(
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    r1: usize, c1: usize,
-    val: i32,
-    v: &mut i32,
-    recalc: &mut i32)
+pub fn additionofcellandvalue(sheet: &mut Spreadsheet,r: usize, c: usize,r1: usize, c1: usize,val: i32,v: &mut i32,recalc: &mut i32)
     {
     if *recalc == 1 {
         if sheet.cells[r1][c1].is_error {
@@ -51,15 +45,7 @@ pub fn additionofcellandvalue(
     *v = 1;
     }
 
-pub fn additionofvalueandcell(
-    sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    val: i32,
-    r2: usize,
-    c2: usize,
-    v: &mut i32,
-    recalc: &mut i32,) 
+pub fn additionofvalueandcell(sheet: &mut Spreadsheet,r: usize,c: usize,val: i32,r2: usize,c2: usize,v: &mut i32,recalc: &mut i32,) 
     {
     if *recalc == 1 {
         if sheet.cells[r2  ][c2 ].is_error {
@@ -112,12 +98,7 @@ pub fn additionofvalueandcell(
     }
 }
 
-pub fn additionwithcells(
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    r1: usize, c1: usize,
-    r2: usize, c2: usize,
-    v: &mut i32, recalc: &mut i32) 
+pub fn additionwithcells(sheet: &mut Spreadsheet,r: usize, c: usize,r1: usize, c1: usize,r2: usize, c2: usize,v: &mut i32, recalc: &mut i32) 
     {
     if *recalc == 1 {
         if sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error {
@@ -165,11 +146,7 @@ pub fn additionwithcells(
     *v = 1;
 }
 
-pub fn additionwithvalues(
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    v1: i32, v2: i32,
-    v: &mut i32, recalc: &mut i32) 
+pub fn additionwithvalues(sheet: &mut Spreadsheet,r: usize, c: usize,v1: i32, v2: i32,v: &mut i32, recalc: &mut i32) 
     {
     sheet.cells[r][c].value = v1 + v2;
     sheet.cells[r][c].is_error = false;
@@ -184,12 +161,7 @@ pub fn additionwithvalues(
     }
 }
 
-pub fn multiplicationofcellandvalue(
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    r1: usize, c1: usize,
-    val: i32,
-    v: &mut i32, recalc: &mut i32) 
+pub fn multiplicationofcellandvalue(sheet: &mut Spreadsheet,r: usize, c: usize,r1: usize, c1: usize,val: i32,v: &mut i32, recalc: &mut i32) 
     {
     if *recalc == 1 {
         if sheet.cells[r1][c1].is_error {
@@ -233,12 +205,7 @@ pub fn multiplicationofcellandvalue(
     }
 }
 
-pub fn multiplicationwithcells(
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    r1: usize, c1: usize,
-    r2: usize, c2: usize,
-    v: &mut i32, recalc: &mut i32) 
+pub fn multiplicationwithcells(sheet: &mut Spreadsheet,r: usize, c: usize,r1: usize, c1: usize,r2: usize, c2: usize,v: &mut i32, recalc: &mut i32) 
     {
     if *recalc == 1 {
         if sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error {
@@ -285,12 +252,7 @@ pub fn multiplicationwithcells(
     }
 }
 
-pub fn multiplicationofvalueandcell(
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    val: i32,
-    r2: usize, c2: usize,
-    v: &mut i32, recalc: &mut i32) 
+pub fn multiplicationofvalueandcell(sheet: &mut Spreadsheet,r: usize, c: usize,val: i32,r2: usize, c2: usize,v: &mut i32, recalc: &mut i32) 
     {
     if *recalc == 1 {
         if sheet.cells[r2][c2].is_error {
@@ -334,11 +296,7 @@ pub fn multiplicationofvalueandcell(
     }
 }
     
-pub fn multiplicationwithvalues(
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    v1: i32, v2: i32,
-    v: &mut i32, recalc: &mut i32) 
+pub fn multiplicationwithvalues(sheet: &mut Spreadsheet,r: usize, c: usize,v1: i32, v2: i32,v: &mut i32, recalc: &mut i32) 
     {
     sheet.cells[r][c].value = v1 * v2;
     sheet.cells[r][c].is_error = false;
@@ -353,21 +311,7 @@ pub fn multiplicationwithvalues(
 }
     
 
-pub fn subtractionwithcells(
-    // sheet: &mut Spreadsheet,
-    // r: i32,
-    // c: i32,
-    // r1: i32,
-    // c1: i32,
-    // r2: i32,
-    // c2: i32,
-    // v: &mut i32,
-    // recalc: &mut i32,
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    r1: usize, c1: usize,
-    r2: usize, c2: usize,
-    v: &mut i32, recalc: &mut i32) 
+pub fn subtractionwithcells(sheet: &mut Spreadsheet,r: usize, c: usize,r1: usize, c1: usize,r2: usize, c2: usize,v: &mut i32, recalc: &mut i32) 
     {
     if *recalc == 1 {
         if sheet.cells[r1 ][c1 ].is_error || sheet.cells[r2 ][c2 ].is_error {
@@ -433,12 +377,7 @@ pub fn subtractionwithcells(
     }
 }
     
-pub fn subtractionwithvalues(
-    
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    v1: i32, v2: i32,
-    v: &mut i32, recalc: &mut i32) 
+pub fn subtractionwithvalues(sheet: &mut Spreadsheet,r: usize, c: usize,v1: i32, v2: i32,v: &mut i32, recalc: &mut i32) 
     {
     sheet.cells[r][c].value = v1 - v2;
     sheet.cells[r][c].is_error = false;
@@ -453,15 +392,7 @@ pub fn subtractionwithvalues(
     }
 }
     
-pub fn subtractionofcellandvalue(
-    sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1:usize,
-    c1: usize,
-    val: i32,
-    v: &mut i32,
-    recalc: &mut i32,) 
+pub fn subtractionofcellandvalue(sheet: &mut Spreadsheet,r: usize,c: usize,r1:usize,c1: usize,val: i32,v: &mut i32,recalc: &mut i32,) 
     {
     if *recalc == 1 {
         if sheet.cells[r1][c1].is_error {
@@ -515,15 +446,7 @@ pub fn subtractionofcellandvalue(
     }
 }
     
-pub fn subtractionofvalueandcell(
-    sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    val: i32,
-    r2: usize,
-    c2:usize,
-    v: &mut i32,
-    recalc: &mut i32,) 
+pub fn subtractionofvalueandcell(sheet: &mut Spreadsheet,r: usize,c: usize,val: i32,r2: usize,c2:usize,v: &mut i32,recalc: &mut i32,) 
     {
     if *recalc == 1 {
         if sheet.cells[r2][c2].is_error {
@@ -575,18 +498,7 @@ pub fn subtractionofvalueandcell(
     }
 }
 
-pub fn divisionwithcells(
-    // sheet: &mut Spreadsheet,
-    // r: i32, c: i32,
-    // r1: i32, c1: i32,
-    // r2: i32, c2: i32,
-    // v: &mut i32,
-    // recalc: &mut i32
-    sheet: &mut Spreadsheet,
-    r: usize, c: usize,
-    r1: usize, c1: usize,
-    r2: usize, c2: usize,
-    v: &mut i32, recalc: &mut i32) 
+pub fn divisionwithcells(sheet: &mut Spreadsheet,r: usize, c: usize,r1: usize, c1: usize,r2: usize, c2: usize,v: &mut i32, recalc: &mut i32) 
     {
     if *recalc == 1 {
         if sheet.cells[r2 ][c2 ].value == 0
