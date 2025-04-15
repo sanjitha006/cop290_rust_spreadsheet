@@ -916,16 +916,16 @@ pub fn minimum(
     dfs_remove_depend(sheet, &root_depends_on, r, c);
 
     let mut root: Option<BTreeSet<(usize, usize)>> = None;
-    let mut err = false;
+    let mut _err= false;
     let mut min_val = i32::MAX;
 
     for i in r1..=r2 {
         for j in c1..=c2 {
             let cell = &sheet.cells[i][j];
             if cell.is_error {
-                err = true;
+                _err= true;
             }
-            if !err {
+            if !_err{
                 min_val = min_val.min(cell.value);
             }
             root = Some(match root {
@@ -955,7 +955,7 @@ pub fn minimum(
     }
 
     // Update the current cell based on error state
-    if err {
+    if _err{
         sheet.cells[r][c].is_error = true;
     } else {
         sheet.cells[r][c].value = min_val;
@@ -1010,16 +1010,16 @@ pub fn maximum(
     dfs_remove_depend(sheet, &root_depends_on, r, c);
 
     let mut root: Option<BTreeSet<(usize, usize)>> = None;
-    let mut _err = false;
+    let mut _err= false;
     let mut max_val = i32::MIN;
 
     for i in r1..=r2 {
         for j in c1..=c2 {
             let cell = &sheet.cells[i][j];
             if cell.is_error {
-                _err = true;
+                _err= true;
             }
-            if !_err {
+            if !_err{
                 max_val = max_val.max(cell.value);
             }
             root = Some(match root {
@@ -1049,7 +1049,7 @@ pub fn maximum(
     }
 
     // Update the current cell based on error state
-    if _err {
+    if _err{
         sheet.cells[r][c].is_error = true;
     } else {
         sheet.cells[r][c].value = max_val;
@@ -1105,7 +1105,7 @@ pub fn summation(
     dfs_remove_depend(sheet, &root_depends_on, r, c);
 
     let mut root: Option<BTreeSet<(usize, usize)>> = None;
-    let mut err = false;
+    let mut _err= false;
     let mut total: i64 = 0;
 
     // Iterate over the region and update the dependency graph.
@@ -1113,9 +1113,9 @@ pub fn summation(
         for j in c1..=c2 {
             let cell = &sheet.cells[i][j];
             if cell.is_error {
-                err = true;
+                _err= true;
             }
-            if !err {
+            if !_err{
                 total += cell.value as i64;
             }
             root = Some(match root {
@@ -1148,7 +1148,7 @@ pub fn summation(
     }
 
     // Update the cell error state and value depending on whether an error occurred
-    if err {
+    if _err{
         sheet.cells[r][c].is_error = true;
     } else {
         sheet.cells[r][c].value = total as i32;
@@ -1199,7 +1199,7 @@ pub fn sleep_cell(
         return;
     }
     
-    if(val>=0) {
+    if val>=0 {
         
         sleep(Duration::from_secs(val as u64));
         
@@ -1274,7 +1274,7 @@ pub fn average(
         dfs_remove_depend(sheet, &root_depends_on, r, c);
 
         let mut root:Option<BTreeSet<(usize,usize)>> = None;
-        let mut err = false;
+        let mut _err= false;
         let mut req: i64 = 0;
         let mut count = 0;
 
@@ -1282,7 +1282,7 @@ pub fn average(
             for j in c1..=c2 {
                 let cell = &sheet.cells[i as usize][j as usize];
                 if cell.is_error {
-                    err = true;
+                    _err= true;
                 } else {
                     req += cell.value as i64;
                 }
@@ -1317,7 +1317,7 @@ pub fn average(
             return;
         }
 
-        if !err {
+        if !_err{
             sheet.cells[r][c].value = (req / count as i64) as i32;
             sheet.cells[r][c].is_error = false;
         } else {
@@ -1328,14 +1328,14 @@ pub fn average(
     } else {
         let mut req: i64 = 0;
         let mut count = 0;
-        let mut err = false;
+        let mut _err= false;
 
         for i in r1..=r2 {
             for j in c1..=c2 {
                 let cell = &sheet.cells[i as usize][j as usize];
                 if cell.is_error {
                     sheet.cells[r][c].is_error = true;
-                    err = true;
+                    _err= true;
                     *v = 1;
                     return;
                 }
@@ -1383,13 +1383,13 @@ pub fn stdev(
         let mut root :Option<BTreeSet<(usize, usize)>> = None;
             
         // root = Some(updated);
-        let mut err = false;
+        let mut _err= false;
 
         for i in r1..=r2 {
             for j in c1..=c2 {
                 let cell = &sheet.cells[i as usize][j as usize];
                 if cell.is_error {
-                    err = true;
+                    _err= true;
                 } else {
                     let val = cell.value as f64;
                     sum += val;
@@ -1427,7 +1427,7 @@ pub fn stdev(
             return;
         }
 
-        if !err {
+        if !_err{
             let mean = sum / count as f64;
             let variance = (sum_sq / count as f64) - (mean * mean);
             let std_dev = variance.sqrt();
@@ -1439,14 +1439,14 @@ pub fn stdev(
         recalculate(sheet, r, c);
         *v = 1;
     } else {
-        let mut err = false;
+        let mut _err= false;
 
         for i in r1..=r2 {
             for j in c1..=c2 {
                 let cell = &sheet.cells[i as usize][j as usize];
                 if cell.is_error {
                     sheet.cells[r][c].is_error = true;
-                    err = true;
+                    _err= true;
                     *v = 1;
                     return;
                 }

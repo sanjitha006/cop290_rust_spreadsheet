@@ -7,7 +7,7 @@ mod formula_1;
 mod expression; // <-- added to link with expression.rs
 mod depend; // <-- added to link with depend.rs
 use std::collections::BTreeSet;
-use crate::spreadsheet::Spreadsheet; // fixed scope issue
+// use crate::spreadsheet::Spreadsheet; // fixed scope issue
 use crate::expression::*;
 const MAX_ROWS: i32 = 999;
 const MAX_COLS: i32 = 18278;

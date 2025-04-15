@@ -78,21 +78,21 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet,input: &str, v: &mut i32, 
     
     let chars: Vec<char> = input.chars().collect();
     let mut i :usize= 0;
-    let mut val1:i32 = 0;
-    let mut val2 :i32= 0;
-    let mut r1:usize = 0;
-    let mut c1:usize = 0;
-    let mut r2 :usize= 0;
-    let mut c2 :usize= 0;
+    let mut val1:i32;
+    let val2 :i32;
+    let mut r1:usize;
+    let mut c1:usize;
+    let mut r2 :usize;
+    let mut c2 :usize;
 
-    let mut j:usize = i;
+    let j:usize = i;
     if i < l && chars[i].is_ascii_uppercase() {
         let mut flag=0; //if min max...flag=1... none case will be matched
         let (nr1, nc1, new_i) = match find_r_c(i, input) {
             Some(tuple) => tuple,
             None => {flag=1; (0,0,0) }
         };
-        if(flag==0){
+        if flag== 0{
             r1 = nr1;
             c1 = nc1;
             i = new_i;
@@ -117,7 +117,7 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet,input: &str, v: &mut i32, 
             Some(tuple) => tuple,
             None => {flag=1; (0,0) }
         };
-        if(flag==0){
+        if flag==0 {
             val1 = val;
             i = new_i;
             if i == l {
@@ -295,7 +295,7 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet,input: &str, v: &mut i32, 
             neg1 = -1;
             i += 1;
         }
-        let mut c1check = i;
+        let c1check = i;
         while i < l && chars[i].is_ascii_digit() {
             r1 = r1 * 10 + ((chars[i] as usize - '0' as usize) as usize);
             i += 1;
@@ -318,7 +318,7 @@ pub fn call_by_formulae(spreadsheet: &mut Spreadsheet,input: &str, v: &mut i32, 
             neg2 = -1;
             i += 1;
         }
-        let mut c2check = i;
+        let c2check = i;
         while i < l && chars[i].is_ascii_digit() {
             r2 = r2 * 10 + ((chars[i] as usize) - ('0' as usize)) as usize;
             i += 1;
