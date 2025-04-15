@@ -106,6 +106,18 @@ pub struct Cell {
     pub radj: BTreeSet<(usize, usize)>,
 }
 
+impl Default for Cell {
+    fn default() -> Self {
+        Cell {
+            value: 0,
+            is_error: false,
+            formula: String::new(),
+            adj: BTreeSet::new(),
+            radj: BTreeSet::new(),
+        }
+    }
+}
+
 pub struct Spreadsheet {
     pub output_enabled: bool,
     pub scroll_col: usize,
