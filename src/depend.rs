@@ -1,30 +1,34 @@
-
 use std::collections::BTreeSet;
 
-use crate::spreadsheet::Spreadsheet; // fixed scope issue
-use crate::expression::calc; // fixed scope issue
-pub fn insert(mut set: BTreeSet<(usize, usize)>, r: usize, c: usize) -> BTreeSet<(usize, usize)> {
+use crate::expression::calc;
+use crate::spreadsheet::Spreadsheet; // fixed scope issue // fixed scope issue
+pub fn insert(set: &mut BTreeSet<(usize, usize)>, r: usize, c: usize) {
     set.insert((r, c));
-    set
+    // set
 }
 
-pub fn delete_node(set: &mut BTreeSet<(usize, usize)>, r: usize, c: usize) {
-    set.remove(&(r, c));
-}
+// pub fn delete_node(set: &mut BTreeSet<(usize, usize)>, r: usize, c: usize) {
+//     set.remove(&(r, c));
+// }
 
-pub fn dfs_add_depend(sheet: &mut Spreadsheet, r: usize, c: usize) {
-    let dependents = sheet.cells[r][c].adj.clone();
-    for &(r1, c1) in dependents.iter() {
-        sheet.cells[r1][c1].radj.insert((r, c));
-    }
-}
+// pub fn dfs_add_depend(sheet: &mut Spreadsheet, r: usize, c: usize) {
+//     let dependents = sheet.cells[r][c].adj.clone();
+//     for &(r1, c1) in dependents.iter() {
+//         sheet.cells[r1][c1].radj.insert((r, c));
+//     }
+// }
 // pub fn dfs_add_depend1(sheet: &mut Spreadsheet,dependents : &BTreeSet<(usize, usize)>, r: usize, c: usize) {
 //     // let dependents = &sheet.cells[r][c].adj;
 //     for &(r1, c1) in dependents {
 //         sheet.cells[r1][c1].radj.insert((r, c));
 //     }
 // }
-pub fn dfs_remove_depend(sheet: &mut Spreadsheet, dependents: &BTreeSet<(usize, usize)>, r: usize, c: usize) {
+pub fn dfs_remove_depend(
+    sheet: &mut Spreadsheet,
+    dependents: &BTreeSet<(usize, usize)>,
+    r: usize,
+    c: usize,
+) {
     for &(r1, c1) in dependents {
         sheet.cells[r1][c1].radj.remove(&(r, c));
     }
@@ -70,11 +74,37 @@ pub fn dfs_check(sheet: &Spreadsheet, mark: &mut Vec<Vec<bool>>, r: usize, c: us
 
     mark[r][c] = false;
     true
-}   
+}
+pub fn dfs_check_1(
+    sheet: &Spreadsheet,
+    mark: &mut Vec<Vec<bool>>,
+    r: usize,
+    c: usize,
+    root: &BTreeSet<(usize, usize)>,
+) -> bool {
+    if mark[r][c] {
+        return false;
+    }
 
-pub fn check_cycle(sheet: &Spreadsheet, r: usize, c: usize) -> bool {
+    mark[r][c] = true;
+    for &(r1, c1) in root {
+        if !dfs_check(sheet, mark, r1, c1) {
+            return false;
+        }
+    }
+
+    mark[r][c] = false;
+    true
+}
+
+pub fn check_cycle(
+    sheet: &Spreadsheet,
+    r: usize,
+    c: usize,
+    root: &BTreeSet<(usize, usize)>,
+) -> bool {
     let mut mark = vec![vec![false; sheet.cols]; sheet.rows];
-    dfs_check(sheet, &mut mark, r, c)
+    dfs_check_1(sheet, &mut mark, r, c, root)
 }
 
 pub fn inorder(
@@ -91,12 +121,12 @@ pub fn inorder(
 pub fn recalculate(sheet: &mut Spreadsheet, r: usize, c: usize) {
     let mut mark = vec![vec![false; sheet.cols]; sheet.rows];
     let mut stack = Vec::new();
-    let mut v:i32=1;
+    let mut v: i32 = 1;
     let dependents = &sheet.cells[r][c].radj;
     inorder(sheet, dependents, &mut mark, &mut stack);
 
     while let Some((row, col)) = stack.pop() {
-        calc(sheet, row, col,&mut v,&mut 1);
+        calc(sheet, row, col, &mut v, &mut 1);
     }
 }
 

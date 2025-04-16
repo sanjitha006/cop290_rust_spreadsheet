@@ -17,36 +17,72 @@ pub fn additionwithcells(
         return;
     }
 
-    // let old_adj = sheet.cells[r][c].adj.clone();
-    // let old_radj = sheet.cells[r][c].radj.clone();
-    let root_depends_on = sheet.cells[r][c].adj.clone();
-    dfs_remove_depend(sheet, &root_depends_on, r, c);
 
     let mut root = BTreeSet::new();
     root = insert(root, r1, c1);
-    // root = insert(root, r2, c2);
+    root = insert(root, r2, c2);
 
-    sheet.cells[r1][c1].radj = insert(sheet.cells[r1][c1].radj, r, c);
-    sheet.cells[r2][c2].radj = insert(sheet.cells[r2][c2].radj, r, c);
-    sheet.cells[r][c].adj =insert(root, r2, c2);
-    // .unwrap_or_default();
-
-    if check_cycle(sheet, r, c) {
+    if check_cycle(sheet, r, c,&root) {
         if sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error {
             sheet.cells[r][c].is_error = true;
         } else {
             sheet.cells[r][c].value = sheet.cells[r1][c1].value + sheet.cells[r2][c2].value;
             sheet.cells[r][c].is_error = false;
+            //if val not changed dont recalculate
         }
+        let root_depends_on = sheet.cells[r][c].adj.clone();
+        dfs_remove_depend(sheet, &root_depends_on, r, c);
+        sheet.cells[r1][c1].radj = insert(sheet.cells[r1][c1].radj, r, c);
+        sheet.cells[r2][c2].radj = insert(sheet.cells[r2][c2].radj, r, c);
+        sheet.cells[r][c].adj =root;
         recalculate(sheet, r, c);
     } else {
-        sheet.cells[r][c]= BTreeSet::new();
-        get_adj(sheet,r,c);
-        // sheet.cells[r][c].radj = old_radj;
-       
-        delete_node(&mut sheet.cells[r1][c1].radj, r, c);
-        delete_node(&mut sheet.cells[r2][c2].radj, r, c);
-        dfs_add_depend(sheet, r, c);
+        *v = 0;
+        return;
+    }
+    *v = 1;
+}
+
+pub fn additionofcellandvalue(
+    sheet: &mut Spreadsheet,
+    r: usize,
+    c: usize,
+    r1: usize,
+    c1: usize,
+    val: i32,
+    v: &mut i32,
+    recalc: &mut i32,
+) {
+    if *recalc == 1 {
+        if sheet.cells[r1][c1].is_error {
+            sheet.cells[r][c].is_error = true;
+        } else {
+            sheet.cells[r][c].value = val + sheet.cells[r1][c1].value;
+            sheet.cells[r][c].is_error = false;
+        }
+        *v = 1;
+        return;
+    }
+
+    
+
+    let mut root = BTreeSet::new();
+    root = insert(root, r1, c1);
+
+    if check_cycle(sheet, r, c, &root) {
+        if sheet.cells[r1][c1].is_error {
+            sheet.cells[r][c].is_error = true;
+        } else {
+            sheet.cells[r][c].value = val + sheet.cells[r1][c1].value;
+            sheet.cells[r][c].is_error = false;
+        }
+        let root_depends_on = sheet.cells[r][c].adj.clone();
+        dfs_remove_depend(sheet, &root_depends_on, r, c);
+        sheet.cells[r1][c1].radj = insert(sheet.cells[r1][c1].radj, r, c);
+        sheet.cells[r][c].adj=root;
+        recalculate(sheet, r, c);
+    } else {
+        
         *v = 0;
         return;
     }
@@ -54,397 +90,149 @@ pub fn additionwithcells(
     *v = 1;
 }
 
-// pub fn get_adj(&mut sheet:&mut Spreadsheet,r:usize,c:usize){
-//     let input = &sheet.cells[r][c].formula;
-    
-// }
-
-
-
-pub fn call_by_formulae_get_adj(spreadsheet: &mut Spreadsheet, r:  usize, c: usize) {
-
-    
-    let input = &spreadsheet.cells[r][c].formula;
-    let l = input.len();
-    
-    let chars: Vec<char> = input.chars().collect();
-    let mut i :usize= 0;
-    let mut val1:i32 = 0;
-    let mut val2 :i32= 0;
-    let mut r1:usize = 0;
-    let mut c1:usize = 0;
-    let mut r2 :usize= 0;
-    let mut c2 :usize= 0;
-
-    let mut j:usize = i;
-    if i < l && chars[i].is_ascii_uppercase() {
-        let mut flag=0; //if min max...flag=1... none case will be matched
-        let (nr1, nc1, new_i) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => {flag=1; (0,0,0) }
-        };
-        if(flag==0){
-            r1 = nr1;
-            c1 = nc1;
-            i = new_i;
-            if i == l {
-                sheet.cells[r][c].adj=BTreeSet::new();
-                sheet.cells[r][c].adj=insert(sheet.cells[r][c].adj,r1-1,c1-1);
-                *v = 1;
-                return;
+pub fn additionofvalueandcell(
+    sheet: &mut Spreadsheet,
+    r: usize,
+    c: usize,
+    val: i32,
+    r2: usize,
+    c2: usize,
+    v: &mut i32,
+    recalc: &mut i32,
+) {
+    if *recalc == 1 {
+        if sheet.cells[r2][c2].is_error {
+            sheet.cells[r][c].is_error = true;
+        } else {
+            sheet.cells[r][c].value = val + sheet.cells[r2][c2].value;
+            sheet.cells[r][c].is_error = false;
+        }
+        *v = 1;
+    } else {
+        
+        let mut root =BTreeSet::new();
+        root = insert(root, r2, c2);
+        if check_cycle(sheet, r, c, &root) {
+            if sheet.cells[r2][c2].is_error {
+                sheet.cells[r][c].is_error = true;
+            } else {
+                sheet.cells[r][c].value = val + sheet.cells[r2][c2].value;
+                sheet.cells[r][c].is_error = false;
             }
+            let root_depends_on = sheet.cells[r][c].adj.clone();
+            dfs_remove_depend(sheet, &root_depends_on, r, c);
+            sheet.cells[r2][c2].radj = insert(sheet.cells[r2][c2].radj, r, c);
+            sheet.cells[r][c].adj = root;
+            recalculate(sheet, r, c);
+        } else {
+            *v = 0;
+            return;
         }
-    } 
-    else {
-        let mut neg:i32 = 1;
-        if i < l && chars[i] == '-' {
-            neg = -1;
-            i += 1;
-        }
-        if i == l { *v = 0; return; }
-        let mut flag=0;
-        let (val, new_i) = match find_val(i, input) {
-            Some(tuple) => tuple,
-            None => {flag=1; (0,0) }
-        };
-        if(flag==0){
-            val1 = val;
-            i = new_i;
-            if i == l {
-                
-                *v = 1;
-                return;
-            }
-        }
+        *v = 1;
     }
-    i = j;
-    r1 = 0; c1 = 0; r2 = 0; c2 = 0;
-    val1 = 0; val2 = 0;
+}
 
-    if i + 4 <= l && &input[i..i+4] == "MIN(" {
-        i += 4;
-        let (nr1, nc1, new_i) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r1 = nr1; c1 = nc1; i = new_i;
-        if i < l && input.chars().nth(i) != Some(':') { *v = 0; return; }
-        i += 1;
-        let (nr2, nc2, new_i2) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r2 = nr2; c2 = nc2; i = new_i2;
-        if i < l && input.chars().nth(i) != Some(')') { *v = 0; return; }
-        i += 1;
-        if i != l { *v = 0; return; }
-        // if !check(spreadsheet, r1, c1) { *v = 0; return; }
-        // if !check(spreadsheet, r2, c2) { *v = 0; return; }
-        // minimum(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1,r2-1,c2-1, v, recalc);
-        let r1=r1-1;
-        let r2=r2-1;
+
+pub fn additionwithvalues(
+    sheet: &mut Spreadsheet,
+    r: usize,
+    c: usize,
+    v1: i32,
+    v2: i32,
+    v: &mut i32,
+    recalc: &mut i32,
+) {
+    sheet.cells[r][c].value = v1 + v2;
+    sheet.cells[r][c].is_error = false;
+    *v = 1;
+
+    if *recalc == 0 {
+        let root_depends_on = sheet.cells[r][c].adj.clone();
+        dfs_remove_depend(sheet, &root_depends_on, r, c);
+        sheet.cells[r][c].adj.clear();
+        recalculate(sheet, r, c);
+        *v = 1;
+    }
+}
+
+
+pub fn minimum(
+    sheet: &mut Spreadsheet,
+    r: usize,
+    c: usize,
+    r1: usize,
+    c1: usize,
+    r2: usize,
+    c2: usize,
+    v: &mut i32,
+    recalc: &mut i32,
+) {
+    if r1 > r2 || c1 > c2 {
+        *v = 0;
+        return;
+    }
+
+    if *recalc == 1 {
+        let mut min_val = i32::MAX;
         for i in r1..=r2 {
             for j in c1..=c2 {
                 let cell = &sheet.cells[i][j];
                 if cell.is_error {
-                    _err = true;
+                    sheet.cells[r][c].is_error = true;
+                    *v = 1;
+                    return;
                 }
-                if !_err {
-                    max_val = max_val.max(cell.value);
-                }
-                root = Some(match root {
-                    Some(set) => insert(set, i, j),
-                    None => insert(BTreeSet::new(), i, j),
-                });
-                sheet.cells[i][j].radj =
-                    insert(sheet.cells[i][j].radj.clone(), r, c);
+                min_val = min_val.min(cell.value);
             }
         }
-        if *v == 0 { return; }
+        sheet.cells[r][c].value = min_val;
+        sheet.cells[r][c].is_error = false;
         *v = 1;
         return;
-    } else if i + 4 <= l && &input[i..i+4] == "MAX(" {
-        i += 4;
-        let (nr1, nc1, new_i) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r1 = nr1; c1 = nc1; i = new_i;
-        if i < l && input.chars().nth(i) != Some(':') { *v = 0; return; }
-        i += 1;
-        let (nr2, nc2, new_i2) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r2 = nr2; c2 = nc2; i = new_i2;
-        if i < l && input.chars().nth(i) != Some(')') { *v = 0; return; }
-        i += 1;
-        if i != l { *v = 0; return; }
-        if !check(spreadsheet, r1, c1) { *v = 0; return; }
-        if !check(spreadsheet, r2, c2) { *v = 0; return; }
-        maximum(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, r2 - 1, c2 - 1, v, recalc);
-        if *v == 0 { return; }
-        *v = 1;
-        return;
-    } else if i + 4 <= l && &input[i..i+4] == "SUM(" {
-        i += 4;
-        let (nr1, nc1, new_i) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r1 = nr1; c1 = nc1; i = new_i;
-        if i < l && input.chars().nth(i) != Some(':') { *v = 0; return; }
-        i += 1;
-        let (nr2, nc2, new_i2) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r2 = nr2; c2 = nc2; i = new_i2;
-        if i < l && input.chars().nth(i) != Some(')') { *v = 0; return; }
-        i += 1;
-        if i != l { *v = 0; return; }
-        if !check(spreadsheet, r1, c1) { *v = 0; return; }
-        if !check(spreadsheet, r2, c2) { *v = 0; return; }
-        summation(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, r2 - 1, c2 - 1, v, recalc);
-        if *v == 0 { return; }
-        *v = 1;
-        return;
-    } else if i + 4 <= l && &input[i..i+4] == "AVG(" {
-        i += 4;
-        let (nr1, nc1, new_i) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r1 = nr1; c1 = nc1; i = new_i;
-        if i < l && input.chars().nth(i) != Some(':') { *v = 0; return; }
-        i += 1;
-        let (nr2, nc2, new_i2) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r2 = nr2; c2 = nc2; i = new_i2;
-        if i < l && input.chars().nth(i) != Some(')') { *v = 0; return; }
-        i += 1;
-        if i != l { *v = 0; return; }
-        if !check(spreadsheet, r1, c1) { *v = 0; return; }
-        if !check(spreadsheet, r2, c2) { *v = 0; return; }
-        average(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, r2 - 1, c2 - 1, v, recalc);
-        if *v == 0 { return; }
-        *v = 1;
-        return;
-    } else if i + 6 <= l && &input[i..i+6] == "STDEV(" {
-        i += 6;
-        let (nr1, nc1, new_i) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r1 = nr1; c1 = nc1; i = new_i;
-        if i < l && input.chars().nth(i) != Some(':') { *v = 0; return; }
-        i += 1;
-        let (nr2, nc2, new_i2) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { *v = 0; return; }
-        };
-        r2 = nr2; c2 = nc2; i = new_i2;
-        if i < l && input.chars().nth(i) != Some(')') { *v = 0; return; }
-        i += 1;
-        if i != l { *v = 0; return; }
-        if !check(spreadsheet, r1, c1) { *v = 0; return; }
-        if !check(spreadsheet, r2, c2) { *v = 0; return; }
-        stdev(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, r2 - 1, c2 - 1, v, recalc);
-        if *v == 0 { return; }
-        *v = 1;
-        return;
-    } else if i + 6 <= l && &input[i..i+6] == "SLEEP(" {
-        
-        i += 6;
-        let mut flag=0;
-        let (nr1, nc1, new_i) = match find_r_c(i, input) {
-            Some(tuple) => tuple,
-            None => { flag=1;(0,0,0)}
-        };
-        if flag==0{r1 = nr1; c1 = nc1; i = new_i; val1=-10;
-            if !check(spreadsheet, r1, c1) { *v = 0; return; }}
-        
-        if flag==1 {
-            let (val, new_i) = match find_val(i, input) {
-                Some(tuple) => tuple,
-                None => {*v=0;return; }
-            };
-            val1=val;i=new_i;r1=1;c1=1;
+    }
+
+
+
+    let mut root: BTreeSet<(usize, usize)> = BTreeSet::new();
+    let mut _err = false;
+    let mut min_val = i32::MAX;
+
+    for i in r1..=r2 {
+        for j in c1..=c2 {
+            let cell = &sheet.cells[i][j];
+            if cell.is_error {
+                _err = true;
+            }
+            if !_err {
+                min_val = min_val.min(cell.value);
+            }
+            root = insert(root, i, j);
             
         }
-        // if i < l && input.chars().nth(i) != Some(':') { *v = 0; return; }
-        // i += 1;
-        // let (nr2, nc2, new_i2) = match find_r_c(i, input) {
-        //     Some(tuple) => tuple,
-        //     None => { *v = 0; return; }
-        // };
-        // r2 = nr2; c2 = nc2; i = new_i2;
-        
-        if i < l && input.chars().nth(i) != Some(')') { *v = 0; return; }
-        i += 1;
-        if i != l { *v = 0; return; }
-       
-       
-        sleep_cell(spreadsheet, *r - 1, *c - 1, r1-1 , c1-1 ,val1, v, recalc);
-        
-        if *v == 0 { return; }
-        *v = 1;
-        return;
-    } else {
-        while i < l && chars[i].is_ascii_uppercase() {
-            c1 = c1 * 26 + ((chars[i] as usize  - 'A' as usize) as usize )+ 1;
-            i += 1;
-        }
-        let mut neg1:i32 = 1;
-        if i < l && chars[i] == '-' {
-            neg1 = -1;
-            i += 1;
-        }
-        let mut c1check = i;
-        while i < l && chars[i].is_ascii_digit() {
-            r1 = r1 * 10 + ((chars[i] as usize - '0' as usize) as usize);
-            i += 1;
-        }
-        if i - c1check == 0 { *v = 0; return; }
-        if c1 != 0 {
-            if !check(spreadsheet, r1, c1) { *v = 0; return; }
-        }
+    }
 
-        if i == l { *v = 0; return; }
-        if chars[i] != '*' && chars[i] != '+' && chars[i] != '-' && chars[i] != '/' { *v = 0; return; }
-        let sign = chars[i];
-        i += 1;
-        while i < l && chars[i].is_ascii_uppercase() {
-            c2 = c2 * 26 + ((chars[i] as usize) - ('A' as usize))+ 1;
-            i += 1;
-        }
-        let mut neg2 :i32= 1;
-        if i < l && chars[i] == '-' {
-            neg2 = -1;
-            i += 1;
-        }
-        let mut c2check = i;
-        while i < l && chars[i].is_ascii_digit() {
-            r2 = r2 * 10 + ((chars[i] as usize) - ('0' as usize)) as usize;
-            i += 1;
-        }
-        if i - c2check == 0 { *v = 0; return; }
-        if c2 != 0 {
-            if !check(spreadsheet, r2, c2) { *v = 0; return; }
-        }
-        if i != l { *v = 0; return; }
-        if sign == '+' {
-            if c1 == 0 {
-                if c2 == 0 {
-                    additionwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 *( r1 as i32), neg2 *(r2 as i32) , v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                } else {
-                    additionofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 *(r1 as i32), (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                }
-            } else {
-                if c2 == 0 {
-                    additionofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * (r2 as i32), v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                } else {
-                    additionwithcells(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                }
-            }
-        }
-        if sign == '-' {
-            if c1 == 0 {
-                if c2 == 0 {
-                    subtractionwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), neg2 * (r2 as i32), v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                } else {
-                    subtractionofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                }
-            } else {
-                if c2 == 0 {
-                    subtractionofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 *(r2 as i32), v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                } else {
-                    subtractionwithcells(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                }
-            }
-        }
-        if sign == '*' {
-            if c1 == 0 {
-                if c2 == 0 {
-                    multiplicationwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), neg2 * (r2 as i32), v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                } else {
-                    multiplicationofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                }
-            } else {
-                if c2 == 0 {
-                    multiplicationofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * (r2 as i32), v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                } else {
-                    multiplicationwithcells(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                }
-            }
-        }
-        if sign == '/' {
-            if c1 == 0 {
-                if c2 == 0 {
-                    divisionwithvalues(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), neg2 * (r2 as i32), v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                } else {
-                    divisionofvalueandcell(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, neg1 * (r1 as i32), (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                }
-            } else {
-                if c2 == 0 {
-                    divisionofcellandvalue(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, neg2 * (r2 as i32), v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                } else {
-                    divisionwithcells(spreadsheet, (*r - 1) as usize, (*c - 1) as usize, (r1 - 1) as usize, (c1 - 1) as usize, (r2 - 1) as usize, (c2 - 1) as usize, v, recalc);
-                    if *v == 0 { return; }
-                    *v = 1;
-                    return;
-                }
-            }
+
+
+    if !check_cycle(sheet, r, c, &root) {
+        *v = 0;
+        return;
+    }
+
+    // Update the current cell based on error state
+    if _err {
+        sheet.cells[r][c].is_error = true;
+    } else {
+        sheet.cells[r][c].value = min_val;
+        sheet.cells[r][c].is_error = false;
+    }
+    let root_depends_on = sheet.cells[r][c].adj.clone();
+    dfs_remove_depend(sheet, &root_depends_on, r, c);
+    for i in r1..=r2 {
+        for j in c1..=c2 {
+            sheet.cells[i][j].radj = insert(sheet.cells[i][j].radj, r, c);
         }
     }
-    *v = 0;
-    return;
+    sheet.cells[r][c].adj = root;
+    recalculate(sheet, r, c);
+    *v = 1;
 }
-

@@ -1,19 +1,21 @@
 use std::collections::BTreeSet;
 
 pub fn base_26(mut x: usize) -> String {
-   let mut res = String::new();
+    let mut res = String::new();
 
-   while x > 0 {
-       x -= 1;
-       res.insert(0, (b'A' + ((x % 26) as u8)) as char);
-       x /= 26;
-   }
-   res
+    while x > 0 {
+        x -= 1;
+        res.insert(0, (b'A' + ((x % 26) as u8)) as char);
+        x /= 26;
+    }
+    res
 }
 
 pub fn display_spreadsheet(sheet: &Spreadsheet) {
-    if !sheet.output_enabled { return; }
-    
+    if !sheet.output_enabled {
+        return;
+    }
+
     print!("                ");
 
     for i in sheet.scroll_col..(sheet.scroll_col + 10).min(sheet.cols) {
@@ -55,7 +57,9 @@ pub fn handle_scrolling(sheet: &mut Spreadsheet, dir: &str) {
         }
         _ => {}
     }
-    if sheet.output_enabled { display_spreadsheet(sheet); }
+    if sheet.output_enabled {
+        display_spreadsheet(sheet);
+    }
 }
 
 pub fn disable_output(sheet: &mut Spreadsheet) {
@@ -67,7 +71,7 @@ pub fn enable_output(sheet: &mut Spreadsheet) {
     display_spreadsheet(sheet);
 }
 
-pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str) {
+pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str, v: &mut i32) {
     let mut col = 0;
     let mut row = 0;
     let mut is_row = false;
@@ -79,6 +83,7 @@ pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str) {
             is_row = true;
             row = row * 10 + (c as u8 - b'0') as usize;
         } else {
+            *v = 0;
             return; // Invalid input
         }
     }
@@ -87,15 +92,12 @@ pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str) {
         sheet.scroll_row = row - 1;
         sheet.scroll_col = col - 1;
     } else {
-        return; // Out of sheet bounds
+        *v = 0;
+        // return; // Out of sheet bounds
     }
-    if sheet.output_enabled {
-        display_spreadsheet(sheet);
-    }
+    // if sheet.output_enabled {
+    // display_spreadsheet(sheet);
 }
-
-
-
 
 #[derive(Clone)]
 pub struct Cell {
@@ -134,10 +136,9 @@ pub struct Spreadsheet {
 //         cells,
 //     };
 
-    
 //     scroll_to(&mut sheet,"A27");
 //     handle_scrolling(&mut sheet,"w");
 //     handle_scrolling(&mut sheet,"a");
 //     handle_scrolling(&mut sheet,"d");
-    
+
 // }

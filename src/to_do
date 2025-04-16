@@ -3,14 +3,7 @@ check sleep
 isize usize u8 
 check the mutable and immutable being together 
 call by formula 
-add depend
-999 18278
-a
-w
-scroll_to ZZZ1
-a
-d
-scroll_to ZZZ999
-a
-scroll_to ZZZ999
-w
+
+
+is clear() or new hwich reduces the time
+should not assign formula if invalid range
