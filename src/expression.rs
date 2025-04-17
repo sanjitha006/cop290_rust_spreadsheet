@@ -81,11 +81,8 @@ pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i
     if *v == 0 {
         return;
     }
-    spreadsheet.cells[(r - 1) as usize][(c - 1) as usize].formula = input[i..].to_string();
-    if spreadsheet.cells[(r - 1) as usize][(c - 1) as usize]
-        .formula
-        .is_empty()
-    {
+    spreadsheet.cells[r - 1][c - 1].formula = input[i..].to_string();
+    if spreadsheet.cells[r - 1][c - 1].formula.is_empty() {
         *v = 0;
         // return;
     }
@@ -132,7 +129,7 @@ pub fn call_by_formulae(
                     *v = 0;
                     return;
                 }
-                assigncell(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, v, recalc);
+                assigncell(spreadsheet, (*r - 1, *c - 1), (r1 - 1, c1 - 1), v, recalc);
                 if *v == 0 {
                     return;
                 }
@@ -166,7 +163,7 @@ pub fn call_by_formulae(
                     *v = 0;
                     return;
                 }
-                assignvalue(spreadsheet, *r - 1, *c - 1, neg * val1, v, recalc);
+                assignvalue(spreadsheet, (*r - 1, *c - 1), neg * val1, v, recalc);
                 if *v == 0 {
                     return;
                 }
@@ -229,12 +226,9 @@ pub fn call_by_formulae(
         }
         minimum(
             spreadsheet,
-            *r - 1,
-            *c - 1,
-            r1 - 1,
-            c1 - 1,
-            r2 - 1,
-            c2 - 1,
+            (*r - 1, *c - 1),
+            (r1 - 1, c1 - 1),
+            (r2 - 1, c2 - 1),
             v,
             recalc,
         );
@@ -289,12 +283,9 @@ pub fn call_by_formulae(
         }
         maximum(
             spreadsheet,
-            *r - 1,
-            *c - 1,
-            r1 - 1,
-            c1 - 1,
-            r2 - 1,
-            c2 - 1,
+            (*r - 1, *c - 1),
+            (r1 - 1, c1 - 1),
+            (r2 - 1, c2 - 1),
             v,
             recalc,
         );
@@ -349,12 +340,9 @@ pub fn call_by_formulae(
         }
         summation(
             spreadsheet,
-            *r - 1,
-            *c - 1,
-            r1 - 1,
-            c1 - 1,
-            r2 - 1,
-            c2 - 1,
+            (*r - 1, *c - 1),
+            (r1 - 1, c1 - 1),
+            (r2 - 1, c2 - 1),
             v,
             recalc,
         );
@@ -409,12 +397,9 @@ pub fn call_by_formulae(
         }
         average(
             spreadsheet,
-            *r - 1,
-            *c - 1,
-            r1 - 1,
-            c1 - 1,
-            r2 - 1,
-            c2 - 1,
+            (*r - 1, *c - 1),
+            (r1 - 1, c1 - 1),
+            (r2 - 1, c2 - 1),
             v,
             recalc,
         );
@@ -469,12 +454,9 @@ pub fn call_by_formulae(
         }
         stdev(
             spreadsheet,
-            *r - 1,
-            *c - 1,
-            r1 - 1,
-            c1 - 1,
-            r2 - 1,
-            c2 - 1,
+            (*r - 1, *c - 1),
+            (r1 - 1, c1 - 1),
+            (r2 - 1, c2 - 1),
             v,
             recalc,
         );
@@ -517,13 +499,6 @@ pub fn call_by_formulae(
             r1 = 1;
             c1 = 1;
         }
-        // if i < l && input.chars().nth(i) != Some(':') { *v = 0; return; }
-        // i += 1;
-        // let (nr2, nc2, new_i2) = match find_r_c(i, input,r_max,c_max) {
-        //     Some(tuple) => tuple,
-        //     None => { *v = 0; return; }
-        // };
-        // r2 = nr2; c2 = nc2; i = new_i2;
 
         if i < l && input.chars().nth(i) != Some(')') {
             *v = 0;
@@ -535,7 +510,14 @@ pub fn call_by_formulae(
             return;
         }
 
-        sleep_cell(spreadsheet, *r - 1, *c - 1, r1 - 1, c1 - 1, val1, v, recalc);
+        sleep_cell(
+            spreadsheet,
+            (*r - 1, *c - 1),
+            (r1 - 1, c1 - 1),
+            val1,
+            v,
+            recalc,
+        );
 
         if *v == 0 {
             return;
@@ -561,11 +543,9 @@ pub fn call_by_formulae(
             *v = 0;
             return;
         }
-        if c1 != 0 {
-            if !check(spreadsheet, r1, c1) {
-                *v = 0;
-                return;
-            }
+        if c1 != 0 && !check(spreadsheet, r1, c1) {
+            *v = 0;
+            return;
         }
 
         if i == l {
@@ -589,19 +569,18 @@ pub fn call_by_formulae(
         }
         let c2check = i;
         while i < l && chars[i].is_ascii_digit() {
-            r2 = r2 * 10 + ((chars[i] as usize) - ('0' as usize)) as usize;
+            r2 = r2 * 10 + ((chars[i] as usize) - ('0' as usize));
             i += 1;
         }
         if i - c2check == 0 {
             *v = 0;
             return;
         }
-        if c2 != 0 {
-            if !check(spreadsheet, r2, c2) {
-                *v = 0;
-                return;
-            }
+        if c2 != 0 && !check(spreadsheet, r2, c2) {
+            *v = 0;
+            return;
         }
+
         if i != l {
             *v = 0;
             return;
@@ -611,8 +590,7 @@ pub fn call_by_formulae(
                 if c2 == 0 {
                     additionwithvalues(
                         spreadsheet,
-                        *r - 1,
-                        *c - 1,
+                        (*r - 1, *c - 1),
                         neg1 * (r1 as i32),
                         neg2 * (r2 as i32),
                         v,
@@ -626,11 +604,9 @@ pub fn call_by_formulae(
                 } else {
                     additionofvalueandcell(
                         spreadsheet,
-                        *r - 1,
-                        *c - 1,
+                        (*r - 1, *c - 1),
                         neg1 * (r1 as i32),
-                        r2 - 1,
-                        c2 - 1,
+                        (r2 - 1, c2 - 1),
                         v,
                         recalc,
                     );
@@ -640,41 +616,34 @@ pub fn call_by_formulae(
                     *v = 1;
                     return;
                 }
+            } else if c2 == 0 {
+                additionofcellandvalue(
+                    spreadsheet,
+                    (*r - 1, *c - 1),
+                    (r1 - 1, c1 - 1),
+                    neg2 * (r2 as i32),
+                    v,
+                    recalc,
+                );
+                if *v == 0 {
+                    return;
+                }
+                *v = 1;
+                return;
             } else {
-                if c2 == 0 {
-                    additionofcellandvalue(
-                        spreadsheet,
-                        *r - 1,
-                        *c - 1,
-                        r1 - 1,
-                        c1 - 1,
-                        neg2 * (r2 as i32),
-                        v,
-                        recalc,
-                    );
-                    if *v == 0 {
-                        return;
-                    }
-                    *v = 1;
-                    return;
-                } else {
-                    additionwithcells(
-                        spreadsheet,
-                        *r - 1,
-                        *c - 1,
-                        r1 - 1,
-                        c1 - 1,
-                        r2 - 1,
-                        c2 - 1,
-                        v,
-                        recalc,
-                    );
-                    if *v == 0 {
-                        return;
-                    }
-                    *v = 1;
+                additionwithcells(
+                    spreadsheet,
+                    (*r - 1, *c - 1),
+                    (r1 - 1, c1 - 1),
+                    (r2 - 1, c2 - 1),
+                    v,
+                    recalc,
+                );
+                if *v == 0 {
                     return;
                 }
+                *v = 1;
+                return;
             }
         }
         if sign == '-' {
@@ -682,8 +651,7 @@ pub fn call_by_formulae(
                 if c2 == 0 {
                     subtractionwithvalues(
                         spreadsheet,
-                        *r - 1,
-                        *c - 1,
+                        (*r - 1, *c - 1),
                         neg1 * (r1 as i32),
                         neg2 * (r2 as i32),
                         v,
@@ -697,11 +665,9 @@ pub fn call_by_formulae(
                 } else {
                     subtractionofvalueandcell(
                         spreadsheet,
-                        *r - 1,
-                        *c - 1,
+                        (*r - 1, *c - 1),
                         neg1 * (r1 as i32),
-                        r2 - 1,
-                        c2 - 1,
+                        (r2 - 1, c2 - 1),
                         v,
                         recalc,
                     );
@@ -711,41 +677,34 @@ pub fn call_by_formulae(
                     *v = 1;
                     return;
                 }
+            } else if c2 == 0 {
+                subtractionofcellandvalue(
+                    spreadsheet,
+                    (*r - 1, *c - 1),
+                    (r1 - 1, c1 - 1),
+                    neg2 * (r2 as i32),
+                    v,
+                    recalc,
+                );
+                if *v == 0 {
+                    return;
+                }
+                *v = 1;
+                return;
             } else {
-                if c2 == 0 {
-                    subtractionofcellandvalue(
-                        spreadsheet,
-                        *r - 1,
-                        *c - 1,
-                        r1 - 1,
-                        c1 - 1,
-                        neg2 * (r2 as i32),
-                        v,
-                        recalc,
-                    );
-                    if *v == 0 {
-                        return;
-                    }
-                    *v = 1;
-                    return;
-                } else {
-                    subtractionwithcells(
-                        spreadsheet,
-                        *r - 1,
-                        *c - 1,
-                        r1 - 1,
-                        c1 - 1,
-                        r2 - 1,
-                        c2 - 1,
-                        v,
-                        recalc,
-                    );
-                    if *v == 0 {
-                        return;
-                    }
-                    *v = 1;
+                subtractionwithcells(
+                    spreadsheet,
+                    (*r - 1, *c - 1),
+                    (r1 - 1, c1 - 1),
+                    (r2 - 1, c2 - 1),
+                    v,
+                    recalc,
+                );
+                if *v == 0 {
                     return;
                 }
+                *v = 1;
+                return;
             }
         }
         if sign == '*' {
@@ -753,8 +712,7 @@ pub fn call_by_formulae(
                 if c2 == 0 {
                     multiplicationwithvalues(
                         spreadsheet,
-                        *r - 1,
-                        *c - 1,
+                        (*r - 1, *c - 1),
                         neg1 * (r1 as i32),
                         neg2 * (r2 as i32),
                         v,
@@ -768,11 +726,9 @@ pub fn call_by_formulae(
                 } else {
                     multiplicationofvalueandcell(
                         spreadsheet,
-                        *r - 1,
-                        *c - 1,
+                        (*r - 1, *c - 1),
                         neg1 * (r1 as i32),
-                        r2 - 1,
-                        c2 - 1,
+                        (r2 - 1, c2 - 1),
                         v,
                         recalc,
                     );
@@ -782,41 +738,34 @@ pub fn call_by_formulae(
                     *v = 1;
                     return;
                 }
+            } else if c2 == 0 {
+                multiplicationofcellandvalue(
+                    spreadsheet,
+                    (*r - 1, *c - 1),
+                    (r1 - 1, c1 - 1),
+                    neg2 * (r2 as i32),
+                    v,
+                    recalc,
+                );
+                if *v == 0 {
+                    return;
+                }
+                *v = 1;
+                return;
             } else {
-                if c2 == 0 {
-                    multiplicationofcellandvalue(
-                        spreadsheet,
-                        *r - 1,
-                        *c - 1,
-                        r1 - 1,
-                        c1 - 1,
-                        neg2 * (r2 as i32),
-                        v,
-                        recalc,
-                    );
-                    if *v == 0 {
-                        return;
-                    }
-                    *v = 1;
-                    return;
-                } else {
-                    multiplicationwithcells(
-                        spreadsheet,
-                        *r - 1,
-                        *c - 1,
-                        r1 - 1,
-                        c1 - 1,
-                        r2 - 1,
-                        c2 - 1,
-                        v,
-                        recalc,
-                    );
-                    if *v == 0 {
-                        return;
-                    }
-                    *v = 1;
+                multiplicationwithcells(
+                    spreadsheet,
+                    (*r - 1, *c - 1),
+                    (r1 - 1, c1 - 1),
+                    (r2 - 1, c2 - 1),
+                    v,
+                    recalc,
+                );
+                if *v == 0 {
                     return;
                 }
+                *v = 1;
+                return;
             }
         }
         if sign == '/' {
@@ -824,8 +773,7 @@ pub fn call_by_formulae(
                 if c2 == 0 {
                     divisionwithvalues(
                         spreadsheet,
-                        *r - 1,
-                        *c - 1,
+                        (*r - 1, *c - 1),
                         neg1 * (r1 as i32),
                         neg2 * (r2 as i32),
                         v,
@@ -839,11 +787,9 @@ pub fn call_by_formulae(
                 } else {
                     divisionofvalueandcell(
                         spreadsheet,
-                        *r - 1,
-                        *c - 1,
+                        (*r - 1, *c - 1),
                         neg1 * (r1 as i32),
-                        r2 - 1,
-                        c2 - 1,
+                        (r2 - 1, c2 - 1),
                         v,
                         recalc,
                     );
@@ -853,41 +799,34 @@ pub fn call_by_formulae(
                     *v = 1;
                     return;
                 }
+            } else if c2 == 0 {
+                divisionofcellandvalue(
+                    spreadsheet,
+                    (*r - 1, *c - 1),
+                    (r1 - 1, c1 - 1),
+                    neg2 * (r2 as i32),
+                    v,
+                    recalc,
+                );
+                if *v == 0 {
+                    return;
+                }
+                *v = 1;
+                return;
             } else {
-                if c2 == 0 {
-                    divisionofcellandvalue(
-                        spreadsheet,
-                        *r - 1,
-                        *c - 1,
-                        r1 - 1,
-                        c1 - 1,
-                        neg2 * (r2 as i32),
-                        v,
-                        recalc,
-                    );
-                    if *v == 0 {
-                        return;
-                    }
-                    *v = 1;
-                    return;
-                } else {
-                    divisionwithcells(
-                        spreadsheet,
-                        *r - 1,
-                        *c - 1,
-                        r1 - 1,
-                        c1 - 1,
-                        r2 - 1,
-                        c2 - 1,
-                        v,
-                        recalc,
-                    );
-                    if *v == 0 {
-                        return;
-                    }
-                    *v = 1;
+                divisionwithcells(
+                    spreadsheet,
+                    (*r - 1, *c - 1),
+                    (r1 - 1, c1 - 1),
+                    (r2 - 1, c2 - 1),
+                    v,
+                    recalc,
+                );
+                if *v == 0 {
                     return;
                 }
+                *v = 1;
+                return;
             }
         }
     }

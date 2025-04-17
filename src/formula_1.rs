@@ -4,11 +4,9 @@ use std::collections::BTreeSet;
 
 pub fn additionofvalueandcell(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
+    (r, c): (usize, usize),
     val: i32,
-    r2: usize,
-    c2: usize,
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -45,12 +43,9 @@ pub fn additionofvalueandcell(
 
 pub fn additionwithcells(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
-    r2: usize,
-    c2: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -92,10 +87,8 @@ pub fn additionwithcells(
 
 pub fn additionofcellandvalue(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
     val: i32,
     v: &mut i32,
     recalc: &mut i32,
@@ -136,8 +129,7 @@ pub fn additionofcellandvalue(
 
 pub fn additionwithvalues(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
+    (r, c): (usize, usize),
     v1: i32,
     v2: i32,
     v: &mut i32,
@@ -157,10 +149,8 @@ pub fn additionwithvalues(
 
 pub fn multiplicationofcellandvalue(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
     val: i32,
     v: &mut i32,
     recalc: &mut i32,
@@ -200,12 +190,9 @@ pub fn multiplicationofcellandvalue(
 
 pub fn multiplicationwithcells(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
-    r2: usize,
-    c2: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -246,11 +233,9 @@ pub fn multiplicationwithcells(
 
 pub fn multiplicationofvalueandcell(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
+    (r, c): (usize, usize),
     val: i32,
-    r2: usize,
-    c2: usize,
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -289,8 +274,7 @@ pub fn multiplicationofvalueandcell(
 
 pub fn multiplicationwithvalues(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
+    (r, c): (usize, usize),
     v1: i32,
     v2: i32,
     v: &mut i32,
@@ -310,12 +294,9 @@ pub fn multiplicationwithvalues(
 
 pub fn subtractionwithcells(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
-    r2: usize,
-    c2: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -355,8 +336,7 @@ pub fn subtractionwithcells(
 
 pub fn subtractionwithvalues(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
+    (r, c): (usize, usize),
     v1: i32,
     v2: i32,
     v: &mut i32,
@@ -377,10 +357,8 @@ pub fn subtractionwithvalues(
 
 pub fn subtractionofcellandvalue(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
     val: i32,
     v: &mut i32,
     recalc: &mut i32,
@@ -418,11 +396,9 @@ pub fn subtractionofcellandvalue(
 
 pub fn subtractionofvalueandcell(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
+    (r, c): (usize, usize),
     val: i32,
-    r2: usize,
-    c2: usize,
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -465,12 +441,9 @@ pub fn divisionwithcells(
     // v: &mut i32,
     // recalc: &mut i32
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
-    r2: usize,
-    c2: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -518,10 +491,8 @@ pub fn divisionwithcells(
 
 pub fn divisionofcellandvalue(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
     val: i32,
     v: &mut i32,
     recalc: &mut i32,
@@ -561,11 +532,9 @@ pub fn divisionofcellandvalue(
 
 pub fn divisionofvalueandcell(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
+    (r, c): (usize, usize),
     val: i32,
-    r2: usize,
-    c2: usize,
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -605,8 +574,7 @@ pub fn divisionofvalueandcell(
 
 pub fn divisionwithvalues(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
+    (r, c): (usize, usize),
     v1: i32,
     v2: i32,
     v: &mut i32,
@@ -630,8 +598,7 @@ pub fn divisionwithvalues(
 
 pub fn assignvalue(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
+    (r, c): (usize, usize),
     val: i32,
     v: &mut i32,
     recalc: &mut i32,
@@ -655,10 +622,8 @@ pub fn assignvalue(
 
 pub fn assigncell(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -701,12 +666,9 @@ pub fn assigncell(
 
 pub fn minimum(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
-    r2: usize,
-    c2: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -777,12 +739,9 @@ pub fn minimum(
 
 pub fn maximum(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
-    r2: usize,
-    c2: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -856,12 +815,9 @@ pub fn maximum(
 
 pub fn summation(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
-    r2: usize,
-    c2: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -938,12 +894,9 @@ pub fn summation(
 
 pub fn average(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
-    r2: usize,
-    c2: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -1027,12 +980,9 @@ pub fn average(
 
 pub fn stdev(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
-    r2: usize,
-    c2: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
+    (r2, c2): (usize, usize),
     v: &mut i32,
     recalc: &mut i32,
 ) {
@@ -1128,10 +1078,8 @@ use std::time::Duration;
 
 pub fn sleep_cell(
     sheet: &mut Spreadsheet,
-    r: usize,
-    c: usize,
-    r1: usize,
-    c1: usize,
+    (r, c): (usize, usize),
+    (r1, c1): (usize, usize),
     val: i32,
     v: &mut i32,
     recalc: &mut i32,
