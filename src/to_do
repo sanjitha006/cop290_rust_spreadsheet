@@ -7,3 +7,16 @@ call by formula
 
 is clear() or new hwich reduces the time
 should not assign formula if invalid range
+
+
+
+usage: vim
+cargo run -- -vim R C
+default normal mode:you can only navigate using cursor :you should be able to scroll this way
+any big spreadsheet...but now you cant move over..only less screen fit sheets fine
+if press ":" you can type command at bottom and press enter it will get diplayes and if esc simply
+goes back to mormal mode(navigate using hjkl)
+
+have to:
+insert mode : press 'i' can assignvalues(only?)
+ and scroll big sheets in mormal mode 
