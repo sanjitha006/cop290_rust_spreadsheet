@@ -102,14 +102,117 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                             last_key_time = now;
             
                             match code {
+                                
                                 KeyCode::Enter => {
+                                    // if command.starts_with("POPUP(") && command.ends_with(")") {
+                                    //     let cell_name = &command[6..command.len() - 1]; // Extract what's inside POPUP(...)
+                                    //     if let Some((row, col, _)) = find_r_c(0, cell_name, sheet.rows, sheet.cols) {
+                                    //         // Clear space at bottom for popup
+                                    //         let popup_y = (sheet.rows.min(origin_row+10) * 2) + 2; // Position below the spreadsheet
+                                            
+                                    //         queue!(
+                                    //             stdout,
+                                    //             cursor::MoveTo(0, popup_y as u16),
+                                    //             Clear(ClearType::FromCursorDown),
+                                    //             Print("╔══════════════════════════════════════════════╗\n"),
+                                    //             Print("║ Formula for "),
+                                    //             Print(cell_name),
+                                    //             Print(":"),
+                                    //             Print(" ".repeat(40 - cell_name.len())),
+                                    //             Print("║\n")
+                                    //         ).unwrap();
+                                            
+                                    //         let formula = &sheet.cells[row - 1][col - 1].formula;
+                                    //         let padded = format!("{:^44}", formula);
+                                    //         queue!(
+                                    //             stdout,
+                                    //             Print("║ "),
+                                    //             Print(padded),
+                                    //             Print(" ║\n"),
+                                    //             Print("╚══════════════════════════════════════════════╝\n"),
+                                    //             Print("Press any key to continue...") // Add this prompt
+                                    //         ).unwrap();
+                                            
+                                    //         // Important: Flush the output to ensure everything is displayed
+                                    //         stdout.flush().unwrap();
+                                            
+                                    //         // This is critical - create a separate blocking read that waits for any key
+                                            
+                                    //         let now = std::time::Instant::now();
+                                    //         if now.duration_since(last_key_time).as_millis() < 10 {
+                                    //             continue; 
+                                    //         }
+                                    //         last_key_time = now;
+                                    //         // Clear the popup after key press
+                                    //         if let Event::Key(_) = read().unwrap() {
+                                    //             // Clear the popup area
+                                    //             queue!(
+                                    //                 stdout,
+                                    //                 cursor::MoveTo(0, popup_y as u16),
+                                    //                 Clear(ClearType::FromCursorDown)
+                                    //             ).unwrap();
+                                                
+                                    //             // Redraw the sheet
+                                    //             stdout.execute(cursor::MoveTo(0, 0)).unwrap();
+                                    //             display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
+                                    //         }
+                                            
+                                    //     } else {
+                                    //         // Handle invalid cell name
+                                    //         // Similar code for invalid cell message
+                                    //     }
+                                        
+                                    //     // Set exit_command_mode to true after handling the popup
+                                    //     exit_command_mode = true;
+                                    // }
                                     
-                                    let mut v=1;
-                                    find_row_and_column(sheet,command.as_str(), &mut v);
+                            
                                     
-                                    stdout.execute(cursor::MoveTo(0, 0)).unwrap();
-                                    display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);
-                                    exit_command_mode = true;},
+                                    //else{
+                                        let mut v=1;
+                                        let x=find_r_c(0,command.as_str(),sheet.rows,sheet.cols);
+
+                                        match x {
+                                            Some(tuple) => {
+                                                
+                                                if tuple.2 == command.len() {
+                                                    cur_row = tuple.0 - 1;
+                                                    cur_col = tuple.1 - 1;
+                                        
+                                        
+                                                    if sheet.rows <= 10 || cur_row<5 {
+                                                        origin_row = 0;
+                                                    } 
+                                                    else if cur_row > sheet.rows - (10 + 1) / 2 {
+                                                        origin_row = sheet.rows - 10;
+                                                    } else {
+                                                        origin_row = cur_row -10 / 2;
+                                                    }
+                                        
+                                                    if sheet.cols <=10 || cur_col<10/2 {
+                                                        origin_col = 0;
+                                                    } else if cur_col > sheet.cols - (10 + 1) / 2 {
+                                                        origin_col = sheet.cols - 10;
+                                                    } else {
+                                                        origin_col = cur_col - 10/ 2;
+                                                    }
+                                                }
+                                                else{
+                                                    find_row_and_column(sheet, command.as_str(), &mut v);
+                                                }
+                                            }
+                                            None => {}
+                                        }
+                                        
+                                        
+                                        stdout.execute(cursor::MoveTo(0, 0)).unwrap();
+                                        display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);
+                                        exit_command_mode = true;
+                                    //}
+                                },
+                                
+
+
                                 KeyCode::Esc => {exit_command_mode = true;},
                                 KeyCode::Char(c) => {
                                    
