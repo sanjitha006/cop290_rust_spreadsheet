@@ -14,7 +14,10 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
     let mut stdout = stdout();
     let mut cur_row = 0;
     let mut cur_col = 0;
+    let mut origin_col=0;
+    let mut origin_row=0;
     let mut last_key_time = std::time::Instant::now();
+
     
     // Enable raw mode to prevent terminal from echoing characters
     crossterm::terminal::enable_raw_mode().unwrap();
@@ -25,7 +28,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
     
     loop {
         stdout.execute(cursor::MoveTo(0, 0)).unwrap();
-        display_sheet(sheet, cur_row, cur_col, &mut stdout);
+        display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);
         stdout.flush().unwrap();
 
         if let Event::Key(KeyEvent { code, .. }) = read().unwrap() {
@@ -38,11 +41,46 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
             
             match code {
                 KeyCode::Char('q') => break,
-                KeyCode::Char('h') => if cur_col > 0 { cur_col -= 1; },
-                KeyCode::Char('l') => if cur_col < sheet.cols.min(10) - 1 { cur_col += 1; },
-                KeyCode::Char('k') => if cur_row > 0 { cur_row -= 1; },
-                KeyCode::Char('j') => if cur_row < sheet.rows.min(10) - 1 { cur_row += 1; },
-               
+                KeyCode::Char('h') => {
+                                        if(cur_col==origin_col){
+                                            if(cur_col>0){
+                                                cur_col-=1;origin_col-=1;
+                                            }
+                                        }
+                                        else{
+                                            if(cur_col>0){
+                                                cur_col-=1;
+                                            }
+                                        }
+                                      },
+                KeyCode::Char('l') => {if(cur_col<(((sheet.cols).min(origin_col+10))-1)){
+                                            cur_col+=1;
+                                        }
+                                        else{
+                                            if cur_col < sheet.cols-1 { cur_col += 1;origin_col+=1; }
+                                            
+                                        }
+                                     },
+                KeyCode::Char('j') => {if(cur_row<(((sheet.rows).min(origin_row+10))-1)){
+                                        cur_row+=1;
+                                    }
+                                    else{
+                                        if cur_row < sheet.rows-1 { cur_row += 1;origin_row+=1; }
+                                        
+                                    }
+                                },
+                KeyCode::Char('k') => {
+                                        if(cur_row==origin_row){
+                                            if(cur_row>0){
+                                                cur_row-=1;origin_row-=1;
+                                            }
+                                        }
+                                        else{
+                                            if(cur_row>0){
+                                                cur_row-=1;
+                                            }
+                                        }
+                                    },
 
                 KeyCode::Char(':') => {
                     stdout.write_all(b"\x1b[2K").unwrap(); // Clear entire line
@@ -70,7 +108,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                     find_row_and_column(sheet,command.as_str(), &mut v);
                                     
                                     stdout.execute(cursor::MoveTo(0, 0)).unwrap();
-                                    display_sheet(sheet, cur_row, cur_col, &mut stdout);
+                                    display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);
                                     exit_command_mode = true;},
                                 KeyCode::Esc => {exit_command_mode = true;},
                                 KeyCode::Char(c) => {
@@ -119,29 +157,32 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
 }
 
 
-pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &mut impl Write) {
+pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &mut impl Write,origin_row:usize,origin_col:usize) {
   
     const CELL_WIDTH: usize = 12; // 11 digits + 1 space for padding
     const ROW_LABEL_WIDTH: usize = 5; // Width for row numbers
     
  
     queue!(out, Print(" ".repeat(ROW_LABEL_WIDTH))).unwrap();
-    for i in 0..sheet.cols.min(10) {
+    //for i in 0..sheet.cols.min(10) {
+    for i in origin_col..sheet.cols.min(origin_col+10){  //change for auto resize temrinla size
         let col_label = base_26(i + 1);
         queue!(out, Print(format!("{:^width$}", col_label, width = CELL_WIDTH))).unwrap();
     }
     queue!(out, Print("\n")).unwrap();
     queue!(out, Print(" ".repeat(ROW_LABEL_WIDTH))).unwrap();
-    for _ in 0..sheet.cols.min(10) {
+    //for _ in 0..sheet.cols.min(10) {
+    for i in origin_col..sheet.cols.min(origin_col+10){
         queue!(out, Print(format!("{}", "-".repeat(CELL_WIDTH)))).unwrap();
     }
     queue!(out, Print("\n")).unwrap();
 
-    for j in 0..sheet.rows.min(10) {
-
+    //for j in 0..sheet.rows.min(10) {
+    for j in origin_row..sheet.rows.min(origin_row+10){
         queue!(out, Print(format!("{:<4} ", j + 1))).unwrap();
      
-        for k in 0..sheet.cols.min(10) {
+        //for k in 0..sheet.cols.min(10) {
+        for k in origin_col..sheet.rows.min(origin_col+10){
             let cell = &sheet.cells[j][k];
             let display_value = if cell.is_error { "ERR".to_string() } else { cell.value.to_string() };
             
@@ -160,7 +201,8 @@ pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &
         queue!(out, Print("\n")).unwrap();
         
         queue!(out, Print(" ".repeat(ROW_LABEL_WIDTH))).unwrap();
-        for _ in 0..sheet.cols.min(10) {
+        //for _ in 0..sheet.cols.min(10) {
+        for _ in origin_col..sheet.cols.min(origin_col+10){
             queue!(out, Print(format!("{}", "-".repeat(CELL_WIDTH)))).unwrap();
         }
         queue!(out, Print("\n")).unwrap();
