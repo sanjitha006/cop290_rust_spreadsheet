@@ -1,5 +1,6 @@
 use crate::spreadsheet::*;
 use crate::expression::*;
+use crate::formula_1::*;
 use std::io::{stdout, Write};
 use crossterm::{
     cursor, queue,
@@ -101,7 +102,6 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                             last_key_time = now;
             
                             match code {
-            
                                 KeyCode::Enter => {
                                     
                                     let mut v=1;
@@ -143,6 +143,67 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                     // Hide cursor and return to normal mode
                     stdout.execute(crossterm::cursor::Hide).unwrap();
                 }
+                KeyCode::Char('i') => {
+                
+                    stdout.execute(crossterm::cursor::Show).unwrap();
+                 
+                    let x_pos = (6 + (cur_col - origin_col) * 14) as u16; // ROW_LABEL_WIDTH + (cur_col - origin_col) * CELL_WIDTH
+                    let y_pos = (1 + (cur_row - origin_row) * 2 + 1) as u16; // +1 for header row, +1 for content line
+                  
+                    stdout.execute(cursor::MoveTo(x_pos, y_pos)).unwrap();
+                  
+                    stdout.write_all(b"\x1b[K").unwrap(); // Clear to end of line
+                    
+                    let mut cell_input = sheet.cells[cur_row][cur_col].value.to_string();
+                    stdout.write_all(cell_input.as_bytes()).unwrap();
+                    stdout.flush().unwrap();
+                
+                    let mut exit_edit_mode = false;
+                    while !exit_edit_mode {
+                        if let Event::Key(KeyEvent { code, .. }) = read().unwrap() {
+                            let now = std::time::Instant::now();
+                            if now.duration_since(last_key_time).as_millis() < 10 {
+                                continue; 
+                            }
+                            last_key_time = now;
+                            match code {
+                                KeyCode::Enter => {
+                                    // Apply the change
+                                    if let Ok(num) = cell_input.parse::<i32>() {
+                                       let mut v=1;let mut r=0;
+                                       assignvalue(sheet,(cur_row,cur_col),num,&mut v,&mut r);
+                                       //display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);
+                                    }
+                                    exit_edit_mode = true;
+                                },
+                                KeyCode::Esc => {exit_edit_mode = true;},
+                                KeyCode::Backspace => {
+                                    if !cell_input.is_empty() {
+                                        cell_input.pop();
+                                        // Redisplay the cell content
+                                        stdout.execute(cursor::MoveTo(x_pos, y_pos)).unwrap();
+                                        stdout.write_all(b"\x1b[K").unwrap(); // Clear to end of line
+                                        stdout.write_all(cell_input.as_bytes()).unwrap();
+                                    }
+                                },
+                                KeyCode::Char(c) => {
+                                    // Add character to input
+                                    cell_input.push(c);
+                                    stdout.write_all(&[c as u8]).unwrap();
+                                },
+                                
+                                _ => {}
+                            }
+                            stdout.flush().unwrap();
+                        }
+                    }
+                    
+                    // Hide cursor and redraw sheet
+                    stdout.execute(crossterm::cursor::Hide).unwrap();
+                    stdout.execute(cursor::MoveTo(0, 0)).unwrap();
+                    display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
+                },
+                
                 
 
                 
@@ -159,7 +220,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
 
 pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &mut impl Write,origin_row:usize,origin_col:usize) {
   
-    const CELL_WIDTH: usize = 12; // 11 digits + 1 space for padding
+    const CELL_WIDTH: usize = 14; // 11 digits + 1 space for padding
     const ROW_LABEL_WIDTH: usize = 5; // Width for row numbers
     
  
