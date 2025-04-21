@@ -143,6 +143,20 @@ fn main() {
                     println!("Invalid format. Use PRINT(row,col)");
                 }
             },
+            _ if command.starts_with("HISTO(") && command.ends_with(")") => {
+                let inner = &command["HISTO(".len()..command.len()-1]; // Extract inside of HISTO(...)
+                if let Some((start_cell, end_cell)) = inner.split_once(':') {
+                    if let (Some((r1, c1, _)), Some((r2, c2, _))) = (find_r_c(0, start_cell), find_r_c(0, end_cell)) {
+                        // Valid cells, call histogram display
+                        display_histo(&sheet, r1, c1, r2, c2,&mut v);
+                        if v==0 {
+                            spreadsheet::display_spreadsheet(&sheet);
+                        }
+                    }
+                  
+                }
+            
+            }
             
             _ => {
                 find_row_and_column(&mut sheet,&command,&mut v);

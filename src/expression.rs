@@ -555,3 +555,46 @@ pub fn display_term(sheet: &Spreadsheet,r:usize,c:usize) {
         println!("\n");
     }
 }
+
+
+use std::io::{stdout};
+use crossterm::{terminal::{size}, style::Print, queue};
+
+
+
+pub fn display_histo(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize, v: &mut i32) {
+    if(r1 > r2 || c1 > c2 || r1<1 || c1<1 || r2>sheet.rows || c2>sheet.cols){ 
+        *v = 0;
+        return;
+    }
+
+    let mut cells_with_values = Vec::new();
+
+    for row in r1.min(r2)..=r1.max(r2) {
+        for col in c1.min(c2)..=c1.max(c2) {
+            let cell = &sheet.cells[row - 1][col - 1];
+            // If cell.value is i32:
+            let num = cell.value as f64;
+            let cell_name = format!("{}{}", base_26(col), row);
+            cells_with_values.push((cell_name, num));
+        }
+    }
+    
+
+    let max_value = cells_with_values.iter().map(|(_, val)| *val).fold(f64::MIN, f64::max);
+
+    let (term_width, _) = size().unwrap_or((80, 24));
+    let max_bar_width = term_width.saturating_sub(18) as usize; // leave space for labels
+
+
+    for (cell_name, val) in cells_with_values {
+        let bar_len = if max_value == 0.0 {
+            0
+        } else {
+            ((val / max_value) * max_bar_width as f64).round() as usize
+        };
+
+        let bar = "▇".repeat(bar_len);
+        println!("{:<6} | {:<width$} ({:.2})", cell_name, bar, val, width = max_bar_width);
+    }
+}
