@@ -7,7 +7,9 @@ edition = "2021" # Downgraded to stable edition
 term_size = "0.3"
 crossterm = "0.29.0"
 
+
 [features]
+default = ["moden"]
 moden = []
 modee = []
 modev = []

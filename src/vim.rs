@@ -49,7 +49,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                             }
                                         }
                                         else if cur_col>0 {
-                                            cur_col = cur_col.saturating_sub(1);
+                                            cur_col = cur_col-1;
                                                 }
                                         
                                       },
@@ -284,7 +284,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                         }
                     }
                     
-                    // Hide cursor and redraw sheet
+                    // // Hide cursor and redraw sheet
                     stdout.execute(crossterm::cursor::Hide).unwrap();
                     stdout.execute(cursor::MoveTo(0, 0)).unwrap();
                     display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);

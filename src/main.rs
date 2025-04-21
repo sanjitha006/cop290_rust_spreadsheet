@@ -6,12 +6,23 @@ mod spreadsheet;
 mod depend;
 mod expression; // <-- added to link with expression.rs
 mod formula_1; // <-- added to link with depend.rs
+
+#[cfg(feature = "modev")]
 mod vim;              // use std::collections::(BTreeSet,HashMap);
+
+#[cfg(feature = "modee")]
 mod extn;
 // use crate::spreadsheet::Spreadsheet; // fixed scope issue
 use crate::expression::*;
+
+
+#[cfg(feature = "modee")]
 use crate::extn::*;
+
+#[cfg(feature = "modev")]
 use vim::vim_main;
+
+
 const MAX_ROWS: i32 = 999;
 const MAX_COLS: i32 = 18278;
 
@@ -19,33 +30,44 @@ fn main() {
     let start = Instant::now();
     let args: Vec<String> = env::args().collect();
     let argc = args.len();
-    let rows:i32;
-    let cols:i32;
-    let mut is_vim=0;
-    let mut is_extn=0;
+  
 
-    if argc==4 && args[1]=="-vim" {
-        //println!("hey vim mode");
-        is_vim=1;
-        rows = args[2].parse().expect("Invalid number for rows");
-        cols= args[3].parse().expect("Invalid number for columns");
-    }
-    else if argc==4 && args[1]=="-extn"{
-        is_extn=1;
-        rows = args[2].parse().expect("Invalid number for rows");
-        cols= args[3].parse().expect("Invalid number for columns");
 
-    }
-    else if argc != 3 {
-        println!("Usage: cargo run R C\n");
+    // let mut is_vim=0;
+    // #[cfg(feature = "modee")]
+    // {
+    // let mut is_extn=0;}
+
+    // if argc==4 && args[1]=="-vim" {
+    //     //println!("hey vim mode");
+    //     is_vim=1;
+    //     rows = args[2].parse().expect("Invalid number for rows");
+    //     cols= args[3].parse().expect("Invalid number for columns");
+    // }
+
+    
+    // else if argc==4 && args[1]=="-extn"{
+    //     is_extn=1;
+    //     rows = args[2].parse().expect("Invalid number for rows");
+    //     cols= args[3].parse().expect("Invalid number for columns");
+
+    // }
+    // else if argc != 3 {
+    //     println!("Usage: cargo run R C\n");
+    //     return;
+    // }
+    // else{
+    //     rows = args[1].parse().expect("Invalid number for rows");
+    //     cols = args[2].parse().expect("Invalid number for columns");
+    // }
+    
+    if argc != 3 {
+        println!("Usage: cargo run [--features <feature>] -- <rows> <columns>");
         return;
     }
-    else{
-        rows = args[1].parse().expect("Invalid number for rows");
-        cols = args[2].parse().expect("Invalid number for columns");
-    }
     
-    
+    let rows = args[1].parse().expect("Invalid number for rows");
+    let cols = args[2].parse().expect("Invalid number for columns");
     if !(1..=MAX_ROWS).contains(&rows) || !(1..=MAX_COLS).contains(&cols) {
         println!("Invalidsheet size.\n");
         return;
@@ -57,8 +79,13 @@ fn main() {
     
     // Initialize spreadsheet using new constructor
     let mut sheet = spreadsheet::Spreadsheet::new(r, c);
+    #[cfg(feature = "modev")]{
+        
+        vim_main(&mut sheet);
+        return;
+    } 
 
-    if is_vim==0 {
+    #[cfg(any(feature = "moden", feature = "modee"))]{
         // Initial display
         spreadsheet::display_spreadsheet(&sheet);
         let time_taken = start.elapsed().as_secs_f64();
@@ -110,13 +137,14 @@ fn main() {
                 }
                 
                 //extn start
-                
-                "ECSV" if parts.len() == 2 && is_extn==1 =>{
+                #[cfg(feature = "modee")]
+                "ECSV" if parts.len() == 2  =>{
                     if let Err(e) = export_to_csv(parts[1], &sheet) {
                         println!("Error exporting to CSV: {}", e);
                     }
                 },
-                "PRINT_REVDEP" if parts.len() == 2 && is_extn==1 => {
+                #[cfg(feature = "modee")]
+                "PRINT_REVDEP" if parts.len() == 2  => {
                     let cell = parts[1];
                     if let Some((row, col, _)) = find_r_c(0, cell,r,c) {
                         //println!("{} {}",row,col);
@@ -129,11 +157,13 @@ fn main() {
                 // "ECSV" if parts.len() == 2  =>{
                 // export_to_csv(parts[1],&sheet );
                 // },
-                "ICSV" if parts.len() == 2 && is_extn==1 => {
+                #[cfg(feature = "modee")]
+                "ICSV" if parts.len() == 2  => {
                     init_from_csv(parts[1],&mut sheet );
                     spreadsheet::display_spreadsheet(&sheet);
                 },
-                _ if parts[0].starts_with("FOR(") && parts[0].contains(")DO(") && parts[0].ends_with(")") && is_extn==1 => {
+                #[cfg(feature = "modee")]
+                _ if parts[0].starts_with("FOR(") && parts[0].contains(")DO(") && parts[0].ends_with(")")  => {
                     if let Some((for_part, formula_part)) = parts[0].strip_prefix("FOR(")
                                                                 .and_then(|s| s.split_once(")DO(")) {
                         let formula = formula_part.strip_suffix(")").unwrap_or(formula_part);
@@ -153,10 +183,12 @@ fn main() {
                         v=0;
                     }
                 },
-                "PRINT()" if is_extn==1 =>{
+                #[cfg(feature = "modee")]
+                "PRINT()" =>{
                     display_term(&sheet,sheet.rows,sheet.cols);
                 },
-                _ if command.starts_with("PRINT(") && command.ends_with(")") && is_extn==1 => {
+                #[cfg(feature = "modee")]
+                _ if command.starts_with("PRINT(") && command.ends_with(")")  => {
                     let inner = &command["PRINT(".len()..command.len() - 1]; // removes "PRINT(" and ")"
                     if let Some((row_str, col_str)) = inner.split_once(',') {
                         if let (Ok(row), Ok(col)) = (row_str.trim().parse::<usize>(), col_str.trim().parse::<usize>()) {
@@ -172,7 +204,8 @@ fn main() {
                         //println!("Invalid format. Use PRINT(row,col)");
                     }
                 },
-                _ if command.starts_with("HISTO(") && command.ends_with(")") && is_extn==1 => {
+                #[cfg(feature = "modee")]
+                _ if command.starts_with("HISTO(") && command.ends_with(")")  => {
                     let inner = &command["HISTO(".len()..command.len()-1]; // Extract inside of HISTO(...)
                     if let Some((start_cell, end_cell)) = inner.split_once(':') {
                         if let (Some((r1, c1, _)), Some((r2, c2, _))) = (find_r_c(0, start_cell,r,c), find_r_c(0, end_cell,r,c)) {
@@ -206,8 +239,8 @@ fn main() {
                 print!("[{:.1}] (Invalid range) > ", time_taken);
             }
         }
+       
     } 
-    else{
-        vim_main(&mut sheet);
-    } 
+
+
 }
