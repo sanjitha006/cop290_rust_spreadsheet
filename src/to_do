@@ -5,5 +5,16 @@ check the mutable and immutable being together
 call by formula 
 
 
+999 18278
+a
+w
+scroll_to ZZZ1
+a
+d
+scroll_to ZZZ999
+a
+scroll_to ZZZ999
+wa
+
 is clear() or new hwich reduces the time
 should not assign formula if invalid range

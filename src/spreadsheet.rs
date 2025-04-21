@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::HashMap;
 
 pub fn base_26(mut x: usize) -> String {
     let mut res = String::new();
@@ -8,6 +8,7 @@ pub fn base_26(mut x: usize) -> String {
         res.insert(0, (b'A' + ((x % 26) as u8)) as char);
         x /= 26;
     }
+    res.shrink_to_fit(); // Optimize String capacity
     res
 }
 
@@ -22,7 +23,7 @@ pub fn display_spreadsheet(sheet: &Spreadsheet) {
         let col_label = base_26(i + 1);
         print!("{:<11}    ", col_label);
     }
-    println!("\n");
+    print!("\n");
 
     for j in sheet.scroll_row..(sheet.scroll_row + 10).min(sheet.rows) {
         print!("{:<11}     ", j + 1);
@@ -33,7 +34,7 @@ pub fn display_spreadsheet(sheet: &Spreadsheet) {
                 print!("{:<11}    ", sheet.cells[j][k].value);
             }
         }
-        println!("\n");
+        print!("\n");
     }
 }
 
@@ -43,14 +44,16 @@ pub fn handle_scrolling(sheet: &mut Spreadsheet, dir: &str) {
         "a" => sheet.scroll_col = (sheet.scroll_col as isize - 10).max(0) as usize,
         "d" => {
             if sheet.scroll_col + 20 > (sheet.cols.saturating_sub(1)) {
-                // sheet.scroll_col = (sheet.cols as isize - 10).max(sheet.scroll_col as isize) as usize;
+                sheet.scroll_col =
+                    (sheet.cols as isize - 10).max(sheet.scroll_col as isize) as usize;
             } else {
                 sheet.scroll_col += 10;
             }
         }
         "s" => {
             if sheet.scroll_row + 20 > (sheet.rows.saturating_sub(1)) {
-                // sheet.scroll_row = (sheet.rows as isize - 10).max(sheet.scroll_row as isize) as usize;
+                sheet.scroll_row =
+                    (sheet.rows as isize - 10).max(sheet.scroll_row as isize) as usize;
             } else {
                 sheet.scroll_row += 10;
             }
@@ -103,9 +106,15 @@ pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str, v: &mut i32) {
 pub struct Cell {
     pub is_error: bool,
     pub value: i32,
-    pub formula: String, // added formula field
-    pub adj: BTreeSet<(usize, usize)>,
-    pub radj: BTreeSet<(usize, usize)>,
+}
+
+impl Cell {
+    pub fn new() -> Self {
+        Cell {
+            is_error: false,
+            value: 0,
+        }
+    }
 }
 
 pub struct Spreadsheet {
@@ -115,30 +124,28 @@ pub struct Spreadsheet {
     pub cols: usize,
     pub rows: usize,
     pub cells: Vec<Vec<Cell>>,
+    pub formulas: HashMap<(usize, usize), (usize, i32, usize, i32, usize)>,
+    pub dependencies: HashMap<(usize, usize), HashMap<(usize, usize), ()>>,
 }
 
-// fn main() {
-//     let rows = 100;
-//     let cols = 100;
-
-//     // Initialize all cells with value 0 and is_error as false
-//     let cells = vec![
-//         vec![Cell { is_error: false, value: 0 }; cols];
-//         rows
-//     ];
-
-//     let mut sheet = Spreadsheet {
-//         output_enabled: true,
-//         scroll_col: 15,
-//         scroll_row: 15,
-//         cols,
-//         rows,
-//         cells,
-//     };
-
-//     scroll_to(&mut sheet,"A27");
-//     handle_scrolling(&mut sheet,"w");
-//     handle_scrolling(&mut sheet,"a");
-//     handle_scrolling(&mut sheet,"d");
-
-// }
+impl Spreadsheet {
+    pub fn new(rows: usize, cols: usize) -> Self {
+        // Estimate initial capacities based on sheet size
+        let estimated_formulas = (rows * cols) / 10; // Assume 10% of cells have formulas
+        let mut formulas = HashMap::with_capacity(estimated_formulas);
+        
+        let estimated_deps = estimated_formulas * 2; // Average 2 dependencies per formula
+        let mut dependencies = HashMap::with_capacity(estimated_deps);
+        
+        Spreadsheet {
+            output_enabled: true,
+            scroll_col: 0,
+            scroll_row: 0,
+            cols,
+            rows,
+            cells: vec![vec![Cell::new(); cols]; rows],
+            formulas,
+            dependencies,
+        }
+    }
+}

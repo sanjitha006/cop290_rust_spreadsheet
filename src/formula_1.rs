@@ -1,6 +1,6 @@
 use crate::depend::*; // Import depend.rs functions
 use crate::spreadsheet::Spreadsheet; // Fixed import for Spreadsheet
-use std::collections::BTreeSet;
+use std::collections::HashMap;
 
 pub fn additionofvalueandcell(
     sheet: &mut Spreadsheet,
@@ -19,8 +19,10 @@ pub fn additionofvalueandcell(
         }
         *v = 1;
     } else {
-        let mut root = BTreeSet::new();
-        insert(&mut root, r2, c2);
+        let mut root = HashMap::with_capacity(1);
+        root.insert((r2, c2), ());
+        //// root.shrink_to_fit();
+
         if check_cycle(sheet, r, c, &root) {
             if sheet.cells[r2][c2].is_error {
                 sheet.cells[r][c].is_error = true;
@@ -28,10 +30,17 @@ pub fn additionofvalueandcell(
                 sheet.cells[r][c].value = val + sheet.cells[r2][c2].value;
                 sheet.cells[r][c].is_error = false;
             }
-            let root_depends_on = sheet.cells[r][c].adj.clone();
-            dfs_remove_depend(sheet, &root_depends_on, r, c);
-            insert(&mut sheet.cells[r2][c2].radj, r, c);
-            sheet.cells[r][c].adj = root;
+            dfs_remove_depend(sheet, r, c);
+            
+            // Update dependencies HashMap
+           // if !sheet.dependencies.contains_key(&(r2, c2)) {
+                sheet.dependencies.insert((r2, c2), HashMap::with_capacity(1));
+            // }
+            sheet.dependencies.get_mut(&(r2, c2)).unwrap().insert((r, c), ());
+            
+            // Update formula
+            sheet.formulas.insert((r, c), (10, val, 0, r2 as i32, c2));
+            
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -49,40 +58,62 @@ pub fn additionwithcells(
     v: &mut i32,
     recalc: &mut i32,
 ) {
-    if *recalc == 1 {
+    fn compute_add(sheet: &mut Spreadsheet, r: usize, c: usize, r1: usize, c1: usize, r2: usize, c2: usize) {
         if sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error {
             sheet.cells[r][c].is_error = true;
         } else {
             sheet.cells[r][c].value = sheet.cells[r1][c1].value + sheet.cells[r2][c2].value;
             sheet.cells[r][c].is_error = false;
         }
+    }
+
+    if *recalc == 1 {
+        compute_add(sheet, r, c, r1, c1, r2, c2);
         *v = 1;
         return;
     }
 
-    let mut root = BTreeSet::new();
-    insert(&mut root, r1, c1);
-    insert(&mut root, r2, c2);
+    let mut root = HashMap::with_capacity(2);
+    root.insert((r1, c1), ());
+    root.insert((r2, c2), ());
 
     if check_cycle(sheet, r, c, &root) {
-        if sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error {
-            sheet.cells[r][c].is_error = true;
-        } else {
-            sheet.cells[r][c].value = sheet.cells[r1][c1].value + sheet.cells[r2][c2].value;
-            sheet.cells[r][c].is_error = false;
-            //if val not changed dont recalculate
+        compute_add(sheet, r, c, r1, c1, r2, c2);
+        dfs_remove_depend(sheet, r, c);
+
+        // Optimized dependency insertions
+        for &(dep_r, dep_c) in &[(r1, c1), (r2, c2)] {
+            sheet.dependencies
+                .entry((dep_r, dep_c))
+                .or_insert_with(|| HashMap::with_capacity(1))
+                .insert((r, c), ());
         }
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        insert(&mut sheet.cells[r1][c1].radj, r, c);
-        insert(&mut sheet.cells[r2][c2].radj, r, c);
-        sheet.cells[r][c].adj = root;
+
+        sheet.formulas.insert((r, c), (12, r1 as i32, c1, r2 as i32, c2));
         recalculate(sheet, r, c);
+        *v = 1;
     } else {
         *v = 0;
-        return;
     }
-    *v = 1;
+}
+
+// Helper functions for optimized HashMap operations
+fn make_dependency_map(expected_size: usize) -> HashMap<(usize, usize), ()> {
+    HashMap::with_capacity(expected_size)
+}
+
+fn update_cell_dependencies(sheet: &mut Spreadsheet, r: usize, c: usize, deps: &[(usize, usize)]) {
+    for &(dep_r, dep_c) in deps {
+        sheet.dependencies
+            .entry((dep_r, dep_c))
+            .or_insert_with(|| HashMap::with_capacity(1))
+            .insert((r, c), ());
+    }
+}
+
+pub fn update_dependencies(sheet: &mut Spreadsheet, r: usize, c: usize, deps: impl IntoIterator<Item = (usize, usize)>) {
+    let deps: Vec<_> = deps.into_iter().collect();
+    update_cell_dependencies(sheet, r, c, &deps);
 }
 
 pub fn additionofcellandvalue(
@@ -104,8 +135,9 @@ pub fn additionofcellandvalue(
         return;
     }
 
-    let mut root = BTreeSet::new();
-    insert(&mut root, r1, c1);
+    let mut root = HashMap::with_capacity(1);
+    root.insert((r1, c1), ());
+   // root.shrink_to_fit();
 
     if check_cycle(sheet, r, c, &root) {
         if sheet.cells[r1][c1].is_error {
@@ -114,10 +146,17 @@ pub fn additionofcellandvalue(
             sheet.cells[r][c].value = val + sheet.cells[r1][c1].value;
             sheet.cells[r][c].is_error = false;
         }
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        insert(&mut sheet.cells[r1][c1].radj, r, c);
-        sheet.cells[r][c].adj = root;
+        dfs_remove_depend(sheet, r, c);
+        
+        // Update dependencies
+       // if !sheet.dependencies.contains_key(&(r1, c1)) {
+            sheet.dependencies.insert((r1, c1), HashMap::with_capacity(1));
+        // }
+        sheet.dependencies.get_mut(&(r1, c1)).unwrap().insert((r, c), ());
+        
+        // Store formula
+        sheet.formulas.insert((r, c), (12, val, 0, r1 as i32, c1));
+        
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -140,9 +179,7 @@ pub fn additionwithvalues(
     *v = 1;
 
     if *recalc == 0 {
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        sheet.cells[r][c].adj.clear();
+        dfs_remove_depend(sheet, r, c);
         recalculate(sheet, r, c);
     }
 }
@@ -164,8 +201,9 @@ pub fn multiplicationofcellandvalue(
         }
         *v = 1;
     } else {
-        let mut root = BTreeSet::new();
-        insert(&mut root, r1, c1);
+        let mut root = HashMap::with_capacity(1);
+        root.insert((r1, c1), ());
+       // root.shrink_to_fit();
 
         if check_cycle(sheet, r, c, &root) {
             if sheet.cells[r1][c1].is_error {
@@ -174,10 +212,17 @@ pub fn multiplicationofcellandvalue(
                 sheet.cells[r][c].value = val * sheet.cells[r1][c1].value;
                 sheet.cells[r][c].is_error = false;
             }
-            let root_depends_on = sheet.cells[r][c].adj.clone();
-            dfs_remove_depend(sheet, &root_depends_on, r, c);
-            insert(&mut sheet.cells[r1][c1].radj, r, c);
-            sheet.cells[r][c].adj = root;
+            dfs_remove_depend(sheet, r, c);
+            
+            // Update dependencies
+           // if !sheet.dependencies.contains_key(&(r1, c1)) {
+                sheet.dependencies.insert((r1, c1), HashMap::with_capacity(1));
+            // }
+            sheet.dependencies.get_mut(&(r1, c1)).unwrap().insert((r, c), ());
+            
+            // Store formula
+            sheet.formulas.insert((r, c), (13, val, 0, r1 as i32, c1));
+            
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -205,9 +250,10 @@ pub fn multiplicationwithcells(
         }
         *v = 1;
     } else {
-        let mut root = BTreeSet::new();
-        insert(&mut root, r1, c1);
-        insert(&mut root, r2, c2);
+        let mut root = HashMap::with_capacity(2);
+        root.insert((r1, c1), ());
+        root.insert((r2, c2), ());
+       // root.shrink_to_fit();
 
         if check_cycle(sheet, r, c, &root) {
             if sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error {
@@ -216,11 +262,20 @@ pub fn multiplicationwithcells(
                 sheet.cells[r][c].value = sheet.cells[r1][c1].value * sheet.cells[r2][c2].value;
                 sheet.cells[r][c].is_error = false;
             }
-            let root_depends_on = sheet.cells[r][c].adj.clone();
-            dfs_remove_depend(sheet, &root_depends_on, r, c);
-            insert(&mut sheet.cells[r1][c1].radj, r, c);
-            insert(&mut sheet.cells[r2][c2].radj, r, c);
-            sheet.cells[r][c].adj = root;
+            dfs_remove_depend(sheet, r, c);
+            
+            // Update dependencies
+           // if !sheet.dependencies.contains_key(&(r1, c1)) {
+                sheet.dependencies.insert((r1, c1), HashMap::with_capacity(1));
+            sheet.dependencies.get_mut(&(r1, c1)).unwrap().insert((r, c), ());
+            
+           // if !sheet.dependencies.contains_key(&(r2, c2)) {
+                sheet.dependencies.insert((r2, c2), HashMap::with_capacity(1));
+            sheet.dependencies.get_mut(&(r2, c2)).unwrap().insert((r, c), ());
+            
+            // Store formula
+            sheet.formulas.insert((r, c), (14, r1 as i32, c1, r2 as i32, c2));
+            
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -248,8 +303,9 @@ pub fn multiplicationofvalueandcell(
         }
         *v = 1;
     } else {
-        let mut root = BTreeSet::new();
-        insert(&mut root, r2, c2);
+        let mut root = HashMap::with_capacity(1);
+        root.insert((r2, c2), ());
+       // root.shrink_to_fit();
 
         if check_cycle(sheet, r, c, &root) {
             if sheet.cells[r2][c2].is_error {
@@ -258,10 +314,17 @@ pub fn multiplicationofvalueandcell(
                 sheet.cells[r][c].value = val * sheet.cells[r2][c2].value;
                 sheet.cells[r][c].is_error = false;
             }
-            let root_depends_on = sheet.cells[r][c].adj.clone();
-            dfs_remove_depend(sheet, &root_depends_on, r, c);
-            insert(&mut sheet.cells[r2][c2].radj, r, c);
-            sheet.cells[r][c].adj = root;
+            dfs_remove_depend(sheet, r, c);
+            
+            // Update dependencies
+            //// if !sheet.dependencies.contains_key(&(r2, c2)) {
+            sheet.dependencies.insert((r2, c2), HashMap::with_capacity(1));
+            // }
+            sheet.dependencies.get_mut(&(r2, c2)).unwrap().insert((r, c), ());
+            
+            // Store formula
+            sheet.formulas.insert((r, c), (15, val, 0, r2 as i32, c2));
+            
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -285,9 +348,7 @@ pub fn multiplicationwithvalues(
     *v = 1;
 
     if *recalc == 0 {
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        sheet.cells[r][c].adj.clear();
+        dfs_remove_depend(sheet, r, c);
         recalculate(sheet, r, c);
     }
 }
@@ -309,9 +370,10 @@ pub fn subtractionwithcells(
         }
         *v = 1;
     } else {
-        let mut root = BTreeSet::new();
-        insert(&mut root, r1, c1);
-        insert(&mut root, r2, c2);
+        let mut root = HashMap::with_capacity(2);
+        root.insert((r1, c1), ());
+        root.insert((r2, c2), ());
+       // root.shrink_to_fit();
 
         if check_cycle(sheet, r, c, &root) {
             if sheet.cells[r1][c1].is_error || sheet.cells[r2][c2].is_error {
@@ -320,11 +382,20 @@ pub fn subtractionwithcells(
                 sheet.cells[r][c].value = sheet.cells[r1][c1].value - sheet.cells[r2][c2].value;
                 sheet.cells[r][c].is_error = false;
             }
-            let root_depends_on = sheet.cells[r][c].adj.clone();
-            dfs_remove_depend(sheet, &root_depends_on, r, c);
-            insert(&mut sheet.cells[r1][c1].radj, r, c);
-            insert(&mut sheet.cells[r2][c2].radj, r, c);
-            sheet.cells[r][c].adj = root;
+            dfs_remove_depend(sheet, r, c);
+            
+            // Update dependencies
+           // if !sheet.dependencies.contains_key(&(r1, c1)) {
+                sheet.dependencies.insert((r1, c1), HashMap::with_capacity(1));
+            sheet.dependencies.get_mut(&(r1, c1)).unwrap().insert((r, c), ());
+            
+           // if !sheet.dependencies.contains_key(&(r2, c2)) {
+                sheet.dependencies.insert((r2, c2), HashMap::with_capacity(1));
+            sheet.dependencies.get_mut(&(r2, c2)).unwrap().insert((r, c), ());
+            
+            // Store formula
+            sheet.formulas.insert((r, c), (16, r1 as i32, c1, r2 as i32, c2));
+            
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -347,9 +418,7 @@ pub fn subtractionwithvalues(
     *v = 1;
 
     if *recalc == 0 {
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        sheet.cells[r][c].adj = BTreeSet::new();
+        dfs_remove_depend(sheet, r, c);
         recalculate(sheet, r, c);
         *v = 1;
     }
@@ -372,8 +441,10 @@ pub fn subtractionofcellandvalue(
         }
         *v = 1;
     } else {
-        let mut root = BTreeSet::new();
-        insert(&mut root, r1, c1);
+        let mut root = HashMap::with_capacity(1);
+        root.insert((r1, c1), ());
+       // root.shrink_to_fit();
+
         if check_cycle(sheet, r, c, &root) {
             if sheet.cells[r1][c1].is_error {
                 sheet.cells[r][c].is_error = true;
@@ -381,10 +452,16 @@ pub fn subtractionofcellandvalue(
                 sheet.cells[r][c].value = sheet.cells[r1][c1].value - val;
                 sheet.cells[r][c].is_error = false;
             }
-            let root_depends_on = sheet.cells[r][c].adj.clone();
-            dfs_remove_depend(sheet, &root_depends_on, r, c);
-            insert(&mut sheet.cells[r1][c1].radj, r, c);
-            sheet.cells[r][c].adj = root;
+            dfs_remove_depend(sheet, r, c);
+            
+            // Update dependencies
+           // if !sheet.dependencies.contains_key(&(r1, c1)) {
+                sheet.dependencies.insert((r1, c1), HashMap::with_capacity(1));
+            sheet.dependencies.get_mut(&(r1, c1)).unwrap().insert((r, c), ());
+            
+            // Store formula
+            sheet.formulas.insert((r, c), (17, val, 0, r1 as i32, c1));
+            
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -411,8 +488,10 @@ pub fn subtractionofvalueandcell(
         }
         *v = 1;
     } else {
-        let mut root = BTreeSet::new();
-        insert(&mut root, r2, c2);
+        let mut root = HashMap::with_capacity(1);
+        root.insert((r2, c2), ());
+       // root.shrink_to_fit();
+
         if check_cycle(sheet, r, c, &root) {
             if sheet.cells[r2][c2].is_error {
                 sheet.cells[r][c].is_error = true;
@@ -420,10 +499,16 @@ pub fn subtractionofvalueandcell(
                 sheet.cells[r][c].value = val - sheet.cells[r2][c2].value;
                 sheet.cells[r][c].is_error = false;
             }
-            let root_depends_on = sheet.cells[r][c].adj.clone();
-            dfs_remove_depend(sheet, &root_depends_on, r, c);
-            insert(&mut sheet.cells[r2][c2].radj, r, c);
-            sheet.cells[r][c].adj = root;
+            dfs_remove_depend(sheet, r, c);
+            
+            // Update dependencies
+           // if !sheet.dependencies.contains_key(&(r2, c2)) {
+                sheet.dependencies.insert((r2, c2), HashMap::with_capacity(1));
+            sheet.dependencies.get_mut(&(r2, c2)).unwrap().insert((r, c), ());
+            
+            // Store formula
+            sheet.formulas.insert((r, c), (18, val, 0, r2 as i32, c2));
+            
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -434,12 +519,6 @@ pub fn subtractionofvalueandcell(
 }
 
 pub fn divisionwithcells(
-    // sheet: &mut Spreadsheet,
-    // r: i32, c: i32,
-    // r1: i32, c1: i32,
-    // r2: i32, c2: i32,
-    // v: &mut i32,
-    // recalc: &mut i32
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
     (r1, c1): (usize, usize),
@@ -461,9 +540,10 @@ pub fn divisionwithcells(
         return;
     }
 
-    let mut root = BTreeSet::new();
-    insert(&mut root, r1, c1);
-    insert(&mut root, r2, c2);
+    let mut root = HashMap::with_capacity(2);
+    root.insert((r1, c1), ());
+    root.insert((r2, c2), ());
+   // root.shrink_to_fit();
 
     if check_cycle(sheet, r, c, &root) {
         if sheet.cells[r2][c2].value == 0
@@ -475,11 +555,20 @@ pub fn divisionwithcells(
             sheet.cells[r][c].value = sheet.cells[r1][c1].value / sheet.cells[r2][c2].value;
             sheet.cells[r][c].is_error = false;
         }
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        insert(&mut sheet.cells[r1][c1].radj, r, c);
-        insert(&mut sheet.cells[r2][c2].radj, r, c);
-        sheet.cells[r][c].adj = root;
+        dfs_remove_depend(sheet, r, c);
+        
+        // Update dependencies
+       // if !sheet.dependencies.contains_key(&(r1, c1)) {
+            sheet.dependencies.insert((r1, c1), HashMap::with_capacity(1));
+        sheet.dependencies.get_mut(&(r1, c1)).unwrap().insert((r, c), ());
+        
+       // if !sheet.dependencies.contains_key(&(r2, c2)) {
+            sheet.dependencies.insert((r2, c2), HashMap::with_capacity(1));
+        sheet.dependencies.get_mut(&(r2, c2)).unwrap().insert((r, c), ());
+        
+        // Store formula
+        sheet.formulas.insert((r, c), (19,  r1 as i32, c1, r2 as i32, c2));
+        
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -508,8 +597,10 @@ pub fn divisionofcellandvalue(
         return;
     }
 
-    let mut root = BTreeSet::new();
-    insert(&mut root, r1, c1);
+    let mut root = HashMap::with_capacity(1);
+    root.insert((r1, c1), ());
+   // root.shrink_to_fit();
+
     if check_cycle(sheet, r, c, &root) {
         if val == 0 || sheet.cells[r1][c1].is_error {
             sheet.cells[r][c].is_error = true;
@@ -517,10 +608,16 @@ pub fn divisionofcellandvalue(
             sheet.cells[r][c].value = sheet.cells[r1][c1].value / val;
             sheet.cells[r][c].is_error = false;
         }
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        insert(&mut sheet.cells[r1][c1].radj, r, c);
-        sheet.cells[r][c].adj = root;
+        dfs_remove_depend(sheet, r, c);
+        
+        // Update dependencies
+       // if !sheet.dependencies.contains_key(&(r1, c1)) {
+            sheet.dependencies.insert((r1, c1), HashMap::with_capacity(1));
+        sheet.dependencies.get_mut(&(r1, c1)).unwrap().insert((r, c), ());
+        
+        // Store formula
+        sheet.formulas.insert((r, c), (20, val, 0, r1 as i32, c1));
+        
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -549,8 +646,9 @@ pub fn divisionofvalueandcell(
         return;
     }
 
-    let mut root = BTreeSet::new();
-    insert(&mut root, r2, c2);
+    let mut root = HashMap::with_capacity(1);
+    root.insert((r2, c2), ());
+   // root.shrink_to_fit();
 
     if check_cycle(sheet, r, c, &root) {
         if sheet.cells[r2][c2].value == 0 || sheet.cells[r2][c2].is_error {
@@ -559,10 +657,16 @@ pub fn divisionofvalueandcell(
             sheet.cells[r][c].value = val / sheet.cells[r2][c2].value;
             sheet.cells[r][c].is_error = false;
         }
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        insert(&mut sheet.cells[r2][c2].radj, r, c);
-        sheet.cells[r][c].adj = root;
+        dfs_remove_depend(sheet, r, c);
+        
+        // Update dependencies
+       // if !sheet.dependencies.contains_key(&(r2, c2)) {
+            sheet.dependencies.insert((r2, c2), HashMap::with_capacity(1));
+        sheet.dependencies.get_mut(&(r2, c2)).unwrap().insert((r, c), ());
+        
+        // Store formula
+        sheet.formulas.insert((r, c), (21, val, 0, r2 as i32, c2));
+        
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -589,9 +693,7 @@ pub fn divisionwithvalues(
     *v = 1;
 
     if *recalc == 0 {
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        sheet.cells[r][c].adj = BTreeSet::new();
+        dfs_remove_depend(sheet, r, c);
         recalculate(sheet, r, c);
     }
 }
@@ -604,12 +706,10 @@ pub fn assignvalue(
     recalc: &mut i32,
 ) {
     if *recalc == 0 {
-        let depends_on = &sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, depends_on, r, c);
+        dfs_remove_depend(sheet, r, c);
         let cell = &mut sheet.cells[r][c];
         cell.value = val;
         cell.is_error = false;
-        cell.adj = BTreeSet::new();
         recalculate(sheet, r, c);
     } else {
         let cell = &mut sheet.cells[r][c];
@@ -627,7 +727,6 @@ pub fn assigncell(
     v: &mut i32,
     recalc: &mut i32,
 ) {
-    // ======= Recalculation Mode =======
     if *recalc == 1 {
         let source = &sheet.cells[r1][c1];
         if source.is_error {
@@ -640,9 +739,9 @@ pub fn assigncell(
         return;
     }
 
-    let mut root = BTreeSet::new();
-    insert(&mut root, r1, c1);
-    // insert(&BTreeSet::new(), r1, c1);
+    let mut root = HashMap::with_capacity(1);
+    root.insert((r1, c1), ());
+   // root.shrink_to_fit();
 
     if check_cycle(sheet, r, c, &root) {
         let source = &sheet.cells[r1][c1];
@@ -652,14 +751,19 @@ pub fn assigncell(
             sheet.cells[r][c].value = source.value;
             sheet.cells[r][c].is_error = false;
         }
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
-        insert(&mut sheet.cells[r1][c1].radj, r, c);
-        sheet.cells[r][c].adj = root;
+        dfs_remove_depend(sheet, r, c);
+        
+        // Update dependencies
+       // if !sheet.dependencies.contains_key(&(r1, c1)) {
+            sheet.dependencies.insert((r1, c1), HashMap::with_capacity(1));
+        sheet.dependencies.get_mut(&(r1, c1)).unwrap().insert((r, c), ());
+        
+        // Store formula
+        sheet.formulas.insert((r, c), (22, 0, 0, r1 as i32, c1));
+        
         recalculate(sheet, r, c);
         *v = 1;
     } else {
-        // A cycle was detected – rollback to the previous state.
         *v = 0;
     }
 }
@@ -696,21 +800,26 @@ pub fn minimum(
         return;
     }
 
-    let mut root: BTreeSet<(usize, usize)> = BTreeSet::new();
+    let cell_count = (r2-r1+1) * (c2-c1+1);
+    let mut root = make_dependency_map(cell_count);
     let mut _err = false;
     let mut min_val = i32::MAX;
 
-    for i in r1..=r2 {
-        for j in c1..=c2 {
-            let cell = &sheet.cells[i][j];
-            if cell.is_error {
-                _err = true;
-            }
-            if !_err {
-                min_val = min_val.min(cell.value);
-            }
-            insert(&mut root, i, j);
+    // Collect all cells in range
+    let cells: Vec<_> = (r1..=r2)
+        .flat_map(|i| (c1..=c2).map(move |j| (i,j)))
+        .collect();
+
+    // Process cells
+    for &(i, j) in &cells {
+        let cell = &sheet.cells[i][j];
+        if cell.is_error {
+            _err = true;
         }
+        if !_err {
+            min_val = min_val.min(cell.value);
+        }
+        root.insert((i, j), ());
     }
 
     if !check_cycle(sheet, r, c, &root) {
@@ -718,21 +827,19 @@ pub fn minimum(
         return;
     }
 
-    // Update the current cell based on error state
+    // Update cell value
     if _err {
         sheet.cells[r][c].is_error = true;
     } else {
         sheet.cells[r][c].value = min_val;
         sheet.cells[r][c].is_error = false;
     }
-    let root_depends_on = sheet.cells[r][c].adj.clone();
-    dfs_remove_depend(sheet, &root_depends_on, r, c);
-    for i in r1..=r2 {
-        for j in c1..=c2 {
-            insert(&mut sheet.cells[i][j].radj, r, c);
-        }
-    }
-    sheet.cells[r][c].adj = root;
+
+    // Update dependencies efficiently
+    dfs_remove_depend(sheet, r, c);
+    update_cell_dependencies(sheet, r, c, &cells);
+    
+    sheet.formulas.insert((r, c), (23, r1 as i32, c1, r2 as i32, c2));
     recalculate(sheet, r, c);
     *v = 1;
 }
@@ -750,7 +857,6 @@ pub fn maximum(
         return;
     }
 
-    // ======= Recalculation Mode =======
     if *recalc == 1 {
         let mut max_val = i32::MIN;
         for i in r1..=r2 {
@@ -770,7 +876,7 @@ pub fn maximum(
         return;
     }
 
-    let mut root: BTreeSet<(usize, usize)> = BTreeSet::new();
+    let mut root = HashMap::with_capacity((r2-r1+1) * (c2-c1+1));
     let mut _err = false;
     let mut max_val = i32::MIN;
 
@@ -783,32 +889,31 @@ pub fn maximum(
             if !_err {
                 max_val = max_val.max(cell.value);
             }
-            insert(&mut root, i, j);
+            root.insert((i, j), ());
         }
     }
+   // root.shrink_to_fit();
 
     if !check_cycle(sheet, r, c, &root) {
-        // Cycle detected — rollback
-
         *v = 0;
         return;
     }
 
-    // Update the current cell based on error state
     if _err {
         sheet.cells[r][c].is_error = true;
     } else {
         sheet.cells[r][c].value = max_val;
         sheet.cells[r][c].is_error = false;
     }
-    let root_depends_on = sheet.cells[r][c].adj.clone();
-    dfs_remove_depend(sheet, &root_depends_on, r, c);
+    dfs_remove_depend(sheet, r, c);
     for i in r1..=r2 {
         for j in c1..=c2 {
-            insert(&mut sheet.cells[i][j].radj, r, c);
+           // if !sheet.dependencies.contains_key(&(i, j)) {
+                sheet.dependencies.insert((i, j), HashMap::with_capacity(1));
+            sheet.dependencies.get_mut(&(i, j)).unwrap().insert((r, c), ());
         }
     }
-    sheet.cells[r][c].adj = root;
+    sheet.formulas.insert((r, c), (24, r1 as i32, c1, r2 as i32, c2));
     recalculate(sheet, r, c);
     *v = 1;
 }
@@ -826,7 +931,6 @@ pub fn summation(
         return;
     }
 
-    // If we are recalculating, simply iterate and sum up the values.
     if *recalc == 1 {
         let mut total: i64 = 0;
         for i in r1..=r2 {
@@ -847,13 +951,10 @@ pub fn summation(
         return;
     }
 
-    // Save previous cell values and dependency information.
-
-    let mut root: BTreeSet<(usize, usize)> = BTreeSet::new();
+    let mut root = HashMap::with_capacity((r2-r1+1) * (c2-c1+1));
     let mut _err = false;
     let mut total: i64 = 0;
 
-    // Iterate over the region and update the dependency graph.
     for i in r1..=r2 {
         for j in c1..=c2 {
             let cell = &sheet.cells[i][j];
@@ -863,31 +964,32 @@ pub fn summation(
             if !_err {
                 total += cell.value as i64;
             }
-            insert(&mut root, i, j);
+            root.insert((i, j), ());
         }
     }
+   // root.shrink_to_fit();
 
-    // If a cycle is detected, restore the old dependencies and value.
     if !check_cycle(sheet, r, c, &root) {
         *v = 0;
         return;
     }
 
-    // Update the cell error state and value depending on whether an error occurred
     if _err {
         sheet.cells[r][c].is_error = true;
     } else {
         sheet.cells[r][c].value = total as i32;
         sheet.cells[r][c].is_error = false;
     }
-    let root_depends_on = sheet.cells[r][c].adj.clone();
-    dfs_remove_depend(sheet, &root_depends_on, r, c);
+    dfs_remove_depend(sheet, r, c);
     for i in r1..=r2 {
         for j in c1..=c2 {
-            insert(&mut sheet.cells[i][j].radj, r, c);
+           // if !sheet.dependencies.contains_key(&(i, j)) {
+                sheet.dependencies.insert((i, j), HashMap::with_capacity(1));
+                // }
+            sheet.dependencies.get_mut(&(i, j)).unwrap().insert((r, c), ());
         }
     }
-    sheet.cells[r][c].adj = root;
+    sheet.formulas.insert((r, c), (25, r1 as i32, c1, r2 as i32, c2));
     recalculate(sheet, r, c);
     *v = 1;
 }
@@ -906,8 +1008,7 @@ pub fn average(
     }
 
     if *recalc == 0 {
-        let mut root: BTreeSet<(usize, usize)> = BTreeSet::new();
-
+        let mut root = HashMap::with_capacity((r2-r1+1) * (c2-c1+1));
         let mut _err = false;
         let mut req: i64 = 0;
         let mut count = 0;
@@ -921,7 +1022,7 @@ pub fn average(
                     req += cell.value as i64;
                 }
 
-                insert(&mut root, i, j);
+                root.insert((i, j), ());
                 count += 1;
             }
         }
@@ -938,14 +1039,16 @@ pub fn average(
         } else {
             sheet.cells[r][c].is_error = true;
         }
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
+        dfs_remove_depend(sheet, r, c);
         for i in r1..=r2 {
             for j in c1..=c2 {
-                insert(&mut sheet.cells[i][j].radj, r, c);
+               //// if !sheet.dependencies.contains_key(&(i, j)) {
+                    sheet.dependencies.insert((i, j), HashMap::with_capacity(1));
+                // }
+                sheet.dependencies.get_mut(&(i, j)).unwrap().insert((r, c), ());
             }
         }
-        sheet.cells[r][c].adj = root;
+        sheet.formulas.insert((r, c), (26, r1 as i32, c1, r2 as i32, c2));
         recalculate(sheet, r, c);
         *v = 1;
     } else {
@@ -996,8 +1099,7 @@ pub fn stdev(
     let mut count = 0;
 
     if *recalc == 0 {
-        let mut root: BTreeSet<(usize, usize)> = BTreeSet::new();
-        // root = Some(updated);
+        let mut root = HashMap::with_capacity((r2-r1+1) * (c2-c1+1));
         let mut _err = false;
 
         for i in r1..=r2 {
@@ -1010,7 +1112,7 @@ pub fn stdev(
                     sum += val;
                     sum_sq += val * val;
                 }
-                insert(&mut root, i, j);
+                root.insert((i, j), ());
                 count += 1;
             }
         }
@@ -1030,14 +1132,16 @@ pub fn stdev(
         } else {
             sheet.cells[r][c].is_error = true;
         }
-        let root_depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &root_depends_on, r, c);
+        dfs_remove_depend(sheet, r, c);
         for i in r1..=r2 {
             for j in c1..=c2 {
-                insert(&mut sheet.cells[i][j].radj, r, c);
+               // if !sheet.dependencies.contains_key(&(i, j)) {
+                    sheet.dependencies.insert((i, j), HashMap::with_capacity(1));
+                // }
+                sheet.dependencies.get_mut(&(i, j)).unwrap().insert((r, c), ());
             }
         }
-        sheet.cells[r][c].adj = root;
+        sheet.formulas.insert((r, c), (27, r1 as i32, c1, r2 as i32, c2));
         recalculate(sheet, r, c);
         *v = 1;
     } else {
@@ -1108,21 +1212,16 @@ pub fn sleep_cell(
 
     if val >= 0 {
         sleep(Duration::from_secs(val as u64));
-
-        let depends_on = sheet.cells[r][c].adj.clone();
-        dfs_remove_depend(sheet, &depends_on, r, c);
-        sheet.cells[r][c].adj.clear();
+        dfs_remove_depend(sheet, r, c);
         sheet.cells[r][c].value = val;
         sheet.cells[r][c].is_error = false;
         recalculate(sheet, r, c);
         *v = 1;
     } else {
-        // Save old dependencies
+        let mut root = HashMap::with_capacity(1);
+        root.insert((r1, c1), ());
+       // root.shrink_to_fit();
 
-        // let root = insert(&BTreeSet::new(), r1, c1);
-        let mut root = BTreeSet::new();
-        insert(&mut root, r1, c1);
-        // Check cycle
         if check_cycle(sheet, r, c, &root) {
             if !sheet.cells[r1][c1].is_error {
                 let sleep_val = sheet.cells[r1][c1].value;
@@ -1134,12 +1233,12 @@ pub fn sleep_cell(
             } else {
                 sheet.cells[r][c].is_error = true;
             }
-            let root_depends_on = sheet.cells[r][c].adj.clone();
-            dfs_remove_depend(sheet, &root_depends_on, r, c);
-            insert(&mut sheet.cells[r1][c1].radj, r, c);
-            // sheet.cells[r1][c1].radj = root_d;
-            sheet.cells[r][c].adj = root;
-
+            dfs_remove_depend(sheet, r, c);
+           // if !sheet.dependencies.contains_key(&(r1, c1)) {
+                sheet.dependencies.insert((r1, c1), HashMap::with_capacity(1));
+            // }
+            sheet.dependencies.get_mut(&(r1, c1)).unwrap().insert((r, c), ());
+            sheet.formulas.insert((r, c), (28, val, 0, r1 as i32, c1));
             recalculate(sheet, r, c);
             *v = 1;
         } else {

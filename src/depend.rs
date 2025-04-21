@@ -1,135 +1,161 @@
-use std::collections::BTreeSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::expression::calc;
-use crate::spreadsheet::Spreadsheet; // fixed scope issue // fixed scope issue
-pub fn insert(set: &mut BTreeSet<(usize, usize)>, r: usize, c: usize) {
-    set.insert((r, c));
-    // set
-}
+use crate::spreadsheet::Spreadsheet;
 
-// pub fn delete_node(set: &mut BTreeSet<(usize, usize)>, r: usize, c: usize) {
-//     set.remove(&(r, c));
-// }
-
-// pub fn dfs_add_depend(sheet: &mut Spreadsheet, r: usize, c: usize) {
-//     let dependents = sheet.cells[r][c].adj.clone();
-//     for &(r1, c1) in dependents.iter() {
-//         sheet.cells[r1][c1].radj.insert((r, c));
-//     }
-// }
-// pub fn dfs_add_depend1(sheet: &mut Spreadsheet,dependents : &BTreeSet<(usize, usize)>, r: usize, c: usize) {
-//     // let dependents = &sheet.cells[r][c].adj;
-//     for &(r1, c1) in dependents {
-//         sheet.cells[r1][c1].radj.insert((r, c));
-//     }
-// }
-pub fn dfs_remove_depend(
-    sheet: &mut Spreadsheet,
-    dependents: &BTreeSet<(usize, usize)>,
-    r: usize,
-    c: usize,
-) {
-    for &(r1, c1) in dependents {
-        sheet.cells[r1][c1].radj.remove(&(r, c));
+pub fn dfs_remove_depend(sheet: &mut Spreadsheet, row: usize, col: usize) {
+    let adj_list = get_adj_list(sheet, row, col);
+    
+    for (dep_row, dep_col) in adj_list {
+        if let Some(deps) = sheet.dependencies.get_mut(&(dep_row, dep_col)) {
+            deps.remove(&(row, col));
+            if deps.is_empty() {
+                sheet.dependencies.remove(&(dep_row, dep_col));
+            }
+        }
     }
+    sheet.formulas.remove(&(row, col));
 }
-
-// pub fn dfs_remove_depend(sheet: &mut Spreadsheet, r: usize, c: usize) {
-//     let dependents = sheet.cells[r][c].adj.clone();
-//     for &(r1, c1) in dependents {
-//         sheet.cells[r1][c1].radj.remove(&(r, c));
-//     }
-// }
 
 pub fn dfs_recalc(
     sheet: &Spreadsheet,
     r: usize,
     c: usize,
-    mark: &mut Vec<Vec<bool>>,
+    mark: &mut HashSet<(usize, usize)>, // Update mark to HashSet
     stack: &mut Vec<(usize, usize)>,
 ) {
-    if mark[r][c] {
+    if mark.contains(&(r, c)) {
         return;
     }
 
-    for &(r1, c1) in &sheet.cells[r][c].radj {
-        dfs_recalc(sheet, r1, c1, mark, stack);
+    if let Some(deps) = sheet.dependencies.get(&(r, c)) {
+        for &(r1, c1) in deps.keys() {
+            dfs_recalc(sheet, r1, c1, mark, stack);
+        }
     }
 
-    mark[r][c] = true;
+    mark.insert((r, c)); // Mark the cell as visited
     stack.push((r, c));
 }
 
-pub fn dfs_check(sheet: &Spreadsheet, mark: &mut Vec<Vec<bool>>, r: usize, c: usize) -> bool {
-    if mark[r][c] {
+pub fn dfs_check(
+    sheet: &Spreadsheet,
+    mark: &mut HashSet<(usize, usize)>,
+    r: usize,
+    c: usize,
+) -> bool {
+    if mark.contains(&(r, c)) {
         return false;
     }
 
-    mark[r][c] = true;
-    for &(r1, c1) in &sheet.cells[r][c].adj {
+    mark.insert((r, c));
+    let adj_list = get_adj_list(sheet, r, c); // Dynamically get adjacency list
+    for &(r1, c1) in &adj_list {
         if !dfs_check(sheet, mark, r1, c1) {
             return false;
         }
     }
 
-    mark[r][c] = false;
+    mark.remove(&(r, c));
     true
 }
+
+// Function to dynamically get the adjacency list based on the formula
+fn get_adj_list(sheet: &Spreadsheet, row: usize, col: usize) -> Vec<(usize, usize)> {
+    let mut adj = vec![];
+    
+    if let Some(&(a, b, c, d, e)) = sheet.formulas.get(&(row, col)) {
+        match a {
+            1 => {
+                adj.push((b as usize, c));
+            }
+            3 | 4 | 5 | 6 | 7 => {
+                let x = b as usize;
+                let y = c;
+                let x1 = d as usize;
+                let y1 = e;
+                for i in x..=x1 {
+                    for j in y..=y1 {
+                        adj.push((i, j));
+                    }
+                }
+            }
+            8 => {
+                if d < 0 {
+                    adj.push((b as usize, c));
+                }
+            }
+            10 | 14 | 18 | 22 => {
+                adj.push((d as usize, e));
+            }
+            11 | 15 | 19 | 23 => {
+                adj.push((b as usize, c));
+            }
+            12 | 16 | 20 | 24 => {
+                adj.push((b as usize, c));
+                adj.push((d as usize, e));
+            }
+            _ => {
+                return adj;
+            }
+        }
+    }
+    adj
+}
+
 pub fn dfs_check_1(
     sheet: &Spreadsheet,
-    mark: &mut Vec<Vec<bool>>,
+    mark: &mut HashSet<(usize, usize)>,
     r: usize,
     c: usize,
-    root: &BTreeSet<(usize, usize)>,
+    root: &HashMap<(usize, usize), ()>,
 ) -> bool {
-    if mark[r][c] {
+    if mark.contains(&(r, c)) {
         return false;
     }
 
-    mark[r][c] = true;
-    for &(r1, c1) in root {
+    mark.insert((r, c));
+    for &(r1, c1) in root.keys() {
         if !dfs_check(sheet, mark, r1, c1) {
             return false;
         }
     }
 
-    mark[r][c] = false;
+    mark.remove(&(r, c));
     true
 }
 
+// Optimize dependency check functions
 pub fn check_cycle(
     sheet: &Spreadsheet,
-    r: usize,
-    c: usize,
-    root: &BTreeSet<(usize, usize)>,
+    row: usize,
+    col: usize,
+    deps: &HashMap<(usize, usize), ()>,
 ) -> bool {
-    let mut mark = vec![vec![false; sheet.cols]; sheet.rows];
-    dfs_check_1(sheet, &mut mark, r, c, root)
+    let mut mark = HashSet::new();
+    dfs_check_1(sheet, &mut mark, row, col, deps)
 }
 
 pub fn inorder(
     sheet: &Spreadsheet,
-    dependents: &BTreeSet<(usize, usize)>,
-    mark: &mut Vec<Vec<bool>>,
+    dependencies: &HashMap<(usize, usize), ()>,
+    mark: &mut HashSet<(usize, usize)>, // Update mark to HashSet
     stack: &mut Vec<(usize, usize)>,
 ) {
-    for &(r, c) in dependents {
+    for &(r, c) in dependencies.keys() {
         dfs_recalc(sheet, r, c, mark, stack);
     }
 }
 
-pub fn recalculate(sheet: &mut Spreadsheet, r: usize, c: usize) {
-    let mut mark = vec![vec![false; sheet.cols]; sheet.rows];
-    let mut stack = Vec::new();
-    let mut v: i32 = 1;
-    let dependents = &sheet.cells[r][c].radj;
-    inorder(sheet, dependents, &mut mark, &mut stack);
+pub fn recalculate(sheet: &mut Spreadsheet, row: usize, col: usize) {
+    if let Some(deps) = sheet.dependencies.get(&(row, col)) {
+        let mut mark = HashSet::new(); // Use HashSet instead of Vec<Vec<bool>>
+        let mut stack = Vec::new();
+        let mut v: i32 = 1;
+        inorder(sheet, deps, &mut mark, &mut stack);
 
-    while let Some((row, col)) = stack.pop() {
-        calc(sheet, row, col, &mut v, &mut 1);
+        while let Some((r, c)) = stack.pop() {
+            calc(sheet, r, c, &mut v, &mut 1);
+        }
     }
 }
-
-// pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize) {
-//     println!("Recalculating cell ({}, {})", r, c);
-// }

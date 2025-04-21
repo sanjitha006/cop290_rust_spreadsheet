@@ -1,12 +1,11 @@
 use crate::spreadsheet::Spreadsheet;
-
-// use crate::spreadsheet::Spreadsheet::*; // added to access Spreadsheet type
 use crate::formula_1::*; // allow formula.rs to be used by expression.rs
 
 pub fn find_r_c(i: usize, input: &str, rows: usize, cols: usize) -> Option<(usize, usize, usize)> {
     let mut r: usize = 0;
     let mut c: usize = 0;
-    let chars: Vec<char> = input.chars().collect();
+    let mut chars: Vec<char> = input.chars().collect();
+    chars.shrink_to_fit(); // Add this line to optimize memory usage
     let mut idx: usize = i;
     // Parse the uppercase letter part for 'r'
     while idx < chars.len() && chars[idx].is_ascii_uppercase() {
@@ -69,11 +68,11 @@ pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i
     }
     i += 1;
     let mut recalc = 0;
-    call_by_formulae(spreadsheet, &input[i..], v, &mut recalc, &r, &c);
     if !check(spreadsheet, r, c) {
         *v = 0;
         return;
     }
+
     if i == l {
         *v = 0;
         return;
@@ -81,11 +80,7 @@ pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i
     if *v == 0 {
         return;
     }
-    spreadsheet.cells[r - 1][c - 1].formula = input[i..].to_string();
-    if spreadsheet.cells[r - 1][c - 1].formula.is_empty() {
-        *v = 0;
-        // return;
-    }
+    call_by_formulae(spreadsheet, &input[i..], v, &mut recalc, &r, &c);
 }
 
 pub fn call_by_formulae(
@@ -96,15 +91,12 @@ pub fn call_by_formulae(
     r: &usize,
     c: &usize,
 ) {
-    // let input = &spreadsheet.cells[*r - 1][*c - 1].formula;
-    // if input == "000"{let input = &spreadsheet.cells[*r - 1][*c - 1].formula;}
     let l = input.len();
     let r_max = spreadsheet.rows;
     let c_max = spreadsheet.cols;
     let chars: Vec<char> = input.chars().collect();
     let mut i: usize = 0;
     let mut val1: i32;
-    // let val2 :i32;
     let mut r1: usize;
     let mut c1: usize;
     let mut r2: usize;
@@ -133,6 +125,8 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (1, (r1 - 1) as i32, c1 - 1, 0, 0));
+                //TC OF THIS INSERT 
                 *v = 1;
                 return;
             }
@@ -167,6 +161,7 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (2, neg * val1, 0, 0, 0));
                 *v = 1;
                 return;
             }
@@ -178,7 +173,6 @@ pub fn call_by_formulae(
     r2 = 0;
     c2 = 0;
     val1 = 0;
-    // val2 = 0;
 
     if i + 4 <= l && &input[i..i + 4] == "MIN(" {
         i += 4;
@@ -235,6 +229,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
+        spreadsheet.formulas.insert((*r - 1, *c - 1), (3, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
         *v = 1;
         return;
     } else if i + 4 <= l && &input[i..i + 4] == "MAX(" {
@@ -292,6 +287,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
+        spreadsheet.formulas.insert((*r - 1, *c - 1), (4, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
         *v = 1;
         return;
     } else if i + 4 <= l && &input[i..i + 4] == "SUM(" {
@@ -349,6 +345,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
+        spreadsheet.formulas.insert((*r - 1, *c - 1), (5, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
         *v = 1;
         return;
     } else if i + 4 <= l && &input[i..i + 4] == "AVG(" {
@@ -406,6 +403,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
+        spreadsheet.formulas.insert((*r - 1, *c - 1), (6, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
         *v = 1;
         return;
     } else if i + 6 <= l && &input[i..i + 6] == "STDEV(" {
@@ -463,6 +461,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
+        spreadsheet.formulas.insert((*r - 1, *c - 1), (7, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
         *v = 1;
         return;
     } else if i + 6 <= l && &input[i..i + 6] == "SLEEP(" {
@@ -522,6 +521,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
+        spreadsheet.formulas.insert((*r - 1, *c - 1), (8, (r1 - 1) as i32, c1 - 1, val1, 0));
         *v = 1;
         return;
     } else {
@@ -599,6 +599,7 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
+                    spreadsheet.formulas.insert((*r - 1, *c - 1), (9, neg1 * r1 as i32, 0, neg2 * r2 as i32, 0));
                     *v = 1;
                     return;
                 } else {
@@ -613,6 +614,7 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
+                    spreadsheet.formulas.insert((*r - 1, *c - 1), (10, neg1 * r1 as i32, 0, (r2 - 1) as i32, c2 - 1));
                     *v = 1;
                     return;
                 }
@@ -628,6 +630,7 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (11, (r1 - 1) as i32, c1 - 1, neg2 * r2 as i32, 0));
                 *v = 1;
                 return;
             } else {
@@ -642,6 +645,7 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (12, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
                 *v = 1;
                 return;
             }
@@ -660,6 +664,7 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
+                    spreadsheet.formulas.insert((*r - 1, *c - 1), (13, neg1 * r1 as i32, 0, neg2 * r2 as i32, 0));
                     *v = 1;
                     return;
                 } else {
@@ -674,6 +679,7 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
+                    spreadsheet.formulas.insert((*r - 1, *c - 1), (14, neg1 * r1 as i32, 0, (r2 - 1) as i32, c2 - 1));
                     *v = 1;
                     return;
                 }
@@ -689,6 +695,7 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (15, (r1 - 1) as i32, c1 - 1, neg2 * r2 as i32, 0));
                 *v = 1;
                 return;
             } else {
@@ -703,6 +710,7 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (16, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
                 *v = 1;
                 return;
             }
@@ -721,6 +729,7 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
+                    spreadsheet.formulas.insert((*r - 1, *c - 1), (17, neg1 * r1 as i32, 0, neg2 * r2 as i32, 0));
                     *v = 1;
                     return;
                 } else {
@@ -735,6 +744,7 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
+                    spreadsheet.formulas.insert((*r - 1, *c - 1), (18, neg1 * r1 as i32, 0, (r2 - 1) as i32, c2 - 1));
                     *v = 1;
                     return;
                 }
@@ -750,6 +760,7 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (19, (r1 - 1) as i32, c1 - 1, neg2 * r2 as i32, 0));
                 *v = 1;
                 return;
             } else {
@@ -764,6 +775,7 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (20, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
                 *v = 1;
                 return;
             }
@@ -782,6 +794,7 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
+                    spreadsheet.formulas.insert((*r - 1, *c - 1), (21, neg1 * r1 as i32, 0, neg2 * r2 as i32, 0));
                     *v = 1;
                     return;
                 } else {
@@ -796,6 +809,7 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
+                    spreadsheet.formulas.insert((*r - 1, *c - 1), (22, neg1 * r1 as i32, 0, (r2 - 1) as i32, c2 - 1));
                     *v = 1;
                     return;
                 }
@@ -811,6 +825,7 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (23, (r1 - 1) as i32, c1 - 1, neg2 * r2 as i32, 0));
                 *v = 1;
                 return;
             } else {
@@ -825,17 +840,58 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
+                spreadsheet.formulas.insert((*r - 1, *c - 1), (24, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
                 *v = 1;
                 return;
             }
         }
     }
     *v = 0;
-    // return;
 }
 
-pub fn calc(sheet: &mut Spreadsheet, r: usize, c: usize, v: &mut i32, recalc: &mut i32) {
-    let inp = sheet.cells[r][c].formula.clone();
-    call_by_formulae(sheet, &inp[..], v, recalc, &((r) + 1), &((c) + 1));
-    *v = 1;
+pub fn calc(sheet: &mut Spreadsheet, row: usize, col: usize, v: &mut i32, recalc: &mut i32) {
+    // Get formula or return early if none exists
+    let formula = match sheet.formulas.get(&(row, col)) {
+        Some(&formula) => formula,
+        None => {
+            *v = 1; // Keep existing value
+            return;
+        }
+    };
+    
+    let (a, b, c, d, e) = formula;
+    match a {
+        1..=24 => {
+            // Execute formula function and store result
+            let result = match a {
+                1 => assigncell(sheet, (row, col), (b as usize, c), v, recalc),
+                2 => assignvalue(sheet, (row, col), b, v, recalc),
+                3 => minimum(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
+                4 => maximum(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
+                5 => summation(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
+                6 => average(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
+                7 => stdev(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
+                8 => sleep_cell(sheet, (row, col), (b as usize, c), d, v, recalc),
+                9 => additionwithvalues(sheet, (row, col), b, d, v, recalc),
+                10 => additionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
+                11 => additionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
+                12 => additionwithcells(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
+                13 => subtractionwithvalues(sheet, (row, col), b, d, v, recalc),
+                14 => subtractionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
+                15 => subtractionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
+                16 => subtractionwithcells(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
+                17 => multiplicationwithvalues(sheet, (row, col), b, d, v, recalc),
+                18 => multiplicationofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
+                19 => multiplicationofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
+                20 => multiplicationwithcells(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
+                21 => divisionwithvalues(sheet, (row, col), b, d, v, recalc),
+                22 => divisionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
+                23 => divisionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
+                24 => divisionwithcells(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
+                _ => unreachable!()
+            };
+            *v = 1;
+        },
+        _ => *v = 0
+    }
 }

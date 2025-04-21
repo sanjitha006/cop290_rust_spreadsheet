@@ -6,7 +6,8 @@ mod spreadsheet;
 mod depend;
 mod expression; // <-- added to link with expression.rs
 mod formula_1; // <-- added to link with depend.rs
-use std::collections::BTreeSet;
+               // use std::collections::(BTreeSet,HashMap);
+use std::collections::HashMap;
 // use crate::spreadsheet::Spreadsheet; // fixed scope issue
 use crate::expression::*;
 const MAX_ROWS: i32 = 999;
@@ -26,36 +27,16 @@ fn main() {
     // println!("Rows: {}, Cols: {}", rows, cols);
     // if rows < 1 || rows > MAX_ROWS || cols < 1 || cols > MAX_COLS {
     if !(1..=MAX_ROWS).contains(&rows) || !(1..=MAX_COLS).contains(&cols) {
-        println!("Invalid sheet size.\n");
+        println!("Invalidsheet size.\n");
         return;
     }
 
     // Initialize spreadsheet using provided rows and cols
     let r = rows as usize;
     let c = cols as usize;
-    // Create the 2D vector of cells with all fields initialized.
-    let cells = (0..r)
-        .map(|_| {
-            (0..c)
-                .map(|_| spreadsheet::Cell {
-                    is_error: false,
-                    value: 0,
-                    formula: String::new(),
-                    adj: BTreeSet::new(),
-                    radj: BTreeSet::new(),
-                })
-                .collect::<Vec<_>>()
-        })
-        .collect::<Vec<_>>();
-
-    let mut sheet = spreadsheet::Spreadsheet {
-        output_enabled: true,
-        scroll_col: 0,
-        scroll_row: 0,
-        cols: c,
-        rows: r,
-        cells,
-    };
+    
+    // Initialize spreadsheet using new constructor
+    let mut sheet = spreadsheet::Spreadsheet::new(r, c);
 
     // Initial display
     spreadsheet::display_spreadsheet(&sheet);
