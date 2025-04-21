@@ -10,7 +10,7 @@ use crossterm::{
     ExecutableCommand,
 };
 
-
+#[cfg(feature = "modev")]
 pub fn vim_main(sheet: &mut Spreadsheet) {
     let mut stdout = stdout();
     let mut cur_row = 0;
@@ -303,7 +303,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
     crossterm::terminal::disable_raw_mode().unwrap();
 }
 
-
+#[cfg(feature = "modev")]
 pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &mut impl Write,origin_row:usize,origin_col:usize) {
   
     const CELL_WIDTH: usize = 14; // 11 digits + 1 space for padding
@@ -358,7 +358,7 @@ pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &
         queue!(out, Print("\n")).unwrap();
     }
 }
-
+#[cfg(feature = "modev")]
 pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usize))) -> String {
     let (symbol, (b, col1), (d, col2)) = formula;
 

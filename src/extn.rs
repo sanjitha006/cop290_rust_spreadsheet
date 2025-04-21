@@ -4,6 +4,8 @@ use std::io::{self, BufRead};
 use crate::spreadsheet::Spreadsheet;
 use crate::spreadsheet::base_26;
 use crate::expression::find_row_and_column;
+
+#[cfg(feature = "modee")]
 pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()> {
     let file = File::create(filename)?;
     let mut writer = BufWriter::new(file);
@@ -22,7 +24,7 @@ pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()>
     println!("Spreadsheet exported successfully to {}", filename);
     Ok(())
 }
-
+#[cfg(feature = "modee")]
 pub fn init_from_csv(filename: &str, sheet: &mut Spreadsheet) {
   
     let file = File::open(filename).expect("Unable to open file");
@@ -45,7 +47,7 @@ pub fn init_from_csv(filename: &str, sheet: &mut Spreadsheet) {
         }
     }
 }
-
+#[cfg(feature = "modee")]
 pub fn group_assign(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
     if start>stop {*v=0;return;}
     
@@ -60,7 +62,7 @@ pub fn group_assign(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spr
     *v=1;
 }
 
-
+#[cfg(feature = "modee")]
 fn get_terminal_size() -> (usize, usize) {
     if let Some((width, height)) = term_size::dimensions() {
         (width, height)
@@ -68,7 +70,7 @@ fn get_terminal_size() -> (usize, usize) {
         (80, 24) // fallback
     }
 }
-
+#[cfg(feature = "modee")]
 pub fn display_term(sheet: &Spreadsheet,r:usize,c:usize) {
    
     let (mut max_term_c, mut max_term_r )= get_terminal_size();
@@ -102,7 +104,7 @@ pub fn display_term(sheet: &Spreadsheet,r:usize,c:usize) {
 use crossterm::{terminal::{size}};
 
 
-
+#[cfg(feature = "modee")]
 pub fn display_histo(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize, v: &mut i32) {
     if r1 > r2 || c1 > c2 || r1<1 || c1<1 || r2>sheet.rows || c2>sheet.cols { 
         *v = 0;
@@ -139,7 +141,7 @@ pub fn display_histo(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: u
         println!("{:<6} | {:<width$} ({:.2})", cell_name, bar, val, width = max_bar_width);
     }
 }
-
+#[cfg(feature = "modee")]
 pub fn print_revdep(sheet: & Spreadsheet, r: usize, c: usize) {
     if r > sheet.rows || c > sheet.cols {
         println!("Invalid cell reference.");
@@ -148,7 +150,7 @@ pub fn print_revdep(sheet: & Spreadsheet, r: usize, c: usize) {
 
     //let cell = &sheet.cells[r - 1][c - 1];
     println!("Dependencies for cell {}{}:", base_26(c), r);
-if let Some(dep_map) = sheet.dependencies.get(&(r - 1 as usize, c - 1 as usize)) {
+    if let Some(dep_map) = sheet.dependencies.get(&(r - 1 as usize, c - 1 as usize)) {
     for &(dep_r, dep_c) in dep_map.keys() {
         // println!("{} {}",dep_c,dep_r);
         println!("{}{}", base_26(dep_c + 1), dep_r + 1);
