@@ -159,3 +159,73 @@ pub fn print_revdep(sheet: & Spreadsheet, r: usize, c: usize) {
     println!("No dependencies found.");
 }
 }
+use crossterm::style::Stylize;
+#[cfg(feature = "modee")]
+pub fn highlight(sheet: & Spreadsheet) {
+    // let  r  = sheet.scroll_row;
+    // let  c  = sheet.scroll_col;
+    let highlight = &sheet.recalcs;
+    // for i in r..(r+10).min(sheet.rows) {
+    //     for j in c..(c+10).min(sheet.cols) {
+    //         if highlight.contains(&(i,j)) {
+    //             if sheet.cells[i][j].is_error==true {
+    //                 print!("{:<11} ", format!("{:?}","ERR").on_red());
+    //             }else {
+    //                 print!("{:<11} ", format!("{:?<11}",sheet.cells[i][j].value).on_green());
+    //             }
+    //         }else{
+    //             if sheet.cells[i][j].is_error==true {
+    //                 print!("ERR           ");
+    //             }else {
+    //                 print!("{:<11} ", sheet.cells[i][j].value);
+    //             }
+                
+    //         }
+    //     }
+    //     println!();
+    // }
+    // println!();
+    if !sheet.output_enabled {
+        return;
+    }
+
+    print!("                ");
+
+    for i in sheet.scroll_col..(sheet.scroll_col + 10).min(sheet.cols) {
+        let col_label = base_26(i + 1);
+        print!("{:<11}    ", col_label);
+    }
+    println!();
+
+    for j in sheet.scroll_row..(sheet.scroll_row + 10).min(sheet.rows) {
+        print!("{:<11} ", j + 1);
+        for k in sheet.scroll_col..(sheet.scroll_col + 10).min(sheet.cols) {
+            if highlight.contains(&(j,k)) {
+                if sheet.cells[j][k].is_error==true {
+                    print!("{:<11} ", format!("{:<11}","ERR").on_red());
+                }else {
+                    print!("{:<11} ", format!("{:<11}",sheet.cells[j][k].value).on_green());
+                }
+            }else{
+                if sheet.cells[j][k].is_error==true {
+                    print!("ERR            ");
+                }else {
+                    print!("{:<11} ", sheet.cells[j][k].value);
+                }
+            }
+        // if sheet.cells[i][j].is_error==true {
+            //                 print!("{:<11} ", format!("{:?}","ERR").on_red());
+            //             }else {
+            //                 print!("{:<11} ", format!("{:?<11}",sheet.cells[i][j].value).on_green());
+            //             }
+            //         }else{
+            //             if sheet.cells[i][j].is_error==true {
+            //                 print!("ERR           ");
+            //             }else {
+            //                 print!("{:<11} ", sheet.cells[i][j].value);
+            //             }
+
+        }
+        println!();
+    }
+}

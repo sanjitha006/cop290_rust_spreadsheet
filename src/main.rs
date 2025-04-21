@@ -144,6 +144,10 @@ fn main() {
                     }
                 },
                 #[cfg(feature = "modee")]
+                "H" => {
+                    highlight(& sheet);
+                }
+                #[cfg(feature = "modee")]
                 "PRINT_REVDEP" if parts.len() == 2  => {
                     let cell = parts[1];
                     if let Some((row, col, _)) = find_r_c(0, cell,r,c) {

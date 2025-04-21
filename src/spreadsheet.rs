@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap,HashSet};
 
 pub fn base_26(mut x: usize) -> String {
     let mut res = String::new();
@@ -126,6 +126,7 @@ pub struct Spreadsheet {
     pub cells: Vec<Vec<Cell>>,
     pub formulas: HashMap<(usize, usize), FormulaData>,
     pub dependencies: HashMap<(usize, usize), HashMap<(usize, usize), ()>>,
+    pub recalcs: HashSet<(usize, usize)>,
 }
 
 impl Spreadsheet {
@@ -148,6 +149,7 @@ impl Spreadsheet {
             cells: vec![vec![Cell::new(); cols]; rows],
             formulas,
             dependencies,
+            recalcs: HashSet::new(),
         }
     }
 }

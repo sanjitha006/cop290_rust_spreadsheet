@@ -148,6 +148,8 @@ pub fn inorder(
 }
 
 pub fn recalculate(sheet: &mut Spreadsheet, row: usize, col: usize) {
+    let mut recalc= HashSet::new(); // Use HashSet instead of Vec<Vec<bool>>
+
     if let Some(deps) = sheet.dependencies.get(&(row, col)) {
         let mut mark = HashSet::new(); // Use HashSet instead of Vec<Vec<bool>>
         let mut stack = Vec::new();
@@ -156,6 +158,10 @@ pub fn recalculate(sheet: &mut Spreadsheet, row: usize, col: usize) {
 
         while let Some((r, c)) = stack.pop() {
             calc(sheet, r, c, &mut v, &mut 1);
+            recalc.insert((r, c)); // Add to recal set
         }
     }
+    recalc.insert((row, col));
+    sheet.recalcs=recalc;
 }
+
