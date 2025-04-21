@@ -4,6 +4,8 @@ use std::io::{self, BufRead};
 use crate::spreadsheet::Spreadsheet;
 use crate::spreadsheet::base_26;
 use crate::expression::find_row_and_column;
+use crate::depend::get_adj_list;  // Changed from depend to crate::depend
+    // Changed from vim to crate::vim
 
 #[cfg(feature = "modee")]
 pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()> {
@@ -158,4 +160,124 @@ pub fn print_revdep(sheet: & Spreadsheet, r: usize, c: usize) {
 } else {
     println!("No dependencies found.");
 }
+}
+pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usize))) -> String {
+    let (symbol, (b, col1), (d, col2)) = formula;
+
+    //let _cell = format!("{}{}", base_26(c), r + 1); // just to note where this formula lives if needed
+
+    match symbol {
+        1 => format!("{}{} = CELL({}{})", base_26(c), r + 1, base_26(col1), b + 1),
+        2 => format!("{}{} = {}", base_26(c), r + 1, b),
+        3 => format!("{}{} = MIN({}{}:{}{})", base_26(c), r + 1, base_26(col1), b + 1, base_26(col2), d + 1),
+        4 => format!("{}{} = MAX({}{}:{}{})", base_26(c), r + 1, base_26(col1), b + 1, base_26(col2), d + 1),
+        5 => format!("{}{} = SUM({}{}:{}{})", base_26(c), r + 1, base_26(col1), b + 1, base_26(col2), d + 1),
+        6 => format!("{}{} = AVG({}{}:{}{})", base_26(c), r + 1, base_26(col1), b + 1, base_26(col2), d + 1),
+        7 => format!("{}{} = STDEV({}{}:{}{})", base_26(c), r + 1, base_26(col1), b + 1, base_26(col2), d + 1),
+        8 => format!("{}{} = SLEEP({}{},{})", base_26(c), r + 1, base_26(col1), b + 1, d),
+        9 => format!("{}{} = {}+{}", base_26(c), r + 1, b, d),
+        10 => format!("{}{} = {}+{}{}", base_26(c), r + 1, b, base_26(col2), d + 1),
+        11 => format!("{}{} = {}{}+{}", base_26(c), r + 1, base_26(col1), b + 1, d),
+        12 => format!("{}{} = {}{}+{}{}", base_26(c), r + 1, base_26(col1), b + 1, base_26(col2), d + 1),
+        13 => format!("{}{} = {}-{}", base_26(c), r + 1, b, d),
+        14 => format!("{}{} = {}-{}{}", base_26(c), r + 1, b, base_26(col2), d + 1),
+        15 => format!("{}{} = {}{}-{}", base_26(c), r + 1, base_26(col1), b + 1, d),
+        16 => format!("{}{} = {}{}-{}{}", base_26(c), r + 1, base_26(col1), b + 1, base_26(col2), d + 1),
+        17 => format!("{}{} = {}*{}", base_26(c), r + 1, b, d),
+        18 => format!("{}{} = {}*{}{}", base_26(c), r + 1, b, base_26(col2), d + 1),
+        19 => format!("{}{} = {}{}*{}", base_26(c), r + 1, base_26(col1), b + 1, d),
+        20 => format!("{}{} = {}{}*{}{}", base_26(c), r + 1, base_26(col1), b + 1, base_26(col2), d + 1),
+        21 => format!("{}{} = {}/{}", base_26(c), r + 1, b, d),
+        22 => format!("{}{} = {}/{}{}", base_26(c), r + 1, b, base_26(col2), d + 1),
+        23 => format!("{}{} = {}{} / {}", base_26(c), r + 1, base_26(col1), b + 1, d),
+        24 => format!("{}{} = {}{} / {}{}", base_26(c), r + 1, base_26(col1), b + 1, base_26(col2), d + 1),
+        _ => format!("{}{} = UNKNOWN", base_26(c), r + 1),
+    }
+}    
+#[cfg(feature = "modee")]
+pub fn print_dep(sheet: & Spreadsheet, r: usize, c: usize) {
+    if r > sheet.rows || c > sheet.cols {
+        println!("Invalid cell reference.");
+        return;
+    }
+
+    println!("Dependencies for cell {}{}:", base_26(c), r);
+    let adj_list = get_adj_list(sheet, r - 1 as usize, c - 1 as usize);  // Added missing semicolon
+    if !adj_list.is_empty() {
+        for &(r1, c1) in &adj_list {
+            println!("{}{}", base_26(c1 + 1), r1 + 1);
+        }
+    } else {
+        println!("No dependencies found.");
+    }
+}
+#[cfg(feature = "modee")]
+pub fn disp_val(sheet: &Spreadsheet, r: usize, c: usize) {
+    if r > sheet.rows || c > sheet.cols {
+        println!("Invalid cell reference.");
+        return;
+    }
+
+    let cell = &sheet.cells[r - 1][c - 1];
+    if cell.is_error {
+        println!("ERR");
+    } else {
+        println!("{}", cell.value);
+    }
+}
+#[cfg(feature = "modee")]
+pub fn disp_val_range(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize,v: &mut i32) {
+    // println!("{}",3);
+    if r1 > r2 || c1 > c2 || r1<1 || c1<1 || r2>sheet.rows || c2>sheet.cols { 
+        *v = 0;
+        return;
+    }
+
+    for row in r1..=r2 {
+        for col in c1..=c2 {
+            let cell = &sheet.cells[row - 1][col - 1];
+            if cell.is_error {
+                print!("ERR ");
+            } else {
+                print!("{} ", cell.value);
+            }
+        }
+        println!();
+    }
+}
+#[cfg(feature = "modee")]
+pub fn disp_formula(sheet: &Spreadsheet, r: usize, c: usize) {
+    if r > sheet.rows || c > sheet.cols {
+        println!("Invalid cell reference.");
+        return;
+    }
+
+    match sheet.formulas.get(&(r - 1, c - 1)) {
+        Some(formula_data) => {
+            let formula_string = formula_gen(r, c, *formula_data);  // Changed from formulae_gen to formula_gen
+            println!("{}", formula_string);
+        },
+        None => println!("No formula found.")
+    }
+}
+#[cfg(feature = "modee")]
+pub fn disp_formula_range(sheet: & Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize,v : & mut i32) {
+    if r1 > r2 || c1 > c2 || r1<1 || c1<1 || r2>sheet.rows || c2>sheet.cols {
+        *v = 0; 
+        return;
+        
+    }
+
+    for row in r1.min(r2)..=r1.max(r2) {
+        for col in c1.min(c2)..=c1.max(c2) {
+            match sheet.formulas.get(&(row - 1, col - 1)) {
+                Some(formula_data) => {
+                    let formula_string = formula_gen(row, col, *formula_data);  // Changed from formulae_gen to formula_gen
+                    print!("{} ", formula_string);
+                },
+                None => print!("No formula found. "),
+            }
+        }
+        println!();
+    }
 }
