@@ -23,7 +23,7 @@ pub fn display_spreadsheet(sheet: &Spreadsheet) {
         let col_label = base_26(i + 1);
         print!("{:<11}    ", col_label);
     }
-    print!("\n");
+    println!();
 
     for j in sheet.scroll_row..(sheet.scroll_row + 10).min(sheet.rows) {
         print!("{:<11}     ", j + 1);
@@ -34,7 +34,7 @@ pub fn display_spreadsheet(sheet: &Spreadsheet) {
                 print!("{:<11}    ", sheet.cells[j][k].value);
             }
         }
-        print!("\n");
+        println!();
     }
 }
 
@@ -98,8 +98,6 @@ pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str, v: &mut i32) {
         *v = 0;
         // return; // Out of sheet bounds
     }
-    // if sheet.output_enabled {
-    // display_spreadsheet(sheet);
 }
 
 #[derive(Clone)]
@@ -116,7 +114,9 @@ impl Cell {
         }
     }
 }
+type FormulaData = (usize, (i32, usize), (i32, usize));
 
+// pub formulas: HashMap<(usize, usize), FormulaData>;
 pub struct Spreadsheet {
     pub output_enabled: bool,
     pub scroll_col: usize,
@@ -124,19 +124,21 @@ pub struct Spreadsheet {
     pub cols: usize,
     pub rows: usize,
     pub cells: Vec<Vec<Cell>>,
-    pub formulas: HashMap<(usize, usize), (usize, i32, usize, i32, usize)>,
+    pub formulas: HashMap<(usize, usize), FormulaData>,
     pub dependencies: HashMap<(usize, usize), HashMap<(usize, usize), ()>>,
 }
 
 impl Spreadsheet {
     pub fn new(rows: usize, cols: usize) -> Self {
         // Estimate initial capacities based on sheet size
-        let estimated_formulas = (rows * cols) / 10; // Assume 10% of cells have formulas
-        let mut formulas = HashMap::with_capacity(estimated_formulas);
-        
-        let estimated_deps = estimated_formulas * 2; // Average 2 dependencies per formula
-        let mut dependencies = HashMap::with_capacity(estimated_deps);
-        
+        // let estimated_formulas = (rows * cols) / 10; // Assume 10% of cells have formulas
+        let formulas = HashMap::new();
+        // with_capacity(estimated_formulas);
+
+        // let estimated_deps = estimated_formulas * 2; // Average 2 dependencies per formula
+        let dependencies = HashMap::new();
+        // with_capacity(estimated_deps);
+
         Spreadsheet {
             output_enabled: true,
             scroll_col: 0,

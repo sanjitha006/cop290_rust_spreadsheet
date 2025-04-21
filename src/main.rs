@@ -7,7 +7,7 @@ mod depend;
 mod expression; // <-- added to link with expression.rs
 mod formula_1; // <-- added to link with depend.rs
                // use std::collections::(BTreeSet,HashMap);
-// use crate::spreadsheet::Spreadsheet; // fixed scope issue
+               // use crate::spreadsheet::Spreadsheet; // fixed scope issue
 use crate::expression::*;
 const MAX_ROWS: i32 = 999;
 const MAX_COLS: i32 = 18278;
@@ -33,7 +33,7 @@ fn main() {
     // Initialize spreadsheet using provided rows and cols
     let r = rows as usize;
     let c = cols as usize;
-    
+
     // Initialize spreadsheet using new constructor
     let mut sheet = spreadsheet::Spreadsheet::new(r, c);
 
@@ -85,63 +85,78 @@ fn main() {
                 spreadsheet::enable_output(&mut sheet);
                 // println!("Output enabled.");
             }
-            "ECSV" if parts.len() == 2  =>{
+            "ECSV" if parts.len() == 2 => {
                 if let Err(e) = export_to_csv(parts[1], &sheet) {
                     println!("Error exporting to CSV: {}", e);
                 }
-            },
+            }
             "ICSV" if parts.len() == 2 => {
-                init_from_csv(format!("src/{}",parts[1]).as_str(),&mut sheet );
+                init_from_csv(format!("src/{}", parts[1]).as_str(), &mut sheet);
                 spreadsheet::display_spreadsheet(&sheet);
-            },
-            _ if parts[0].starts_with("FOR(") && parts[0].contains(")DO(") && parts[0].ends_with(")") => {
-                if let Some((for_part, formula_part)) = parts[0].strip_prefix("FOR(")
-                                                              .and_then(|s| s.split_once(")DO(")) {
+            }
+            _ if parts[0].starts_with("FOR(")
+                && parts[0].contains(")DO(")
+                && parts[0].ends_with(")") =>
+            {
+                if let Some((for_part, formula_part)) = parts[0]
+                    .strip_prefix("FOR(")
+                    .and_then(|s| s.split_once(")DO("))
+                {
                     let formula = formula_part.strip_suffix(")").unwrap_or(formula_part);
                     let loop_args: Vec<&str> = for_part.split(',').collect();
                     if loop_args.len() == 3 {
                         let var = loop_args[0];
                         let start = loop_args[1].parse::<i32>().unwrap_or(0);
                         let stop = loop_args[2].parse::<i32>().unwrap_or(0);
-                    
-                        group_assign(formula, var, start as usize, stop as usize, &mut sheet,&mut v);
-                        
+
+                        group_assign(
+                            formula,
+                            var,
+                            start as usize,
+                            stop as usize,
+                            &mut sheet,
+                            &mut v,
+                        );
+
                         spreadsheet::display_spreadsheet(&sheet);
                     } else {
-                        v=0;
+                        v = 0;
                     }
                 } else {
-                    v=0;
+                    v = 0;
                 }
-            },
-            "PRINT()"=>{
-                display_term(&sheet,sheet.rows,sheet.cols);
-            },
+            }
+            "PRINT()" => {
+                display_term(&sheet, sheet.rows, sheet.cols);
+            }
             _ if command.starts_with("PRINT(") && command.ends_with(")") => {
                 let inner = &command["PRINT(".len()..command.len() - 1]; // removes "PRINT(" and ")"
                 if let Some((row_str, col_str)) = inner.split_once(',') {
-                    if let (Ok(row), Ok(col)) = (row_str.trim().parse::<usize>(), col_str.trim().parse::<usize>()) {
-                        display_term(&sheet,row,col); // ✅ Call your target function
+                    if let (Ok(row), Ok(col)) = (
+                        row_str.trim().parse::<usize>(),
+                        col_str.trim().parse::<usize>(),
+                    ) {
+                        display_term(&sheet, row, col); // ✅ Call your target function
                     } else {
                         println!("Invalid row or column number in PRINT command.");
                     }
                 } else {
                     println!("Invalid format. Use PRINT(row,col)");
                 }
-            },
+            }
             _ if command.starts_with("HISTO(") && command.ends_with(")") => {
-                let inner = &command["HISTO(".len()..command.len()-1]; // Extract inside of HISTO(...)
+                let inner = &command["HISTO(".len()..command.len() - 1]; // Extract inside of HISTO(...)
                 if let Some((start_cell, end_cell)) = inner.split_once(':') {
-                    if let (Some((r1, c1, _)), Some((r2, c2, _))) = (find_r_c(0, start_cell,r,c), find_r_c(0, end_cell,r,c)) {
+                    if let (Some((r1, c1, _)), Some((r2, c2, _))) =
+                        (find_r_c(0, start_cell, r, c), find_r_c(0, end_cell, r, c))
+                    {
                         // Valid cells, call histogram display
-                        display_histo(&sheet, r1, c1, r2, c2,&mut v);
-                        if v==0 {
+                        display_histo(&sheet, r1, c1, r2, c2, &mut v);
+                        if v == 0 {
                             spreadsheet::display_spreadsheet(&sheet);
                         }
                     }
-                  
                 }
-            
             }
             _ => {
                 find_row_and_column(&mut sheet, command, &mut v);

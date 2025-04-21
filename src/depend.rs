@@ -5,7 +5,7 @@ use crate::spreadsheet::Spreadsheet;
 
 pub fn dfs_remove_depend(sheet: &mut Spreadsheet, row: usize, col: usize) {
     let adj_list = get_adj_list(sheet, row, col);
-    
+
     for (dep_row, dep_col) in adj_list {
         if let Some(deps) = sheet.dependencies.get_mut(&(dep_row, dep_col)) {
             deps.remove(&(row, col));
@@ -63,13 +63,13 @@ pub fn dfs_check(
 // Function to dynamically get the adjacency list based on the formula
 fn get_adj_list(sheet: &Spreadsheet, row: usize, col: usize) -> Vec<(usize, usize)> {
     let mut adj = vec![];
-    
-    if let Some(&(a, b, c, d, e)) = sheet.formulas.get(&(row, col)) {
+
+    if let Some(&(a, (b, c), (d, e))) = sheet.formulas.get(&(row, col)) {
         match a {
             1 => {
                 adj.push((b as usize, c));
             }
-            3 | 4 | 5 | 6 | 7 => {
+            3..=7 => {
                 let x = b as usize;
                 let y = c;
                 let x1 = d as usize;

@@ -1,9 +1,9 @@
-use crate::spreadsheet::Spreadsheet;
+use crate::formula_1::*;
 use crate::spreadsheet::base_26;
+use crate::spreadsheet::Spreadsheet;
 use std::fs::File;
-use std::io::{BufWriter, Write};
 use std::io::{self, BufRead};
-use crate::formula_1::*; // allow formula.rs to be used by expression.rs
+use std::io::{BufWriter, Write}; // allow formula.rs to be used by expression.rs
 
 pub fn find_r_c(i: usize, input: &str, rows: usize, cols: usize) -> Option<(usize, usize, usize)> {
     let mut r: usize = 0;
@@ -129,8 +129,10 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (1, (r1 - 1) as i32, c1 - 1, 0, 0));
-                //TC OF THIS INSERT 
+                spreadsheet
+                    .formulas
+                    .insert((*r - 1, *c - 1), (1, ((r1 - 1) as i32, c1 - 1), (0, 0)));
+                //TC OF THIS INSERT
                 *v = 1;
                 return;
             }
@@ -165,7 +167,9 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (2, neg * val1, 0, 0, 0));
+                spreadsheet
+                    .formulas
+                    .insert((*r - 1, *c - 1), (2, (neg * val1, 0), (0, 0)));
                 *v = 1;
                 return;
             }
@@ -233,7 +237,10 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        spreadsheet.formulas.insert((*r - 1, *c - 1), (3, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
+        spreadsheet.formulas.insert(
+            (*r - 1, *c - 1),
+            (3, ((r1 - 1) as i32, c1 - 1), ((r2 - 1) as i32, c2 - 1)),
+        );
         *v = 1;
         return;
     } else if i + 4 <= l && &input[i..i + 4] == "MAX(" {
@@ -291,7 +298,10 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        spreadsheet.formulas.insert((*r - 1, *c - 1), (4, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
+        spreadsheet.formulas.insert(
+            (*r - 1, *c - 1),
+            (4, ((r1 - 1) as i32, c1 - 1), ((r2 - 1) as i32, c2 - 1)),
+        );
         *v = 1;
         return;
     } else if i + 4 <= l && &input[i..i + 4] == "SUM(" {
@@ -349,7 +359,10 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        spreadsheet.formulas.insert((*r - 1, *c - 1), (5, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
+        spreadsheet.formulas.insert(
+            (*r - 1, *c - 1),
+            (5, ((r1 - 1) as i32, c1 - 1), ((r2 - 1) as i32, c2 - 1)),
+        );
         *v = 1;
         return;
     } else if i + 4 <= l && &input[i..i + 4] == "AVG(" {
@@ -407,7 +420,10 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        spreadsheet.formulas.insert((*r - 1, *c - 1), (6, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
+        spreadsheet.formulas.insert(
+            (*r - 1, *c - 1),
+            (6, ((r1 - 1) as i32, c1 - 1), ((r2 - 1) as i32, c2 - 1)),
+        );
         *v = 1;
         return;
     } else if i + 6 <= l && &input[i..i + 6] == "STDEV(" {
@@ -465,7 +481,10 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        spreadsheet.formulas.insert((*r - 1, *c - 1), (7, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
+        spreadsheet.formulas.insert(
+            (*r - 1, *c - 1),
+            (7, ((r1 - 1) as i32, c1 - 1), ((r2 - 1) as i32, c2 - 1)),
+        );
         *v = 1;
         return;
     } else if i + 6 <= l && &input[i..i + 6] == "SLEEP(" {
@@ -525,7 +544,9 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        spreadsheet.formulas.insert((*r - 1, *c - 1), (8, (r1 - 1) as i32, c1 - 1, val1, 0));
+        spreadsheet
+            .formulas
+            .insert((*r - 1, *c - 1), (8, ((r1 - 1) as i32, c1 - 1), (val1, 0)));
         *v = 1;
         return;
     } else {
@@ -603,7 +624,10 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
-                    spreadsheet.formulas.insert((*r - 1, *c - 1), (9, neg1 * r1 as i32, 0, neg2 * r2 as i32, 0));
+                    spreadsheet.formulas.insert(
+                        (*r - 1, *c - 1),
+                        (9, (neg1 * r1 as i32, 0), (neg2 * r2 as i32, 0)),
+                    );
                     *v = 1;
                     return;
                 } else {
@@ -618,7 +642,10 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
-                    spreadsheet.formulas.insert((*r - 1, *c - 1), (10, neg1 * r1 as i32, 0, (r2 - 1) as i32, c2 - 1));
+                    spreadsheet.formulas.insert(
+                        (*r - 1, *c - 1),
+                        (10, (neg1 * r1 as i32, 0), ((r2 - 1) as i32, c2 - 1)),
+                    );
                     *v = 1;
                     return;
                 }
@@ -634,7 +661,10 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (11, (r1 - 1) as i32, c1 - 1, neg2 * r2 as i32, 0));
+                spreadsheet.formulas.insert(
+                    (*r - 1, *c - 1),
+                    (11, ((r1 - 1) as i32, c1 - 1), (neg2 * r2 as i32, 0)),
+                );
                 *v = 1;
                 return;
             } else {
@@ -649,7 +679,10 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (12, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
+                spreadsheet.formulas.insert(
+                    (*r - 1, *c - 1),
+                    (12, ((r1 - 1) as i32, c1 - 1), ((r2 - 1) as i32, c2 - 1)),
+                );
                 *v = 1;
                 return;
             }
@@ -668,7 +701,10 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
-                    spreadsheet.formulas.insert((*r - 1, *c - 1), (13, neg1 * r1 as i32, 0, neg2 * r2 as i32, 0));
+                    spreadsheet.formulas.insert(
+                        (*r - 1, *c - 1),
+                        (13, (neg1 * r1 as i32, 0), (neg2 * r2 as i32, 0)),
+                    );
                     *v = 1;
                     return;
                 } else {
@@ -683,7 +719,10 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
-                    spreadsheet.formulas.insert((*r - 1, *c - 1), (14, neg1 * r1 as i32, 0, (r2 - 1) as i32, c2 - 1));
+                    spreadsheet.formulas.insert(
+                        (*r - 1, *c - 1),
+                        (14, (neg1 * r1 as i32, 0), ((r2 - 1) as i32, c2 - 1)),
+                    );
                     *v = 1;
                     return;
                 }
@@ -699,7 +738,10 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (15, (r1 - 1) as i32, c1 - 1, neg2 * r2 as i32, 0));
+                spreadsheet.formulas.insert(
+                    (*r - 1, *c - 1),
+                    (15, ((r1 - 1) as i32, c1 - 1), (neg2 * r2 as i32, 0)),
+                );
                 *v = 1;
                 return;
             } else {
@@ -714,7 +756,10 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (16, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
+                spreadsheet.formulas.insert(
+                    (*r - 1, *c - 1),
+                    (16, ((r1 - 1) as i32, c1 - 1), ((r2 - 1) as i32, c2 - 1)),
+                );
                 *v = 1;
                 return;
             }
@@ -733,7 +778,10 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
-                    spreadsheet.formulas.insert((*r - 1, *c - 1), (17, neg1 * r1 as i32, 0, neg2 * r2 as i32, 0));
+                    spreadsheet.formulas.insert(
+                        (*r - 1, *c - 1),
+                        (17, (neg1 * r1 as i32, 0), (neg2 * r2 as i32, 0)),
+                    );
                     *v = 1;
                     return;
                 } else {
@@ -748,7 +796,10 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
-                    spreadsheet.formulas.insert((*r - 1, *c - 1), (18, neg1 * r1 as i32, 0, (r2 - 1) as i32, c2 - 1));
+                    spreadsheet.formulas.insert(
+                        (*r - 1, *c - 1),
+                        (18, (neg1 * r1 as i32, 0), ((r2 - 1) as i32, c2 - 1)),
+                    );
                     *v = 1;
                     return;
                 }
@@ -764,7 +815,10 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (19, (r1 - 1) as i32, c1 - 1, neg2 * r2 as i32, 0));
+                spreadsheet.formulas.insert(
+                    (*r - 1, *c - 1),
+                    (19, ((r1 - 1) as i32, c1 - 1), (neg2 * r2 as i32, 0)),
+                );
                 *v = 1;
                 return;
             } else {
@@ -779,7 +833,10 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (20, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
+                spreadsheet.formulas.insert(
+                    (*r - 1, *c - 1),
+                    (20, ((r1 - 1) as i32, c1 - 1), ((r2 - 1) as i32, c2 - 1)),
+                );
                 *v = 1;
                 return;
             }
@@ -798,7 +855,10 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
-                    spreadsheet.formulas.insert((*r - 1, *c - 1), (21, neg1 * r1 as i32, 0, neg2 * r2 as i32, 0));
+                    spreadsheet.formulas.insert(
+                        (*r - 1, *c - 1),
+                        (21, (neg1 * r1 as i32, 0), (neg2 * r2 as i32, 0)),
+                    );
                     *v = 1;
                     return;
                 } else {
@@ -813,7 +873,10 @@ pub fn call_by_formulae(
                     if *v == 0 {
                         return;
                     }
-                    spreadsheet.formulas.insert((*r - 1, *c - 1), (22, neg1 * r1 as i32, 0, (r2 - 1) as i32, c2 - 1));
+                    spreadsheet.formulas.insert(
+                        (*r - 1, *c - 1),
+                        (22, (neg1 * r1 as i32, 0), ((r2 - 1) as i32, c2 - 1)),
+                    );
                     *v = 1;
                     return;
                 }
@@ -829,7 +892,10 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (23, (r1 - 1) as i32, c1 - 1, neg2 * r2 as i32, 0));
+                spreadsheet.formulas.insert(
+                    (*r - 1, *c - 1),
+                    (23, ((r1 - 1) as i32, c1 - 1), (neg2 * r2 as i32, 0)),
+                );
                 *v = 1;
                 return;
             } else {
@@ -844,7 +910,10 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet.formulas.insert((*r - 1, *c - 1), (24, (r1 - 1) as i32, c1 - 1, (r2 - 1) as i32, c2 - 1));
+                spreadsheet.formulas.insert(
+                    (*r - 1, *c - 1),
+                    (24, ((r1 - 1) as i32, c1 - 1), ((r2 - 1) as i32, c2 - 1)),
+                );
                 *v = 1;
                 return;
             }
@@ -862,41 +931,100 @@ pub fn calc(sheet: &mut Spreadsheet, row: usize, col: usize, v: &mut i32, recalc
             return;
         }
     };
-    
-    let (a, b, c, d, e) = formula;
+    *v = 1;
+    let (a, (b, c), (d, e)) = formula;
     match a {
-        1..=24 => {
-            // Execute formula function and store result
-            let result = match a {
-                1 => assigncell(sheet, (row, col), (b as usize, c), v, recalc),
-                2 => assignvalue(sheet, (row, col), b, v, recalc),
-                3 => minimum(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
-                4 => maximum(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
-                5 => summation(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
-                6 => average(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
-                7 => stdev(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
-                8 => sleep_cell(sheet, (row, col), (b as usize, c), d, v, recalc),
-                9 => additionwithvalues(sheet, (row, col), b, d, v, recalc),
-                10 => additionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
-                11 => additionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
-                12 => additionwithcells(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
-                13 => subtractionwithvalues(sheet, (row, col), b, d, v, recalc),
-                14 => subtractionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
-                15 => subtractionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
-                16 => subtractionwithcells(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
-                17 => multiplicationwithvalues(sheet, (row, col), b, d, v, recalc),
-                18 => multiplicationofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
-                19 => multiplicationofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
-                20 => multiplicationwithcells(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
-                21 => divisionwithvalues(sheet, (row, col), b, d, v, recalc),
-                22 => divisionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
-                23 => divisionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
-                24 => divisionwithcells(sheet, (row, col), (b as usize, c), (d as usize, e), v, recalc),
-                _ => unreachable!()
-            };
-            *v = 1;
-        },
-        _ => *v = 0
+        1 => assigncell(sheet, (row, col), (b as usize, c), v, recalc),
+        2 => assignvalue(sheet, (row, col), b, v, recalc),
+        3 => minimum(
+            sheet,
+            (row, col),
+            (b as usize, c),
+            (d as usize, e),
+            v,
+            recalc,
+        ),
+        4 => maximum(
+            sheet,
+            (row, col),
+            (b as usize, c),
+            (d as usize, e),
+            v,
+            recalc,
+        ),
+        5 => summation(
+            sheet,
+            (row, col),
+            (b as usize, c),
+            (d as usize, e),
+            v,
+            recalc,
+        ),
+        6 => average(
+            sheet,
+            (row, col),
+            (b as usize, c),
+            (d as usize, e),
+            v,
+            recalc,
+        ),
+        7 => stdev(
+            sheet,
+            (row, col),
+            (b as usize, c),
+            (d as usize, e),
+            v,
+            recalc,
+        ),
+        8 => sleep_cell(sheet, (row, col), (b as usize, c), d, v, recalc),
+        9 => additionwithvalues(sheet, (row, col), b, d, v, recalc),
+        10 => additionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
+        11 => additionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
+        12 => additionwithcells(
+            sheet,
+            (row, col),
+            (b as usize, c),
+            (d as usize, e),
+            v,
+            recalc,
+        ),
+        13 => subtractionwithvalues(sheet, (row, col), b, d, v, recalc),
+        14 => subtractionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
+        15 => subtractionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
+        16 => subtractionwithcells(
+            sheet,
+            (row, col),
+            (b as usize, c),
+            (d as usize, e),
+            v,
+            recalc,
+        ),
+        17 => multiplicationwithvalues(sheet, (row, col), b, d, v, recalc),
+        18 => multiplicationofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
+        19 => multiplicationofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
+        20 => multiplicationwithcells(
+            sheet,
+            (row, col),
+            (b as usize, c),
+            (d as usize, e),
+            v,
+            recalc,
+        ),
+        21 => divisionwithvalues(sheet, (row, col), b, d, v, recalc),
+        22 => divisionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
+        23 => divisionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
+        24 => divisionwithcells(
+            sheet,
+            (row, col),
+            (b as usize, c),
+            (d as usize, e),
+            v,
+            recalc,
+        ),
+        _ => {
+            *v = 0;
+            // return;
+        }
     }
 }
 pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()> {
@@ -919,7 +1047,6 @@ pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()>
 }
 
 pub fn init_from_csv(filename: &str, sheet: &mut Spreadsheet) {
-  
     let file = File::open(filename).expect("Unable to open file");
     let reader = io::BufReader::new(file);
 
@@ -929,32 +1056,41 @@ pub fn init_from_csv(filename: &str, sheet: &mut Spreadsheet) {
 
         let values: Vec<&str> = line.split(',').collect();
         for (col, value) in values.iter().enumerate() {
-            if col < sheet.cols as usize && row < sheet.rows as usize {
+            if col < sheet.cols && row < sheet.rows {
                 sheet.cells[row][col].value = value.parse::<i32>().unwrap_or_default();
             }
         }
 
         row += 1;
-        if row >= sheet.rows as usize {
+        if row >= sheet.rows {
             break;
         }
     }
 }
 
-pub fn group_assign(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
-    if(start>stop){*v=0;return;}
-    
-    for n in start..(stop+1) {
+pub fn group_assign(
+    formula: &str,
+    var: &str,
+    start: usize,
+    stop: usize,
+    sheet: &mut Spreadsheet,
+    v: &mut i32,
+) {
+    if start > stop {
+        *v = 0;
+        return;
+    }
+
+    for n in start..(stop + 1) {
         // Replace all instances of the loop variable with the current number
         let replaced_formula = formula.replace(var, &n.to_string());
-        find_row_and_column( sheet,replaced_formula.as_str(),v);
-        if(*v==0){
+        find_row_and_column(sheet, replaced_formula.as_str(), v);
+        if *v == 0 {
             return;
         }
     }
-    *v=1;
+    *v = 1;
 }
-
 
 fn get_terminal_size() -> (usize, usize) {
     if let Some((width, height)) = term_size::dimensions() {
@@ -964,13 +1100,14 @@ fn get_terminal_size() -> (usize, usize) {
     }
 }
 
-pub fn display_term(sheet: &Spreadsheet,r:usize,c:usize) {
-   
-    let (mut max_term_c, mut max_term_r )= get_terminal_size();
-    max_term_c/=15;
-    max_term_r/=4;
-    if !sheet.output_enabled { return; }
-    
+pub fn display_term(sheet: &Spreadsheet, r: usize, c: usize) {
+    let (mut max_term_c, mut max_term_r) = get_terminal_size();
+    max_term_c /= 15;
+    max_term_r /= 4;
+    if !sheet.output_enabled {
+        return;
+    }
+
     print!("                ");
 
     for i in sheet.scroll_col..(sheet.scroll_col + max_term_c).min(sheet.cols).min(c) {
@@ -992,14 +1129,12 @@ pub fn display_term(sheet: &Spreadsheet,r:usize,c:usize) {
     }
 }
 
-
-use std::io::{stdout};
-use crossterm::{terminal::{size}, style::Print, queue};
-
-
+// use std::io::{stdout};
+// use crossterm::{terminal::{size}, style::Print, queue};
+use crossterm::terminal::size;
 
 pub fn display_histo(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize, v: &mut i32) {
-    if(r1 > r2 || c1 > c2 || r1<1 || c1<1 || r2>sheet.rows || c2>sheet.cols){ 
+    if r1 > r2 || c1 > c2 || r1 < 1 || c1 < 1 || r2 > sheet.rows || c2 > sheet.cols {
         *v = 0;
         return;
     }
@@ -1015,13 +1150,14 @@ pub fn display_histo(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: u
             cells_with_values.push((cell_name, num));
         }
     }
-    
 
-    let max_value = cells_with_values.iter().map(|(_, val)| *val).fold(f64::MIN, f64::max);
+    let max_value = cells_with_values
+        .iter()
+        .map(|(_, val)| *val)
+        .fold(f64::MIN, f64::max);
 
     let (term_width, _) = size().unwrap_or((80, 24));
     let max_bar_width = term_width.saturating_sub(18) as usize; // leave space for labels
-
 
     for (cell_name, val) in cells_with_values {
         let bar_len = if max_value == 0.0 {
@@ -1031,6 +1167,12 @@ pub fn display_histo(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: u
         };
 
         let bar = "▇".repeat(bar_len);
-        println!("{:<6} | {:<width$} ({:.2})", cell_name, bar, val, width = max_bar_width);
+        println!(
+            "{:<6} | {:<width$} ({:.2})",
+            cell_name,
+            bar,
+            val,
+            width = max_bar_width
+        );
     }
 }
