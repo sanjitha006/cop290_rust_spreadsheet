@@ -6,9 +6,12 @@ mod spreadsheet;
 mod depend;
 mod expression; // <-- added to link with expression.rs
 mod formula_1; // <-- added to link with depend.rs
-               // use std::collections::(BTreeSet,HashMap);
+mod vim;              // use std::collections::(BTreeSet,HashMap);
+mod extn;
 // use crate::spreadsheet::Spreadsheet; // fixed scope issue
 use crate::expression::*;
+use crate::extn::*;
+use vim::vim_main;
 const MAX_ROWS: i32 = 999;
 const MAX_COLS: i32 = 18278;
 
@@ -16,15 +19,36 @@ fn main() {
     let start = Instant::now();
     let args: Vec<String> = env::args().collect();
     let argc = args.len();
+    let mut rows:i32;
+    let mut cols:i32;
+    let mut is_vim=0;
+    let mut is_extn=0;
 
+    if argc==4 && args[1]=="-vim" {
+        //println!("hey vim mode");
+        is_vim=1;
+        rows = args[2].parse().expect("Invalid number for rows");
+        cols= args[3].parse().expect("Invalid number for columns");
+    }
+    else if argc==4 && args[1]=="-extn"{
+        is_extn=1;
+        rows = args[2].parse().expect("Invalid number for rows");
+        cols= args[3].parse().expect("Invalid number for columns");
+
+    }
+    else if argc != 3 {
+        println!("Usage: cargo run R C\n");
+        return;
+    }
+    else{
+        rows = args[1].parse().expect("Invalid number for rows");
+        cols = args[2].parse().expect("Invalid number for columns");
+    }
     if argc != 3 {
         println!("Usage: cargo run R C\n");
         return;
     }
-    let rows: i32 = args[1].parse().expect("Invalid number for rows");
-    let cols: i32 = args[2].parse().expect("Invalid number for columns");
-    // println!("Rows: {}, Cols: {}", rows, cols);
-    // if rows < 1 || rows > MAX_ROWS || cols < 1 || cols > MAX_COLS {
+    
     if !(1..=MAX_ROWS).contains(&rows) || !(1..=MAX_COLS).contains(&cols) {
         println!("Invalidsheet size.\n");
         return;
@@ -37,126 +61,138 @@ fn main() {
     // Initialize spreadsheet using new constructor
     let mut sheet = spreadsheet::Spreadsheet::new(r, c);
 
-    // Initial display
-    spreadsheet::display_spreadsheet(&sheet);
-    let time_taken = start.elapsed().as_secs_f64();
-    print!("[{:.1}] (ok) > ", time_taken);
+    if(is_vim==0){
+        // Initial display
+        spreadsheet::display_spreadsheet(&sheet);
+        let time_taken = start.elapsed().as_secs_f64();
+        print!("[{:.1}] (ok) > ", time_taken);
 
-    // Interactive command loop (C-style)
-    // let mut v = 1;
-    loop {
-        // Display prompt based on v's value
+        // Interactive command loop (C-style)
+        // let mut v = 1;
+        loop {
+            // Display prompt based on v's value
 
-        let mut v = 1; // restore v
-        io::stdout().flush().unwrap();
+            let mut v = 1; // restore v
+            io::stdout().flush().unwrap();
 
-        let mut command = String::new();
-        io::stdin().read_line(&mut command).unwrap();
-        let command = command.trim_end(); // Remove newline
+            let mut command = String::new();
+            io::stdin().read_line(&mut command).unwrap();
+            let command = command.trim_end(); // Remove newline
 
-        if command == "q" {
-            // println!("Exiting...");
-            break;
-        }
-
-        let start = Instant::now();
-
-        // Process command similar to execute_command() in C
-        let parts: Vec<&str> = command.split_whitespace().collect();
-        if parts.is_empty() {
-            continue;
-        }
-        match parts[0] {
-            "scroll_to" if parts.len() == 2 => {
-                spreadsheet::scroll_to(&mut sheet, parts[1], &mut v);
-                spreadsheet::display_spreadsheet(&sheet);
+            if command == "q" {
+                // println!("Exiting...");
+                break;
             }
-            "w" | "a" | "s" | "d" => {
-                spreadsheet::handle_scrolling(&mut sheet, parts[0]);
+
+            let start = Instant::now();
+
+            // Process command similar to execute_command() in C
+            let parts: Vec<&str> = command.split_whitespace().collect();
+            if parts.is_empty() {
+                continue;
             }
-            // "display" => {
-            //     spreadsheet::display_spreadsheet(&sheet);
-            // },
-            "disable_output" => {
-                spreadsheet::disable_output(&mut sheet);
-                // println!("Output disabled.");
-            }
-            "enable_output" => {
-                spreadsheet::enable_output(&mut sheet);
-                // println!("Output enabled.");
-            }
-            "ECSV" if parts.len() == 2  =>{
-                if let Err(e) = export_to_csv(parts[1], &sheet) {
-                    println!("Error exporting to CSV: {}", e);
+            match parts[0] {
+                "scroll_to" if parts.len() == 2 => {
+                    spreadsheet::scroll_to(&mut sheet, parts[1], &mut v);
+                    spreadsheet::display_spreadsheet(&sheet);
                 }
-            },
-            "ICSV" if parts.len() == 2 => {
-                init_from_csv(format!("src/{}",parts[1]).as_str(),&mut sheet );
-                spreadsheet::display_spreadsheet(&sheet);
-            },
-            _ if parts[0].starts_with("FOR(") && parts[0].contains(")DO(") && parts[0].ends_with(")") => {
-                if let Some((for_part, formula_part)) = parts[0].strip_prefix("FOR(")
-                                                              .and_then(|s| s.split_once(")DO(")) {
-                    let formula = formula_part.strip_suffix(")").unwrap_or(formula_part);
-                    let loop_args: Vec<&str> = for_part.split(',').collect();
-                    if loop_args.len() == 3 {
-                        let var = loop_args[0];
-                        let start = loop_args[1].parse::<i32>().unwrap_or(0);
-                        let stop = loop_args[2].parse::<i32>().unwrap_or(0);
-                    
-                        group_assign(formula, var, start as usize, stop as usize, &mut sheet,&mut v);
+                "w" | "a" | "s" | "d" => {
+                    spreadsheet::handle_scrolling(&mut sheet, parts[0]);
+                }
+                // "display" => {
+                //     spreadsheet::display_spreadsheet(&sheet);
+                // },
+                "disable_output" => {
+                    spreadsheet::disable_output(&mut sheet);
+                    // println!("Output disabled.");
+                }
+                "enable_output" => {
+                    spreadsheet::enable_output(&mut sheet);
+                    // println!("Output enabled.");
+                }
+                
+                //extn start
+                
+                "ECSV" if parts.len() == 2 && is_extn==1 =>{
+                    if let Err(e) = export_to_csv(parts[1], &sheet) {
+                        println!("Error exporting to CSV: {}", e);
+                    }
+                },
+                "ICSV" if parts.len() == 2 && is_extn==1 => {
+                    init_from_csv(format!("src/{}",parts[1]).as_str(),&mut sheet );
+                    spreadsheet::display_spreadsheet(&sheet);
+                },
+                _ if parts[0].starts_with("FOR(") && parts[0].contains(")DO(") && parts[0].ends_with(")") && is_extn==1 => {
+                    if let Some((for_part, formula_part)) = parts[0].strip_prefix("FOR(")
+                                                                .and_then(|s| s.split_once(")DO(")) {
+                        let formula = formula_part.strip_suffix(")").unwrap_or(formula_part);
+                        let loop_args: Vec<&str> = for_part.split(',').collect();
+                        if loop_args.len() == 3 {
+                            let var = loop_args[0];
+                            let start = loop_args[1].parse::<i32>().unwrap_or(0);
+                            let stop = loop_args[2].parse::<i32>().unwrap_or(0);
                         
-                        spreadsheet::display_spreadsheet(&sheet);
+                            group_assign(formula, var, start as usize, stop as usize, &mut sheet,&mut v);
+                            
+                            spreadsheet::display_spreadsheet(&sheet);
+                        } else {
+                            v=0;
+                        }
                     } else {
                         v=0;
                     }
-                } else {
-                    v=0;
-                }
-            },
-            "PRINT()"=>{
-                display_term(&sheet,sheet.rows,sheet.cols);
-            },
-            _ if command.starts_with("PRINT(") && command.ends_with(")") => {
-                let inner = &command["PRINT(".len()..command.len() - 1]; // removes "PRINT(" and ")"
-                if let Some((row_str, col_str)) = inner.split_once(',') {
-                    if let (Ok(row), Ok(col)) = (row_str.trim().parse::<usize>(), col_str.trim().parse::<usize>()) {
-                        display_term(&sheet,row,col); // ✅ Call your target function
-                    } else {
-                        println!("Invalid row or column number in PRINT command.");
-                    }
-                } else {
-                    println!("Invalid format. Use PRINT(row,col)");
-                }
-            },
-            _ if command.starts_with("HISTO(") && command.ends_with(")") => {
-                let inner = &command["HISTO(".len()..command.len()-1]; // Extract inside of HISTO(...)
-                if let Some((start_cell, end_cell)) = inner.split_once(':') {
-                    if let (Some((r1, c1, _)), Some((r2, c2, _))) = (find_r_c(0, start_cell,r,c), find_r_c(0, end_cell,r,c)) {
-                        // Valid cells, call histogram display
-                        display_histo(&sheet, r1, c1, r2, c2,&mut v);
-                        if v==0 {
-                            spreadsheet::display_spreadsheet(&sheet);
+                },
+                "PRINT()" if is_extn==1 =>{
+                    display_term(&sheet,sheet.rows,sheet.cols);
+                },
+                _ if command.starts_with("PRINT(") && command.ends_with(")") && is_extn==1 => {
+                    let inner = &command["PRINT(".len()..command.len() - 1]; // removes "PRINT(" and ")"
+                    if let Some((row_str, col_str)) = inner.split_once(',') {
+                        if let (Ok(row), Ok(col)) = (row_str.trim().parse::<usize>(), col_str.trim().parse::<usize>()) {
+                            display_term(&sheet,row,col); // ✅ Call your target function
+                        } else {
+                            println!("Invalid row or column number in PRINT command.");
                         }
+                    } else {
+                        println!("Invalid format. Use PRINT(row,col)");
                     }
-                  
+                },
+                _ if command.starts_with("HISTO(") && command.ends_with(")") && is_extn==1 => {
+                    let inner = &command["HISTO(".len()..command.len()-1]; // Extract inside of HISTO(...)
+                    if let Some((start_cell, end_cell)) = inner.split_once(':') {
+                        if let (Some((r1, c1, _)), Some((r2, c2, _))) = (find_r_c(0, start_cell,r,c), find_r_c(0, end_cell,r,c)) {
+                            // Valid cells, call histogram display
+                            display_histo(&sheet, r1, c1, r2, c2,&mut v);
+                            if v==0 {
+                                spreadsheet::display_spreadsheet(&sheet);
+                            }
+                        }
+                    
+                    }
+                
                 }
-            
-            }
-            _ => {
-                find_row_and_column(&mut sheet, command, &mut v);
-                spreadsheet::display_spreadsheet(&sheet);
-            }
-        }
 
-        let time_taken = start.elapsed().as_secs_f64();
-        // println!("[{:.1}]", time_taken);
-        if v == 1 {
-            print!("[{:.1}] (ok) > ", time_taken);
-        } else if v == 0 {
-            print!("[{:.1}] (unrecognized cmd) > ", time_taken);
-        } else {
-            print!("[{:.1}] (Invalid range) > ", time_taken);
+                //extn end
+
+
+                _ => {
+                    find_row_and_column(&mut sheet, command, &mut v);
+                    spreadsheet::display_spreadsheet(&sheet);
+                }
+            }
+
+            let time_taken = start.elapsed().as_secs_f64();
+            // println!("[{:.1}]", time_taken);
+            if v == 1 {
+                print!("[{:.1}] (ok) > ", time_taken);
+            } else if v == 0 {
+                print!("[{:.1}] (unrecognized cmd) > ", time_taken);
+            } else {
+                print!("[{:.1}] (Invalid range) > ", time_taken);
+            }
         }
-    }
+    } 
+    else{
+        vim_main(&mut sheet);
+    } 
 }
