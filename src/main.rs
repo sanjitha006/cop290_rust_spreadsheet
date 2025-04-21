@@ -158,6 +158,17 @@ fn main() {
                         spreadsheet::display_spreadsheet(&sheet);
                     }
                 },
+                #[cfg(feature = "modee")]
+                "PRINT_DEP" if parts.len() == 2  => {
+                    let cell = parts[1];
+                    if let Some((row, col, _)) = find_r_c(0, cell,r,c) {
+                        //println!("{} {}",row,col);
+                        print_dep(&sheet, row, col);
+                    } else {
+                        v=0;
+                        spreadsheet::display_spreadsheet(&sheet);
+                    }
+                },
                 // "ECSV" if parts.len() == 2  =>{
                 // export_to_csv(parts[1],&sheet );
                 // },
@@ -215,6 +226,42 @@ fn main() {
                         if let (Some((r1, c1, _)), Some((r2, c2, _))) = (find_r_c(0, start_cell,r,c), find_r_c(0, end_cell,r,c)) {
                             // Valid cells, call histogram display
                             display_histo(&sheet, r1, c1, r2, c2,&mut v);
+                            if v==0 {
+                                spreadsheet::display_spreadsheet(&sheet);
+                            }
+                        }
+                    
+                    }
+                
+                }
+                #[cfg(feature = "modee")]
+                _ if command.starts_with("DISP_VAL(") && command.ends_with(")")  => {
+                    let inner = &command["DISP_VAL(".len()..command.len()-1]; // Extract inside of HISTO(...)
+                    if let Some((start_cell, end_cell)) = inner.split_once(':') {
+                        if let (Some((r1, c1, _)), Some((r2, c2, _))) = (find_r_c(0, start_cell,r,c), find_r_c(0, end_cell,r,c)) {
+                            // Valid cells, call histogram display
+                            // println!("{}",34);
+                            disp_val_range(&sheet, r1, c1, r2, c2,&mut v);
+                            if v==0 {
+                                spreadsheet::display_spreadsheet(&sheet); 
+                            }
+                        }
+                        else{
+                            v=0;
+                            println!("Invalid range in DISP_VAL command.");
+                            spreadsheet::display_spreadsheet(&sheet);
+                        }
+                    
+                    }
+                
+                }
+                #[cfg(feature = "modee")]
+                _ if command.starts_with("DISP_FORM(") && command.ends_with(")")  => {
+                    let inner = &command["DISP_FORM(".len()..command.len()-1]; // Extract inside of HISTO(...)
+                    if let Some((start_cell, end_cell)) = inner.split_once(':') {
+                        if let (Some((r1, c1, _)), Some((r2, c2, _))) = (find_r_c(0, start_cell,r,c), find_r_c(0, end_cell,r,c)) {
+                            // Valid cells, call histogram display
+                            disp_formula_range(&sheet, r1, c1, r2, c2,&mut v);
                             if v==0 {
                                 spreadsheet::display_spreadsheet(&sheet);
                             }

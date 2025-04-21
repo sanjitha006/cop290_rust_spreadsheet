@@ -61,7 +61,7 @@ pub fn dfs_check(
 }
 
 // Function to dynamically get the adjacency list based on the formula
-fn get_adj_list(sheet: &Spreadsheet, row: usize, col: usize) -> Vec<(usize, usize)> {
+pub fn get_adj_list(sheet: &Spreadsheet, row: usize, col: usize) -> Vec<(usize, usize)> {
     let mut adj = vec![];
 
     if let Some(&(a, (b, c), (d, e))) = sheet.formulas.get(&(row, col)) {
