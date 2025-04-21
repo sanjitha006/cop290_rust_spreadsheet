@@ -96,15 +96,6 @@ pub fn additionwithcells(
     if check_cycle(sheet, r, c, &root) {
         compute_add(sheet, r, c, r1, c1, r2, c2);
         dfs_remove_depend(sheet, r, c);
-
-        // Optimized dependency insertions
-        // for &(dep_r, dep_c) in &[(r1, c1), (r2, c2)] {
-        //     sheet
-        //         .dependencies
-        //         .entry((dep_r, dep_c))
-        //         .or_insert_with(|| HashMap::new())
-        //         .insert((r, c), ());
-        // }
         sheet.dependencies.insert((r1, c1), HashMap::new());
         sheet
             .dependencies
