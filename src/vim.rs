@@ -105,7 +105,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                 
                                 KeyCode::Enter => {
                                     if command.starts_with("POPUP(") && command.ends_with(")") {
-                                        let cell_name = &command[6..command.len() - 1]; /
+                                        let cell_name = &command[6..command.len() - 1]; 
                                         if let Some((row, col, _)) = find_r_c(0, cell_name, sheet.rows, sheet.cols) {
                                            
                                             let popup_y = (sheet.rows.min(origin_row+10) * 2) + 4; 
