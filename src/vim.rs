@@ -104,78 +104,61 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                             match code {
                                 
                                 KeyCode::Enter => {
-                                    // if command.starts_with("POPUP(") && command.ends_with(")") {
-                                    //     let cell_name = &command[6..command.len() - 1]; // Extract what's inside POPUP(...)
-                                    //     if let Some((row, col, _)) = find_r_c(0, cell_name, sheet.rows, sheet.cols) {
-                                    //         // Clear space at bottom for popup
-                                    //         let popup_y = (sheet.rows.min(origin_row+10) * 2) + 2; // Position below the spreadsheet
+                                    if command.starts_with("POPUP(") && command.ends_with(")") {
+                                        let cell_name = &command[6..command.len() - 1]; /
+                                        if let Some((row, col, _)) = find_r_c(0, cell_name, sheet.rows, sheet.cols) {
+                                           
+                                            let popup_y = (sheet.rows.min(origin_row+10) * 2) + 4; 
                                             
-                                    //         queue!(
-                                    //             stdout,
-                                    //             cursor::MoveTo(0, popup_y as u16),
-                                    //             Clear(ClearType::FromCursorDown),
-                                    //             Print("╔══════════════════════════════════════════════╗\n"),
-                                    //             Print("║ Formula for "),
-                                    //             Print(cell_name),
-                                    //             Print(":"),
-                                    //             Print(" ".repeat(40 - cell_name.len())),
-                                    //             Print("║\n")
-                                    //         ).unwrap();
+                                            queue!(
+                                                stdout,
+                                                cursor::MoveTo(0, popup_y as u16),
+                                                Clear(ClearType::FromCursorDown),
+                                                Print("╔══════════════════════════════════════════════╗\n"),
+                                                Print("║"),
+                                                Print(format!("{:^44}", cell_name)), 
+                                                Print("  ║\n"),
+                                                Print("╠══════════════════════════════════════════════╣\n")  
+                                            ).unwrap();
                                             
-                                    //         let formula = &sheet.cells[row - 1][col - 1].formula;
-                                    //         let padded = format!("{:^44}", formula);
-                                    //         queue!(
-                                    //             stdout,
-                                    //             Print("║ "),
-                                    //             Print(padded),
-                                    //             Print(" ║\n"),
-                                    //             Print("╚══════════════════════════════════════════════╝\n"),
-                                    //             Print("Press any key to continue...") // Add this prompt
-                                    //         ).unwrap();
+                                            let cell = &sheet.cells[row - 1][col - 1];
+                                            let value_text = cell.value.to_string(); 
+                                            let formula_text = &cell.formula;
                                             
-                                    //         // Important: Flush the output to ensure everything is displayed
-                                    //         stdout.flush().unwrap();
+                                            let value_display = format!("Value: {:.37}", value_text);
+                                            queue!(
+                                                stdout,
+                                                Print("║"),
+                                                Print(format!("{:<44}", value_display)), 
+                                                Print("  ║\n")
+                                            ).unwrap();
+                                           
+                                            let formula_display = format!("Formula: {:.35}", formula_text);
+                                            queue!(
+                                                stdout,
+                                                Print("║"),
+                                                Print(format!("{:<44}", formula_display)), 
+                                                Print("  ║\n"),
+                                                Print("╚══════════════════════════════════════════════╝\n")
+                                            ).unwrap();
                                             
-                                    //         // This is critical - create a separate blocking read that waits for any key
-                                            
-                                    //         let now = std::time::Instant::now();
-                                    //         if now.duration_since(last_key_time).as_millis() < 10 {
-                                    //             continue; 
-                                    //         }
-                                    //         last_key_time = now;
-                                    //         // Clear the popup after key press
-                                    //         if let Event::Key(_) = read().unwrap() {
-                                    //             // Clear the popup area
-                                    //             queue!(
-                                    //                 stdout,
-                                    //                 cursor::MoveTo(0, popup_y as u16),
-                                    //                 Clear(ClearType::FromCursorDown)
-                                    //             ).unwrap();
-                                                
-                                    //             // Redraw the sheet
-                                    //             stdout.execute(cursor::MoveTo(0, 0)).unwrap();
-                                    //             display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
-                                    //         }
-                                            
-                                    //     } else {
-                                    //         // Handle invalid cell name
-                                    //         // Similar code for invalid cell message
-                                    //     }
+                                            stdout.flush().unwrap();
                                         
-                                    //     // Set exit_command_mode to true after handling the popup
-                                    //     exit_command_mode = true;
-                                    // }
+                                            
+                                        } else {}
+                                        exit_command_mode = true;
+                                    }
                                     
                             
                                     
-                                    //else{
+                                    else{
                                         let mut v=1;
                                         let x=find_r_c(0,command.as_str(),sheet.rows,sheet.cols);
 
                                         match x {
                                             Some(tuple) => {
                                                 
-                                                if tuple.2 == command.len() {
+                                                if tuple.2 == command.len() {  //cell navigation
                                                     cur_row = tuple.0 - 1;
                                                     cur_col = tuple.1 - 1;
                                         
@@ -198,9 +181,9 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                     }
                                                 }
                                                 else{
-                                                    find_row_and_column(sheet, command.as_str(), &mut v);
+                                                    find_row_and_column(sheet, command.as_str(), &mut v); //formula assignmrnt
                                                 }
-                                            }
+                                            },
                                             None => {}
                                         }
                                         
@@ -208,7 +191,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                         stdout.execute(cursor::MoveTo(0, 0)).unwrap();
                                         display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);
                                         exit_command_mode = true;
-                                    //}
+                                    }
                                 },
                                 
 
@@ -274,6 +257,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                     // Apply the change
                                     if let Ok(num) = cell_input.parse::<i32>() {
                                        let mut v=1;let mut r=0;
+                                       sheet.cells[cur_row][cur_col].formula = num.to_string();
                                        assignvalue(sheet,(cur_row,cur_col),num,&mut v,&mut r);
                                        //display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);
                                     }
