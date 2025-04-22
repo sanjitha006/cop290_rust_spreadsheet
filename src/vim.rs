@@ -18,6 +18,8 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
     let mut origin_col=0;
     let mut origin_row=0;
     let mut last_key_time = std::time::Instant::now();
+    let mut copied_data: Option<(usize, usize, usize, usize)> = None;
+    let mut copied_values: Vec<Vec<i32>> = Vec::new();
 
     
     // Enable raw mode to prevent terminal from echoing characters
@@ -167,6 +169,231 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                         } 
                                     }
 
+                                    else if command == "y" {
+                                      
+                                        stdout.write_all(b"\x1b[2K").unwrap(); 
+                                        stdout.write_all(b"\x1b[G").unwrap(); 
+                                        stdout.write_all(b"\x1b[?25h").unwrap(); 
+                                        stdout.write_all(b"\n").unwrap(); 
+                                        stdout.write_all(b"Enter rows and columns to copy: ").unwrap();
+                                        stdout.flush().unwrap();
+                                        
+                                        let mut dimensions = String::new();
+                                        let mut reading_dimensions = true;
+                                        
+                                        while reading_dimensions {
+                                            if let Event::Key(KeyEvent { code, .. }) = read().unwrap() {
+                                                let now = std::time::Instant::now();
+                                                if now.duration_since(last_key_time).as_millis() < 10 {
+                                                    continue; 
+                                                }
+                                                last_key_time = now;
+                                                match code {
+                                          
+                                                    KeyCode::Enter => {
+                                                        reading_dimensions = false;
+                                                    },
+                                                                                               
+                                                    KeyCode::Char(c) => {
+                                                        dimensions.push(c);
+                                                        stdout.write_all(&[c as u8]).unwrap();
+                                                        stdout.flush().unwrap(); // Add this line if not already present
+                                                    },
+                                                    KeyCode::Backspace => {
+                                                        if !dimensions.is_empty() {
+                                                            dimensions.pop();
+                                                            // Handle backspace by moving cursor back, writing a space, then moving back again
+                                                            stdout.write_all(b"\x08 \x08").unwrap();
+                                                            stdout.flush().unwrap();
+                                                        }
+                                                    },
+                                                    KeyCode::Esc => {
+                                                        reading_dimensions = false;
+                                                        exit_command_mode = true;
+                                                        continue;
+                                                    },
+                                                    _ => {}
+                                                }
+                                            }
+                                        }
+                                        
+                                        if !exit_command_mode {
+                                            
+                                            let parts: Vec<&str> = dimensions.split_whitespace().collect();
+                                            if parts.len() == 2 {
+                                                if let (Ok(r), Ok(c)) = (parts[0].parse::<usize>(), parts[1].parse::<usize>()) {
+                                                    if r > 0 && c > 0 && cur_row + r <= sheet.rows && cur_col + c <= sheet.cols {
+                                                        // Store copy information
+                                                        copied_data = Some((cur_row, cur_col, r, c));
+                                                        
+                                                        // Copy values
+                                                        copied_values = Vec::with_capacity(r);
+                                                        for a in 0..r {
+                                                            let mut row_vals = Vec::with_capacity(c);
+                                                            for b in 0..c {
+                                                                row_vals.push(sheet.cells[cur_row + a][cur_col + b].value);
+                                                            }
+                                                            copied_values.push(row_vals);
+                                                        }
+                                                        
+                                                        // Optional: Show confirmation message
+                                                        stdout.write_all(b"\x1b[2K").unwrap();
+                                                        stdout.write_all(b"\x1b[G").unwrap();
+                                                        stdout.write_all(format!("Copied {}x{} range", r, c).as_bytes()).unwrap();
+                                                        stdout.flush().unwrap();
+                                                        
+                                                        // No need to wait for key press here - remove this line
+                                                        // if let Event::Key(_) = read().unwrap() {}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        
+                                        // Redraw the sheet and exit command mode
+                                        stdout.execute(cursor::MoveTo(0, 0)).unwrap();
+                                        display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
+                                        exit_command_mode = true;
+                                    }
+                                    
+                                    
+                                        // clear
+                                        // prompt enter
+                                        // read the values split whitespace
+                                        // check if valid
+                                        // store it(initialize oopar)
+                                        // exit and print as usual ending
+
+                                    else if command =="w"{
+                                        stdout.write_all(b"\x1b[2K").unwrap(); 
+                                        stdout.write_all(b"\x1b[G").unwrap(); 
+                                        stdout.write_all(b"\x1b[?25h").unwrap(); 
+                                        stdout.write_all(b"\n").unwrap(); 
+                                        stdout.write_all(b"Enter rows and columns to cut: ").unwrap();
+                                        stdout.flush().unwrap();
+                                        
+                                        let mut dimensions = String::new();
+                                        let mut reading_dimensions = true;
+                                        
+                                        while reading_dimensions {
+                                            if let Event::Key(KeyEvent { code, .. }) = read().unwrap() {
+                                                let now = std::time::Instant::now();
+                                                if now.duration_since(last_key_time).as_millis() < 10 {
+                                                    continue; 
+                                                }
+                                                last_key_time = now;
+                                                match code {
+                                          
+                                                    KeyCode::Enter => {
+                                                        reading_dimensions = false;
+                                                    },
+                                                                                               
+                                                    KeyCode::Char(c) => {
+                                                        dimensions.push(c);
+                                                        stdout.write_all(&[c as u8]).unwrap();
+                                                        stdout.flush().unwrap(); // Add this line if not already present
+                                                    },
+                                                    KeyCode::Backspace => {
+                                                        if !dimensions.is_empty() {
+                                                            dimensions.pop();
+                                                            // Handle backspace by moving cursor back, writing a space, then moving back again
+                                                            stdout.write_all(b"\x08 \x08").unwrap();
+                                                            stdout.flush().unwrap();
+                                                        }
+                                                    },
+                                                    KeyCode::Esc => {
+                                                        reading_dimensions = false;
+                                                        exit_command_mode = true;
+                                                        continue;
+                                                    },
+                                                    _ => {}
+                                                }
+                                            }
+                                        }
+                                        
+                                        if !exit_command_mode {
+                                            
+                                            let parts: Vec<&str> = dimensions.split_whitespace().collect();
+                                            if parts.len() == 2 {
+                                                if let (Ok(r), Ok(c)) = (parts[0].parse::<usize>(), parts[1].parse::<usize>()) {
+                                                    if r > 0 && c > 0 && cur_row + r <= sheet.rows && cur_col + c <= sheet.cols {
+                                                        // Store copy information
+                                                        copied_data = Some((cur_row, cur_col, r, c));
+                                                        
+                                                        // Copy values
+                                                        copied_values = Vec::with_capacity(r);
+                                                        for a in 0..r {
+                                                            let mut row_vals = Vec::with_capacity(c);
+                                                            for b in 0..c {
+                                                                row_vals.push(sheet.cells[cur_row + a][cur_col + b].value);
+                                                                sheet.cells[cur_row+a][cur_col+b].value=0;
+                                                                sheet.formulas.insert(
+                                                                    (cur_row + a, cur_col + b),
+                                                                    (2, (0, 0), (0, 0))
+                                                                );
+                                                            }
+                                                            copied_values.push(row_vals);
+                                                        }
+                                                        
+                                                        // Optional: Show confirmation message
+                                                        stdout.write_all(b"\x1b[2K").unwrap();
+                                                        stdout.write_all(b"\x1b[G").unwrap();
+                                                        stdout.write_all(format!("Copied {}x{} range", r, c).as_bytes()).unwrap();
+                                                        stdout.flush().unwrap();
+                                                        
+                                                        // No need to wait for key press here - remove this line
+                                                        // if let Event::Key(_) = read().unwrap() {}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        
+                                        // Redraw the sheet and exit command mode
+                                        stdout.execute(cursor::MoveTo(0, 0)).unwrap();
+                                        display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
+                                        exit_command_mode = true;
+                                    
+                                    }
+                                    else if command == "p" {
+                                        if let Some((src_row, src_col, rows, cols)) = copied_data {
+                                            if cur_row + rows > sheet.rows || cur_col + cols > sheet.cols {
+                                                stdout.write_all(b"\x1b[2K").unwrap();
+                                                stdout.write_all(b"\x1b[G").unwrap();
+                                                stdout.write_all(b"Error: Paste operation would exceed sheet boundaries").unwrap();
+                                                stdout.flush().unwrap();
+                                            } else {
+                                                
+                                                for i in 0..rows {
+                                                    for j in 0..cols {
+                                                        
+                                                        // assignvalue(sheet, (cur_row + i, cur_col + j), value, &mut v, &mut r);
+                                                        sheet.cells[cur_row+i][cur_col+j].value=copied_values[i][j];
+                                                    
+                                                        sheet.formulas.insert(
+                                                            (cur_row + i, cur_col + j),
+                                                            (2, (copied_values[i][j], 0), (0, 0))
+                                                        );
+                                                        
+                                                    }
+                                                }
+                                                
+                                                stdout.write_all(b"\x1b[2K").unwrap();
+                                                stdout.write_all(b"\x1b[G").unwrap();
+                                                stdout.write_all(format!("Pasted {}x{} range at {}{}", 
+                                                    rows, cols, base_26(cur_col + 1), cur_row + 1).as_bytes()).unwrap();
+                                                stdout.flush().unwrap();
+                                            }
+                                        } else {
+                                            stdout.write_all(b"\x1b[2K").unwrap();
+                                            stdout.write_all(b"\x1b[G").unwrap();
+                                            stdout.write_all(b"Error: Nothing to paste. Use 'y' to copy first.").unwrap();
+                                            stdout.flush().unwrap();
+                                        }
+                                        
+                                        stdout.execute(cursor::MoveTo(0, 0)).unwrap();
+                                        display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
+                                        exit_command_mode = true;
+                                    }
+                                        
 
                                     else{
                                         let mut v=1;
@@ -350,7 +577,7 @@ pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &
         queue!(out, Print(format!("{:<4} ", j + 1))).unwrap();
      
         //for k in 0..sheet.cols.min(10) {
-        for k in origin_col..sheet.rows.min(origin_col+10){
+        for k in origin_col..sheet.cols.min(origin_col+10){
             let cell = &sheet.cells[j][k];
             let display_value = if cell.is_error { "ERR".to_string() } else { cell.value.to_string() };
             
@@ -413,7 +640,7 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
 }    
 
 
-
+#[cfg(feature = "modev")]
 pub fn group_assign_vim(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
     if start>stop {*v=0;return;}
     
