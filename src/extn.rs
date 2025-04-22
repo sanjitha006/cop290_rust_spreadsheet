@@ -211,20 +211,7 @@ pub fn print_dep(sheet: & Spreadsheet, r: usize, c: usize) {
         println!("No dependencies found.");
     }
 }
-#[cfg(feature = "modee")]
-pub fn disp_val(sheet: &Spreadsheet, r: usize, c: usize) {
-    if r > sheet.rows || c > sheet.cols {
-        println!("Invalid cell reference.");
-        return;
-    }
 
-    let cell = &sheet.cells[r - 1][c - 1];
-    if cell.is_error {
-        println!("ERR");
-    } else {
-        println!("{}", cell.value);
-    }
-}
 #[cfg(feature = "modee")]
 pub fn disp_val_range(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize,v: &mut i32) {
     // println!("{}",3);
@@ -245,21 +232,7 @@ pub fn disp_val_range(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: 
         println!();
     }
 }
-#[cfg(feature = "modee")]
-pub fn disp_formula(sheet: &Spreadsheet, r: usize, c: usize) {
-    if r > sheet.rows || c > sheet.cols {
-        println!("Invalid cell reference.");
-        return;
-    }
 
-    match sheet.formulas.get(&(r - 1, c - 1)) {
-        Some(formula_data) => {
-            let formula_string = formula_gen(r, c, *formula_data);  // Changed from formulae_gen to formula_gen
-            println!("{}", formula_string);
-        },
-        None => println!("No formula found.")
-    }
-}
 #[cfg(feature = "modee")]
 pub fn disp_formula_range(sheet: & Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize,v : & mut i32) {
     if r1 > r2 || c1 > c2 || r1<1 || c1<1 || r2>sheet.rows || c2>sheet.cols {
