@@ -4,16 +4,24 @@ mod tests {
     use cop290_rust_spreadsheet::expression::*;
     use cop290_rust_spreadsheet::formula_1::*;
     use cop290_rust_spreadsheet::depend::*;
-    use std::collections::BTreeSet;
+    use std::collections::HashMap;
+    use std::collections::HashSet;
 
     fn create_test_spreadsheet(rows: usize, cols: usize) -> Spreadsheet {
         Spreadsheet {
-            rows,
-            cols,
-            cells: vec![vec![Cell::default(); cols]; rows],
-            scroll_row: 0,
-            scroll_col: 0,
             output_enabled: true,
+            scroll_col: 0,
+            scroll_row: 0,
+            cols,
+            rows,
+            cells: vec![vec![Cell::new(); cols]; rows],
+           
+            formulas:HashMap::new(),
+            // with_capacity(estimated_formulas);
+    
+            // let estimated_deps = estimated_formulas * 2; // Average 2 dependencies per formula
+            dependencies: HashMap::new(),
+            recalcs: HashSet::new(),
         }
     }
 
@@ -121,4 +129,29 @@ fn test_formula_evaluation() {
         call_by_formulae(&mut sheet, "A2/0", &mut v, &mut recalc, &1, &1);
         assert!(sheet.cells[0][0].is_error);
     }
+    #[test]
+fn test_find_r_c() {
+    let sheet = create_test_spreadsheet(10, 26); // Large enough for A-Z columns
+    // Test valid cell references
+    assert_eq!(find_r_c(0, "A1", sheet.rows, sheet.cols), Some((1, 1, 2)));
+    assert_eq!(find_r_c(0, "B2", sheet.rows, sheet.cols), Some((2, 2, 2)));
+    assert_eq!(find_r_c(0, "Z10", sheet.rows, sheet.cols), Some((10, 26, 3)));
+    
+    // Test multi-letter columns
+    assert_eq!(find_r_c(0, "AA1", sheet.rows, sheet.cols), None); // Beyond sheet bounds
+    
+    // Test invalid inputs
+    assert_eq!(find_r_c(0, "", sheet.rows, sheet.cols), None);
+    assert_eq!(find_r_c(0, "A", sheet.rows, sheet.cols), None);
+    assert_eq!(find_r_c(0, "1", sheet.rows, sheet.cols), None);
+    assert_eq!(find_r_c(0, "A0", sheet.rows, sheet.cols), None);
+    assert_eq!(find_r_c(0, "A11", sheet.rows, sheet.cols), None); // Beyond row bounds
+    
+    // Test different starting indices
+    assert_eq!(find_r_c(1, "B3", sheet.rows, sheet.cols), None);
+    
+    // Test with special characters
+    assert_eq!(find_r_c(0, "A#1", sheet.rows, sheet.cols), None);
+    assert_eq!(find_r_c(0, "#A1", sheet.rows, sheet.cols), None);
+}
 }

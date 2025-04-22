@@ -638,43 +638,77 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
     let (symbol, (b, col1), (d, col2)) = formula;
 
     //let _cell = format!("{}{}", base_26(c), r + 1); // just to note where this formula lives if needed
-
     match symbol {
-        1 => format!("{}{} = {}{}", base_26(c), r , base_26(col1 + 1), b + 1),
-        2 => format!("{}{} = {}", base_26(c), r , b),
-        3 => format!("{}{} = MIN({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
-        4 => format!("{}{} = MAX({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
-        5 => format!("{}{} = SUM({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
-        6 => format!("{}{} = AVG({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
-        7 => format!("{}{} = STDEV({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+        1 => format!("{}{} = CELL({}{})", base_26(c), r, base_26(col1+1), b + 1),
+        2 => format!("{}{} = {}", base_26(c), r, b),
+        3 => format!("{}{} = MIN({}{}:{}{})", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+        4 => format!("{}{} = MAX({}{}:{}{})", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+        5 => format!("{}{} = SUM({}{}:{}{})", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+        6 => format!("{}{} = AVG({}{}:{}{})", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+        7 => format!("{}{} = STDEV({}{}:{}{})", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
         8 => {
-            if b >= 0 {
+            if d >= 0 {
                 // Direct value case: SLEEP(value, return_value)
-                format!("{}{} = SLEEP({})",base_26(c),r, b)
+                format!("{}{} = SLEEP({})",base_26(c),r, d)
             } else {
                 // Cell reference case: SLEEP(cell_reference, return_value)
-                format!("{}{} = SLEEP({}{})", base_26(c),r, base_26(col1+1), (b))
+                format!("{}{} = SLEEP({}{})", base_26(c),r, base_26(col1+1), (b+1))
             }
         },
-        
         9 => format!("{}{} = {}+{}", base_26(c), r, b, d),
-        10 => format!("{}{} = {}+{}{}", base_26(c), r , b, base_26(col2+1), d + 1),
-        11 => format!("{}{} = {}{}+{}", base_26(c), r , base_26(col1+1), b + 1, d),
-        12 => format!("{}{} = {}{}+{}{}", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
-        13 => format!("{}{} = {}-{}", base_26(c), r , b, d),
-        14 => format!("{}{} = {}-{}{}", base_26(c), r , b, base_26(col2+1), d + 1),
-        15 => format!("{}{} = {}{}-{}", base_26(c), r , base_26(col1+1), b + 1, d),
-        16 => format!("{}{} = {}{}-{}{}", base_26(c), r  , base_26(col1+1), b + 1, base_26(1+col2), d + 1),
-        17 => format!("{}{} = {}*{}", base_26(c), r , b, d),
-        18 => format!("{}{} = {}*{}{}", base_26(c), r , b, base_26(1+col2), d + 1),
-        19 => format!("{}{} = {}{}*{}", base_26(c), r , base_26(1+col1), b + 1, d),
-        20 => format!("{}{} = {}{}*{}{}", base_26(c), r , base_26(1+col1), b + 1, base_26(1+col2), d + 1),
-        21 => format!("{}{} = {}/{}", base_26(c), r , b, d),
-        22 => format!("{}{} = {}/{}{}", base_26(c), r , b, base_26(col2+1), d + 1),
-        23 => format!("{}{} = {}{} / {}", base_26(c), r , base_26(col1+1), b + 1, d),
-        24 => format!("{}{} = {}{} / {}{}", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
-        _ => format!("{}{} = UNKNOWN", base_26(c), r + 1),
+        10 => format!("{}{} = {}+{}{}", base_26(c), r, b, base_26(col2+1), d + 1),
+        11 => format!("{}{} = {}{}+{}", base_26(c), r, base_26(col1+1), b + 1, d),
+        12 => format!("{}{} = {}{}+{}{}", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+        13 => format!("{}{} = {}-{}", base_26(c), r, b, d),
+        14 => format!("{}{} = {}-{}{}", base_26(c), r, b, base_26(col2+1), d + 1),
+        15 => format!("{}{} = {}{}-{}", base_26(c), r, base_26(col1+1), b + 1, d),
+        16 => format!("{}{} = {}{}-{}{}", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+        17 => format!("{}{} = {}*{}", base_26(c), r, b, d),
+        18 => format!("{}{} = {}*{}{}", base_26(c), r, b, base_26(col2+1), d + 1),
+        19 => format!("{}{} = {}{}*{}", base_26(c), r, base_26(col1+1), b + 1, d),
+        20 => format!("{}{} = {}{}*{}{}", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+        21 => format!("{}{} = {}/{}", base_26(c), r, b, d),
+        22 => format!("{}{} = {}/{}{}", base_26(c), r, b, base_26(col2+1), d + 1),
+        23 => format!("{}{} = {}{} / {}", base_26(c), r, base_26(col1+1), b + 1, d),
+        24 => format!("{}{} = {}{} / {}{}", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1+1), d + 1),
+        _ => format!("{}{} = UNKNOWN", base_26(c), r),
     }
+    // match symbol {
+    //     1 => format!("{}{} = {}{}", base_26(c), r , base_26(col1 + 1), b + 1),
+    //     2 => format!("{}{} = {}", base_26(c), r , b),
+    //     3 => format!("{}{} = MIN({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+    //     4 => format!("{}{} = MAX({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+    //     5 => format!("{}{} = SUM({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+    //     6 => format!("{}{} = AVG({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+    //     7 => format!("{}{} = STDEV({}{}:{}{})", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+    //     8 => {
+    //         if b >= 0 {
+    //             // Direct value case: SLEEP(value, return_value)
+    //             format!("{}{} = SLEEP({})",base_26(c),r, b+1)
+    //         } else {
+    //             // Cell reference case: SLEEP(cell_reference, return_value)
+    //             format!("{}{} = SLEEP({}{})", base_26(c),r, base_26(col1+1), (b))
+    //         }
+    //     },
+        
+    //     9 => format!("{}{} = {}+{}", base_26(c), r, b, d),
+    //     10 => format!("{}{} = {}+{}{}", base_26(c), r , b, base_26(col2+1), d + 1),
+    //     11 => format!("{}{} = {}{}+{}", base_26(c), r , base_26(col1+1), b + 1, d+1),
+    //     12 => format!("{}{} = {}{}+{}{}", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+    //     13 => format!("{}{} = {}-{}", base_26(c), r , b, d),
+    //     14 => format!("{}{} = {}-{}{}", base_26(c), r , b, base_26(col2+1), d + 1),
+    //     15 => format!("{}{} = {}{}-{}", base_26(c), r , base_26(col1+1), b + 1, d+1),
+    //     16 => format!("{}{} = {}{}-{}{}", base_26(c), r  , base_26(col1+1), b + 1, base_26(1+col2), d + 1),
+    //     17 => format!("{}{} = {}*{}", base_26(c), r , b, d),
+    //     18 => format!("{}{} = {}*{}{}", base_26(c), r , b, base_26(1+col2), d + 1),
+    //     19 => format!("{}{} = {}{}*{}", base_26(c), r , base_26(1+col1), b + 1, d+1),
+    //     20 => format!("{}{} = {}{}*{}{}", base_26(c), r , base_26(1+col1), b + 1, base_26(1+col2), d + 1),
+    //     21 => format!("{}{} = {}/{}", base_26(c), r , b, d),
+    //     22 => format!("{}{} = {}/{}{}", base_26(c), r , b, base_26(col2+1), d + 1),
+    //     23 => format!("{}{} = {}{} / {}", base_26(c), r , base_26(col1+1), b + 1, d),
+    //     24 => format!("{}{} = {}{} / {}{}", base_26(c), r , base_26(col1+1), b + 1, base_26(col2+1), d + 1),
+    //     _ => format!("{}{} = UNKNOWN", base_26(c), r + 1),
+    // }
 }    
 
 

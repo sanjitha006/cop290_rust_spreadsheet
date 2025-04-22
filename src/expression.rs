@@ -163,9 +163,9 @@ pub fn call_by_formulae(
                 if *v == 0 {
                     return;
                 }
-                spreadsheet
-                    .formulas
-                    .insert((*r - 1, *c - 1), (2, (neg * val1, 0), (0, 0)));
+                // spreadsheet
+                //     .formulas
+                //     .insert((*r - 1, *c - 1), (2, (neg * val1, 0), (0, 0)));
                 *v = 1;
                 return;
             }
@@ -176,7 +176,7 @@ pub fn call_by_formulae(
     c1 = 0;
     r2 = 0;
     c2 = 0;
-    val1 = 0;
+    val1 = -1;
 
     if i + 4 <= l && &input[i..i + 4] == "MIN(" {
         i += 4;
@@ -540,6 +540,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
+        if flag==0  {val1=-1;}
         spreadsheet
             .formulas
             .insert((*r - 1, *c - 1), (8, ((r1 - 1) as i32, c1 - 1), (val1, 0)));

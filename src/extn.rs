@@ -174,7 +174,15 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
         5 => format!("{}{} = SUM({}{}:{}{})", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
         6 => format!("{}{} = AVG({}{}:{}{})", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
         7 => format!("{}{} = STDEV({}{}:{}{})", base_26(c), r, base_26(col1+1), b + 1, base_26(col2+1), d + 1),
-        8 => format!("{}{} = SLEEP({}{},{})", base_26(c), r, base_26(col1+1), b + 1, d),
+        8 => {
+            if d >= 0 {
+                // Direct value case: SLEEP(value, return_value)
+                format!("{}{} = SLEEP({})",base_26(c),r, d)
+            } else {
+                // Cell reference case: SLEEP(cell_reference, return_value)
+                format!("{}{} = SLEEP({}{})", base_26(c),r, base_26(col1+1), (b+1))
+            }
+        },
         9 => format!("{}{} = {}+{}", base_26(c), r, b, d),
         10 => format!("{}{} = {}+{}{}", base_26(c), r, b, base_26(col2+1), d + 1),
         11 => format!("{}{} = {}{}+{}", base_26(c), r, base_26(col1+1), b + 1, d),

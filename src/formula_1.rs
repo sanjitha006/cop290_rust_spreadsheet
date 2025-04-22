@@ -45,9 +45,9 @@ pub fn additionofvalueandcell(
                 .insert((r, c), ());
 
             // Update formula
-            sheet
-                .formulas
-                .insert((r, c), (10, (val, 0), (r2 as i32, c2)));
+            // sheet
+            //     .formulas
+            //     .insert((r, c), (10, (val, 0), (r2 as i32, c2)));
 
             recalculate(sheet, r, c);
         } else {
@@ -114,9 +114,9 @@ pub fn additionwithcells(
                 .unwrap()
                 .insert((r, c), ());
 
-        sheet
-            .formulas
-            .insert((r, c), (12, (r1 as i32, c1), (r2 as i32, c2)));
+        // sheet
+        //     .formulas
+        //     .insert((r, c), (12, (r1 as i32, c1), (r2 as i32, c2)));
         recalculate(sheet, r, c);
         *v = 1;
     } else {
@@ -124,25 +124,6 @@ pub fn additionwithcells(
     }
 }
 
-// Helper functions for optimized HashMap operations
-// fn make_dependency_map(expected_size: usize) -> HashMap<(usize, usize), ()> {
-//     HashMap::with_capacity(expected_size)
-// }
-
-// fn update_cell_dependencies(sheet: &mut Spreadsheet, r: usize, c: usize, deps: &[(usize, usize)]) {
-//     for &(dep_r, dep_c) in deps {
-//         sheet
-//             .dependencies
-//             .entry((dep_r, dep_c))
-//             .or_insert_with(|| HashMap::new())
-//             .insert((r, c), ());
-//     }
-// }
-
-// pub fn update_dependencies(sheet: &mut Spreadsheet, r: usize, c: usize, deps: impl IntoIterator<Item = (usize, usize)>) {
-//     let deps: Vec<_> = deps.into_iter().collect();
-//     update_cell_dependencies(sheet, r, c, &deps);
-// }
 
 pub fn additionofcellandvalue(
     sheet: &mut Spreadsheet,
@@ -187,9 +168,9 @@ pub fn additionofcellandvalue(
             .insert((r, c), ());
 
         // Store formula
-        sheet
-            .formulas
-            .insert((r, c), (12, (val, 0), (r1 as i32, c1)));
+        // sheet
+        //     .formulas
+        //     .insert((r, c), (12, (val, 0), (r1 as i32, c1)));
 
         recalculate(sheet, r, c);
     } else {
@@ -259,9 +240,9 @@ pub fn multiplicationofcellandvalue(
                 .insert((r, c), ());
 
             // Store formula
-            sheet
-                .formulas
-                .insert((r, c), (13, (val, 0), (r1 as i32, c1)));
+            // sheet
+            //     .formulas
+            //     .insert((r, c), (13, (val, 0), (r1 as i32, c1)));
 
             recalculate(sheet, r, c);
         } else {
@@ -322,9 +303,9 @@ pub fn multiplicationwithcells(
                 .insert((r, c), ());
 
             // Store formula
-            sheet
-                .formulas
-                .insert((r, c), (14, (r1 as i32, c1), (r2 as i32, c2)));
+            // sheet
+            //     .formulas
+            //     .insert((r, c), (14, (r1 as i32, c1), (r2 as i32, c2)));
 
             recalculate(sheet, r, c);
         } else {
@@ -377,9 +358,9 @@ pub fn multiplicationofvalueandcell(
                 .insert((r, c), ());
 
             // Store formula
-            sheet
-                .formulas
-                .insert((r, c), (15, (val, 0), (r2 as i32, c2)));
+            // sheet
+            //     .formulas
+            //     .insert((r, c), (15, (val, 0), (r2 as i32, c2)));
 
             recalculate(sheet, r, c);
         } else {
@@ -458,9 +439,9 @@ pub fn subtractionwithcells(
                 .insert((r, c), ());
 
             // Store formula
-            sheet
-                .formulas
-                .insert((r, c), (16, (r1 as i32, c1), (r2 as i32, c2)));
+            // sheet
+            //     .formulas
+            //     .insert((r, c), (16, (r1 as i32, c1), (r2 as i32, c2)));
 
             recalculate(sheet, r, c);
         } else {
@@ -530,9 +511,9 @@ pub fn subtractionofcellandvalue(
                 .insert((r, c), ());
 
             // Store formula
-            sheet
-                .formulas
-                .insert((r, c), (17, (val, 0), (r1 as i32, c1)));
+            // sheet
+            //     .formulas
+            //     .insert((r, c), (17, (val, 0), (r1 as i32, c1)));
 
             recalculate(sheet, r, c);
         } else {
@@ -583,9 +564,9 @@ pub fn subtractionofvalueandcell(
                 .insert((r, c), ());
 
             // Store formula
-            sheet
-                .formulas
-                .insert((r, c), (18, (val, 0), (r2 as i32, c2)));
+            // sheet
+            //     .formulas
+            //     .insert((r, c), (18, (val, 0), (r2 as i32, c2)));
 
             recalculate(sheet, r, c);
         } else {
@@ -653,9 +634,9 @@ pub fn divisionwithcells(
             .insert((r, c), ());
 
         // Store formula
-        sheet
-            .formulas
-            .insert((r, c), (19, (r1 as i32, c1), (r2 as i32, c2)));
+        // sheet
+        //     .formulas
+        //     .insert((r, c), (19, (r1 as i32, c1), (r2 as i32, c2)));
 
         recalculate(sheet, r, c);
     } else {
@@ -708,9 +689,9 @@ pub fn divisionofcellandvalue(
             .insert((r, c), ());
 
         // Store formula
-        sheet
-            .formulas
-            .insert((r, c), (20, (val, 0), (r1 as i32, c1)));
+        // sheet
+        //     .formulas
+        //     .insert((r, c), (20, (val, 0), (r1 as i32, c1)));
 
         recalculate(sheet, r, c);
     } else {
@@ -763,9 +744,9 @@ pub fn divisionofvalueandcell(
             .insert((r, c), ());
 
         // Store formula
-        sheet
-            .formulas
-            .insert((r, c), (21, (val, 0), (r2 as i32, c2)));
+        // sheet
+        //     .formulas
+        //     .insert((r, c), (21, (val, 0), (r2 as i32, c2)));
 
         recalculate(sheet, r, c);
     } else {
@@ -864,7 +845,7 @@ pub fn assigncell(
             .insert((r, c), ());
 
         // Store formula
-        sheet.formulas.insert((r, c), (22, (0, 0), (r1 as i32, c1)));
+        // sheet.formulas.insert((r, c), (22, (0, 0), (r1 as i32, c1)));
         //dbt
         recalculate(sheet, r, c);
         *v = 1;
@@ -956,9 +937,9 @@ pub fn minimum(
         }
     }
 
-    sheet
-        .formulas
-        .insert((r, c), (23, (r1 as i32, c1), (r2 as i32, c2)));
+    // sheet
+    //     .formulas
+    //     .insert((r, c), (23, (r1 as i32, c1), (r2 as i32, c2)));
     recalculate(sheet, r, c);
     *v = 1;
 }
@@ -1036,9 +1017,9 @@ pub fn maximum(
                 .insert((r, c), ());
         }
     }
-    sheet
-        .formulas
-        .insert((r, c), (24, (r1 as i32, c1), (r2 as i32, c2)));
+    // sheet
+    //     .formulas
+    //     .insert((r, c), (24, (r1 as i32, c1), (r2 as i32, c2)));
     recalculate(sheet, r, c);
     *v = 1;
 }
@@ -1118,9 +1099,9 @@ pub fn summation(
                 .insert((r, c), ());
         }
     }
-    sheet
-        .formulas
-        .insert((r, c), (25, (r1 as i32, c1), (r2 as i32, c2)));
+    // sheet
+    //     .formulas
+    //     .insert((r, c), (25, (r1 as i32, c1), (r2 as i32, c2)));
     recalculate(sheet, r, c);
     *v = 1;
 }
@@ -1185,9 +1166,9 @@ pub fn average(
                     .insert((r, c), ());
             }
         }
-        sheet
-            .formulas
-            .insert((r, c), (26, (r1 as i32, c1), (r2 as i32, c2)));
+        // sheet
+        //     .formulas
+        //     .insert((r, c), (26, (r1 as i32, c1), (r2 as i32, c2)));
         recalculate(sheet, r, c);
         *v = 1;
     } else {
@@ -1285,9 +1266,9 @@ pub fn stdev(
                     .insert((r, c), ());
             }
         }
-        sheet
-            .formulas
-            .insert((r, c), (27, (r1 as i32, c1), (r2 as i32, c2)));
+        // sheet
+        //     .formulas
+        //     .insert((r, c), (27, (r1 as i32, c1), (r2 as i32, c2)));
         recalculate(sheet, r, c);
         *v = 1;
     } else {
@@ -1389,9 +1370,9 @@ pub fn sleep_cell(
                 .get_mut(&(r1, c1))
                 .unwrap()
                 .insert((r, c), ());
-            sheet
-                .formulas
-                .insert((r, c), (28, (val, 0), (r1 as i32, c1)));
+            // sheet
+            //     .formulas
+            //     .insert((r, c), (28, (val, 0), (r1 as i32, c1)));
             recalculate(sheet, r, c);
             *v = 1;
         } else {
