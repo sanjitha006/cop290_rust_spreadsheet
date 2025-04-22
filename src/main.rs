@@ -14,7 +14,6 @@ mod vim;              // use std::collections::(BTreeSet,HashMap);
 mod extn;
 // use crate::spreadsheet::Spreadsheet; // fixed scope issue
 use crate::expression::*;
-use crate::depend::*;
 
 
 
