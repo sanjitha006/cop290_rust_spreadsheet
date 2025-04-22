@@ -602,6 +602,7 @@ pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &
      
         //for k in 0..sheet.cols.min(10) {
         for k in origin_col..sheet.cols.min(origin_col+10){
+        for k in origin_col..sheet.cols.min(origin_col+10){
             let cell = &sheet.cells[j][k];
             let display_value = if cell.is_error { "ERR".to_string() } else { cell.value.to_string() };
             
@@ -664,6 +665,7 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
 }    
 
 
+#[cfg(feature = "modev")]
 #[cfg(feature = "modev")]
 pub fn group_assign_vim(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
     if start>stop {*v=0;return;}
