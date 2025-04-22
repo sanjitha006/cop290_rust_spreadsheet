@@ -393,8 +393,32 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                         display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
                                         exit_command_mode = true;
                                     }
+                                    
+                                    else if command.starts_with("%s/") {
+                                        let is_global = command.starts_with("%");
+                                        let parts: Vec<&str> = command.split('/').collect();
+                                        if parts.len() == 3 {
+                                            let old=parts[1];
+                                            let new = parts[2];
+                                            let (Ok(old), Ok(new)) = (old.parse::<i32>(), new.parse::<i32>()) else {todo!()};
+                                            for i in 0..sheet.rows{
+                                                for j in 0..sheet.cols{
+                                                    if(sheet.cells[i][j].value==old){
+                                                        sheet.cells[i][j].value=new;
+                                                        sheet.formulas.insert(
+                                                            (i,j),
+                                                            (2, (new, 0), (0, 0))
+                                                        );
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        stdout.execute(cursor::MoveTo(0, 0)).unwrap();
+                                        display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
+                                        exit_command_mode = true;
                                         
-
+                                            
+                                    }
                                     else{
                                         let mut v=1;
                                         let x=find_r_c(0,command.as_str(),sheet.rows,sheet.cols);
