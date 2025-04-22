@@ -122,7 +122,12 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                             let cell = &sheet.cells[row - 1][col - 1];
                                             let value_text = cell.value.to_string(); 
                                            
-                                            let formula_text = formula_gen(row,col,sheet.formulas[&(row-1,col-1)]); //IF PANIC PRINT NOT ASSIGNED FORMULA VALUE =0
+                                            let formula_text = if let Some(formula) = sheet.formulas.get(&(row-1, col-1)) {
+                                                formula_gen(row, col, *formula)
+                                            } else {
+                                                format!("not assigned") // Default formula for value 0
+                                            };
+                                            
                                 
                                             
                                             let value_display = format!("Value: {:.37}", value_text);
@@ -525,7 +530,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                     if let Ok(num) = cell_input.parse::<i32>() {
                                        let mut v=1;let mut r=0;
                                        //sheet.formulas[cur_row,cur_col] = (2,(num,0),(0,0));
-                                       sheet.formulas.insert((cur_row, cur_col), (2, (num, 0), (0, 0)));
+                            
 
                                        assignvalue(sheet,(cur_row,cur_col),num,&mut v,&mut r);
                                        //display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);

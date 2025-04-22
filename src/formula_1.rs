@@ -810,6 +810,7 @@ pub fn assignvalue(
         let cell = &mut sheet.cells[r][c];
         cell.value = val;
         cell.is_error = false;
+        sheet.formulas.insert((r, c), (2, (val, 0), (0,0)));
         recalculate(sheet, r, c);
     } else {
         let cell = &mut sheet.cells[r][c];
