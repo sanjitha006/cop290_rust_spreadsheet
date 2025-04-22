@@ -14,6 +14,8 @@ mod vim;              // use std::collections::(BTreeSet,HashMap);
 mod extn;
 // use crate::spreadsheet::Spreadsheet; // fixed scope issue
 use crate::expression::*;
+use crate::depend::*;
+
 
 
 #[cfg(feature = "modee")]
@@ -233,6 +235,22 @@ fn main() {
                     
                     }
                 
+                }
+                
+                #[cfg(feature = "modee")]
+                "check_formula" if parts.len()==3 =>{
+                    let cell1 = parts[1];
+                    let cell2 = parts[2];
+                    if let Some((row1, col1, _)) = find_r_c(0, cell1,r,c) {
+                        if let Some((row2, col2, _)) = find_r_c(0, cell2,r,c) {
+                            // let path = vec![];
+                            check_and_print_cycle(&sheet, row1, col1, row2, col2);
+                        } else {
+                            println!("Invalid cell reference: {}", cell2);
+                        }
+                    }else{
+                        println!("Invalid cell reference: {}", cell1);
+                    } 
                 }
                 #[cfg(feature = "modee")]
                 _ if command.starts_with("DISP_VAL(") && command.ends_with(")")  => {

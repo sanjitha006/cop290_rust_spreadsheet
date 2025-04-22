@@ -165,3 +165,42 @@ pub fn recalculate(sheet: &mut Spreadsheet, row: usize, col: usize) {
     sheet.recalcs=recalc;
 }
 
+#[cfg(feature = "modee")]
+
+pub fn check_and_print_cycle(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize) {
+    let mut mark = HashSet::new(); // To track visited nodes
+    let mut path = Vec::new(); // To track the current path
+    if dfs_check_reach(sheet, &mut mark, &mut path, r2-1, c2-1, r1-1, c1-1) {
+        println!("Path found from ({}, {}) to ({}, {}): {:?}", r2, c2, r1, c1, path);
+    } else {
+        println!("No path found from ({}, {}) to ({}, {}).", r2, c2, r1, c1);
+    }
+}
+#[cfg(feature = "modee")]
+// Helper function to perform DFS and check if (r1, c1) is reachable from (r2, c2)
+fn dfs_check_reach(
+    sheet: &Spreadsheet,
+    mark: &mut HashSet<(usize, usize)>,
+    path: &mut Vec<(usize, usize)>,
+    r: usize,
+    c: usize,
+    target_r: usize,
+    target_c: usize,
+) -> bool {
+    if (r, c) == (target_r, target_c) {
+        path.push((r+1, c+1)); // Add the target to the path
+        return true; // Target reached
+    }
+    mark.insert((r, c)); // Mark the current cell as visited
+    path.push((r+1, c+1)); // Add the current cell to the path
+        let adj_list = get_adj_list(sheet, r, c); // Dynamically get adjacency list
+        for &(r1, c1) in &adj_list {
+            // println!("Checking ({}, {})", r1, c1);
+                if dfs_check_reach(sheet, mark, path, r1, c1, target_r, target_c) {
+                    return true; // Target found in the recursive call
+                }
+        }
+
+    path.pop(); // Backtrack
+    false
+}
