@@ -148,7 +148,26 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                     }
                                     
                             
-                                    
+                                    else if command.starts_with("FOR(") && command.contains(")DO(") && command.ends_with(")")  {
+                                        if let Some((for_part, formula_part)) = command.strip_prefix("FOR(")
+                                                                                    .and_then(|s| s.split_once(")DO(")) {
+                                            let formula = formula_part.strip_suffix(")").unwrap_or(formula_part);
+                                            let loop_args: Vec<&str> = for_part.split(',').collect();
+                                            if loop_args.len() == 3 {
+                                                let var = loop_args[0];
+                                                let start = loop_args[1].parse::<i32>().unwrap_or(0);
+                                                let stop = loop_args[2].parse::<i32>().unwrap_or(0);
+                                                let mut v=1;
+                                                group_assign_vim(formula, var, start as usize, stop as usize,sheet,&mut v);
+                                                stdout.execute(cursor::MoveTo(0, 0)).unwrap();
+                                                display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);
+                                                exit_command_mode = true;
+                                                //spreadsheet::display_spreadsheet(&sheet);
+                                            } 
+                                        } 
+                                    }
+
+
                                     else{
                                         let mut v=1;
                                         let x=find_r_c(0,command.as_str(),sheet.rows,sheet.cols);
@@ -392,3 +411,19 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
         _ => format!("{}{} = UNKNOWN", base_26(c), r + 1),
     }
 }    
+
+
+
+pub fn group_assign_vim(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
+    if start>stop {*v=0;return;}
+    
+    for n in start..(stop+1) {
+        // Replace all instances of the loop variable with the current number
+        let replaced_formula = formula.replace(var, &n.to_string());
+        find_row_and_column( sheet,replaced_formula.as_str(),v);
+        if *v==0 {
+            return;
+        }
+    }
+    *v=1;
+}
