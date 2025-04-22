@@ -311,11 +311,11 @@ pub fn highlight(sheet: & Spreadsheet) {
         return;
     }
 
-    print!("                ");
+    print!("             ");
 
     for i in sheet.scroll_col..(sheet.scroll_col + 10).min(sheet.cols) {
         let col_label = base_26(i + 1);
-        print!("{:<11}    ", col_label);
+        print!("{:<11} ", col_label);
     }
     println!();
 
