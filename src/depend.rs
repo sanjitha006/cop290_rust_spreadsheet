@@ -166,7 +166,6 @@ pub fn recalculate(sheet: &mut Spreadsheet, row: usize, col: usize) {
 }
 
 #[cfg(feature = "modee")]
-
 pub fn check_and_print_cycle(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize) {
     let mut mark = HashSet::new(); // To track visited nodes
     let mut path = Vec::new(); // To track the current path

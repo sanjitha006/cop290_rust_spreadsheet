@@ -12,6 +12,7 @@ pub fn base_26(mut x: usize) -> String {
     res
 }
 
+#[cfg(any(feature = "modee", feature = "moden"))]
 pub fn display_spreadsheet(sheet: &Spreadsheet) {
     if !sheet.output_enabled {
         return;
@@ -38,6 +39,7 @@ pub fn display_spreadsheet(sheet: &Spreadsheet) {
     }
 }
 
+#[cfg(any(feature = "modee", feature = "moden"))]
 pub fn handle_scrolling(sheet: &mut Spreadsheet, dir: &str) {
     match dir {
         "w" => sheet.scroll_row = (sheet.scroll_row as isize - 10).max(0) as usize,
@@ -65,15 +67,18 @@ pub fn handle_scrolling(sheet: &mut Spreadsheet, dir: &str) {
     }
 }
 
+#[cfg(any(feature = "modee", feature = "moden"))]
 pub fn disable_output(sheet: &mut Spreadsheet) {
     sheet.output_enabled = false;
 }
 
+#[cfg(any(feature = "modee", feature = "moden"))]
 pub fn enable_output(sheet: &mut Spreadsheet) {
     sheet.output_enabled = true;
     display_spreadsheet(sheet);
 }
 
+#[cfg(any(feature = "modee", feature = "moden"))]
 pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str, v: &mut i32) {
     let mut col = 0;
     let mut row = 0;
@@ -114,6 +119,14 @@ impl Cell {
         }
     }
 }
+impl Default for Cell {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+
+
 type FormulaData = (usize, (i32, usize), (i32, usize));
 
 // pub formulas: HashMap<(usize, usize), FormulaData>;
@@ -121,6 +134,7 @@ pub struct Spreadsheet {
     pub output_enabled: bool,
     pub scroll_col: usize,
     pub scroll_row: usize,
+
     pub cols: usize,
     pub rows: usize,
     pub cells: Vec<Vec<Cell>>,

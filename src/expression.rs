@@ -540,7 +540,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        if flag==0  {val1=-1;}
+        if flag==0  {val1= -1;}
         spreadsheet
             .formulas
             .insert((*r - 1, *c - 1), (8, ((r1 - 1) as i32, c1 - 1), (val1, 0)));

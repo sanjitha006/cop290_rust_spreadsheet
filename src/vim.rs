@@ -1,7 +1,16 @@
+#[cfg(feature = "modev")]
 use crate::spreadsheet::*;
+
+#[cfg(feature = "modev")]
 use crate::expression::*;
+
+#[cfg(feature = "modev")]
 use crate::formula_1::*;
+
+#[cfg(feature = "modev")]
 use std::io::{stdout, Write};
+
+#[cfg(feature = "modev")]
 use crossterm::{
     cursor, queue,
     event::{read, Event, KeyCode, KeyEvent},
@@ -51,7 +60,8 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                             }
                                         }
                                         else if cur_col>0 {
-                                            cur_col = cur_col-1;
+                                            //cur_col = cur_col - 1;
+                                            cur_col = cur_col.saturating_sub(1)
                                                 }
                                         
                                       },
@@ -125,7 +135,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                             let formula_text = if let Some(formula) = sheet.formulas.get(&(row-1, col-1)) {
                                                 formula_gen(row, col, *formula)
                                             } else {
-                                                format!("not assigned") // Default formula for value 0
+                                                "not assigned".to_string() // Default formula for value 0
                                             };
                                             
                                 
@@ -359,7 +369,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                     
                                     }
                                     else if command == "p" {
-                                        if let Some((src_row, src_col, rows, cols)) = copied_data {
+                                        if let Some((_src_row, _src_col, rows, cols)) = copied_data {
                                             if cur_row + rows > sheet.rows || cur_col + cols > sheet.cols {
                                                 stdout.write_all(b"\x1b[2K").unwrap();
                                                 stdout.write_all(b"\x1b[G").unwrap();
@@ -367,19 +377,19 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                 stdout.flush().unwrap();
                                             } else {
                                                 
-                                                for i in 0..rows {
-                                                    for j in 0..cols {
+                                                for (i, row) in copied_values.iter().enumerate().take(rows) {
+                                                    for (j, &val) in row.iter().enumerate().take(cols) {
+                                                        let pos = (cur_row + i, cur_col + j);
                                                         
-                                                        // assignvalue(sheet, (cur_row + i, cur_col + j), value, &mut v, &mut r);
-                                                        sheet.cells[cur_row+i][cur_col+j].value=copied_values[i][j];
-                                                    
+                                                        sheet.cells[pos.0][pos.1].value = val;
+                                                
                                                         sheet.formulas.insert(
-                                                            (cur_row + i, cur_col + j),
-                                                            (2, (copied_values[i][j], 0), (0, 0))
+                                                            pos,
+                                                            (2, (val, 0), (0, 0)),
                                                         );
-                                                        
                                                     }
                                                 }
+                                                
                                                 
                                                 stdout.write_all(b"\x1b[2K").unwrap();
                                                 stdout.write_all(b"\x1b[G").unwrap();
@@ -400,7 +410,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                     }
                                     
                                     else if command.starts_with("%s/") {
-                                        let is_global = command.starts_with("%");
+                                        //let _is_global = command.starts_with("%");
                                         let parts: Vec<&str> = command.split('/').collect();
                                         if parts.len() == 3 {
                                             let old=parts[1];
@@ -408,7 +418,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                             let (Ok(old), Ok(new)) = (old.parse::<i32>(), new.parse::<i32>()) else {todo!()};
                                             for i in 0..sheet.rows{
                                                 for j in 0..sheet.cols{
-                                                    if(sheet.cells[i][j].value==old){
+                                                    if sheet.cells[i][j].value==old {
                                                         sheet.cells[i][j].value=new;
                                                         sheet.formulas.insert(
                                                             (i,j),

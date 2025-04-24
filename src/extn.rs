@@ -1,9 +1,17 @@
+#[cfg(feature = "modee")]
 use std::fs::File;
+#[cfg(feature = "modee")]
 use std::io::{BufWriter, Write};
+#[cfg(feature = "modee")]
+
 use std::io::{self, BufRead};
+#[cfg(feature = "modee")]
 use crate::spreadsheet::Spreadsheet;
+#[cfg(feature = "modee")]
 use crate::spreadsheet::base_26;
+#[cfg(feature = "modee")]
 use crate::expression::find_row_and_column;
+#[cfg(feature = "modee")]
 use crate::depend::get_adj_list;  // Changed from depend to crate::depend
     // Changed from vim to crate::vim
 
@@ -102,7 +110,7 @@ pub fn display_term(sheet: &Spreadsheet,r:usize,c:usize) {
 }
 
 
-
+#[cfg(feature = "modee")]
 use crossterm::{terminal::{size}};
 
 
@@ -152,7 +160,7 @@ pub fn print_revdep(sheet: & Spreadsheet, r: usize, c: usize) {
 
     //let cell = &sheet.cells[r - 1][c - 1];
     println!("Dependencies for cell {}{}:", base_26(c), r);
-    if let Some(dep_map) = sheet.dependencies.get(&(r - 1 as usize, c - 1 as usize)) {
+    if let Some(dep_map) = sheet.dependencies.get(&(r - 1 , c - 1 )) {
     for &(dep_r, dep_c) in dep_map.keys() {
         // println!("{} {}",dep_c,dep_r);
         println!("{}{}", base_26(dep_c + 1), dep_r + 1);
@@ -161,6 +169,8 @@ pub fn print_revdep(sheet: & Spreadsheet, r: usize, c: usize) {
     println!("No dependencies found.");
 }
 }
+
+#[cfg(feature = "modee")]
 pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usize))) -> String {
     let (symbol, (b, col1), (d, col2)) = formula;
 
@@ -210,7 +220,7 @@ pub fn print_dep(sheet: & Spreadsheet, r: usize, c: usize) {
     }
 
     println!("Dependencies for cell {}{}:", base_26(c), r);
-    let adj_list = get_adj_list(sheet, r - 1 as usize, c - 1 as usize);  // Added missing semicolon
+    let adj_list = get_adj_list(sheet, r - 1 , c - 1 );  // Added missing semicolon
     if !adj_list.is_empty() {
         for &(r1, c1) in &adj_list {
             println!("{}{}", base_26(c1 + 1), r1 + 1);
@@ -262,7 +272,9 @@ pub fn disp_formula_range(sheet: & Spreadsheet, r1: usize, c1: usize, r2: usize,
         println!();
     }
 }
+#[cfg(feature = "modee")]
 use crossterm::style::Stylize;
+
 #[cfg(feature = "modee")]
 pub fn highlight(sheet: & Spreadsheet) {
     // let  r  = sheet.scroll_row;
@@ -304,18 +316,20 @@ pub fn highlight(sheet: & Spreadsheet) {
         print!("{:<11} ", j + 1);
         for k in sheet.scroll_col..(sheet.scroll_col + 10).min(sheet.cols) {
             if highlight.contains(&(j,k)) {
-                if sheet.cells[j][k].is_error==true {
+                if sheet.cells[j][k].is_error {
                     print!("{:<11} ", format!("{:<11}","ERR").on_red());
                 }else {
                     print!("{:<11} ", format!("{:<11}",sheet.cells[j][k].value).on_green());
                 }
-            }else{
-                if sheet.cells[j][k].is_error==true {
-                    print!("ERR            ");
-                }else {
-                    print!("{:<11} ", sheet.cells[j][k].value);
-                }
             }
+            else if sheet.cells[j][k].is_error {
+                    print!("ERR            ");
+            }
+            else {
+                    print!("{:<11} ", sheet.cells[j][k].value);
+            }
+        }
+    }
         // if sheet.cells[i][j].is_error==true {
             //                 print!("{:<11} ", format!("{:?}","ERR").on_red());
             //             }else {
@@ -328,7 +342,7 @@ pub fn highlight(sheet: & Spreadsheet) {
             //                 print!("{:<11} ", sheet.cells[i][j].value);
             //             }
 
-        }
+        //}
         println!();
-    }
+    
 }

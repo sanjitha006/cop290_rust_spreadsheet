@@ -35,9 +35,8 @@ pub fn additionofvalueandcell(
             dfs_remove_depend(sheet, r, c);
 
             // Update dependencies HashMap
-            if !sheet.dependencies.contains_key(&(r2, c2)) {
-            sheet.dependencies.insert((r2, c2), HashMap::new());
-            }
+            sheet.dependencies.entry((r2, c2)).or_default();
+           // sheet.dependencies.entry((r2, c2)).or_insert_with(HashMap::new);
             sheet
                 .dependencies
                 .get_mut(&(r2, c2))
@@ -97,17 +96,20 @@ pub fn additionwithcells(
     if check_cycle(sheet, r, c, &root) {
         compute_add(sheet, r, c, r1, c1, r2, c2);
         dfs_remove_depend(sheet, r, c);
-        if !sheet.dependencies.contains_key(&(r2, c2)) {
-            sheet.dependencies.insert((r2, c2), HashMap::new());
-            }
+        // if !sheet.dependencies.contains_key(&(r2, c2)) {
+        //     sheet.dependencies.insert((r2, c2), HashMap::new());
+        //     }
+        sheet.dependencies.entry((r2, c2)).or_default();
         sheet
             .dependencies
             .get_mut(&(r2, c2))
             .unwrap()
             .insert((r, c), ());
-        if !sheet.dependencies.contains_key(&(r1, c1)) {
-            sheet.dependencies.insert((r1, c1), HashMap::new());
-            }
+        // if !sheet.dependencies.contains_key(&(r1, c1)) {
+        //     sheet.dependencies.insert((r1, c1), HashMap::new());
+        //     }
+            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
+            sheet.dependencies.entry((r1, c1)).or_default();
             sheet
                 .dependencies
                 .get_mut(&(r1, c1))
@@ -158,9 +160,11 @@ pub fn additionofcellandvalue(
         dfs_remove_depend(sheet, r, c);
 
         // Update dependencies
-        if !sheet.dependencies.contains_key(&(r1, c1)) {
-        sheet.dependencies.insert((r1, c1), HashMap::new());
-        }
+        // if !sheet.dependencies.contains_key(&(r1, c1)) {
+        // sheet.dependencies.insert((r1, c1), HashMap::new());
+        // }
+        //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
+        sheet.dependencies.entry((r1, c1)).or_default();
         sheet
             .dependencies
             .get_mut(&(r1, c1))
@@ -230,9 +234,11 @@ pub fn multiplicationofcellandvalue(
             dfs_remove_depend(sheet, r, c);
 
             // Update dependencies
-            if !sheet.dependencies.contains_key(&(r1, c1)) {
-            sheet.dependencies.insert((r1, c1), HashMap::new());
-            }
+            // if !sheet.dependencies.contains_key(&(r1, c1)) {
+            // sheet.dependencies.insert((r1, c1), HashMap::new());
+            // }
+            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
+            sheet.dependencies.entry((r1, c1)).or_default();
             sheet
                 .dependencies
                 .get_mut(&(r1, c1))
@@ -286,16 +292,21 @@ pub fn multiplicationwithcells(
             dfs_remove_depend(sheet, r, c);
 
             // Update dependencies
-            if !sheet.dependencies.contains_key(&(r1, c1)) {
-            sheet.dependencies.insert((r1, c1), HashMap::new());}
+            // if !sheet.dependencies.contains_key(&(r1, c1)) {
+            // sheet.dependencies.insert((r1, c1), HashMap::new());}
+
+            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
+            sheet.dependencies.entry((r1, c1)).or_default();
+
             sheet
                 .dependencies
                 .get_mut(&(r1, c1))
                 .unwrap()
                 .insert((r, c), ());
 
-            if !sheet.dependencies.contains_key(&(r2, c2)) {
-            sheet.dependencies.insert((r2, c2), HashMap::new());}
+            // if !sheet.dependencies.contains_key(&(r2, c2)) {
+            // sheet.dependencies.insert((r2, c2), HashMap::new());}
+            sheet.dependencies.entry((r2, c2)).or_default();
             sheet
                 .dependencies
                 .get_mut(&(r2, c2))
@@ -348,9 +359,11 @@ pub fn multiplicationofvalueandcell(
             dfs_remove_depend(sheet, r, c);
 
             // Update dependencies
-            if !sheet.dependencies.contains_key(&(r2, c2)) {
-            sheet.dependencies.insert((r2, c2), HashMap::new());
-            }
+            // if !sheet.dependencies.contains_key(&(r2, c2)) {
+            // sheet.dependencies.insert((r2, c2), HashMap::new());
+            // }
+            sheet.dependencies.entry((r2, c2)).or_default();
+            //sheet.dependencies.entry((r2, c2)).or_insert_with(|| HashMap::new());
             sheet
                 .dependencies
                 .get_mut(&(r2, c2))
@@ -422,16 +435,20 @@ pub fn subtractionwithcells(
             dfs_remove_depend(sheet, r, c);
 
             // Update dependencies
-            if !sheet.dependencies.contains_key(&(r1, c1)) {
-            sheet.dependencies.insert((r1, c1), HashMap::new());}
+            // if !sheet.dependencies.contains_key(&(r1, c1)) {
+            // sheet.dependencies.insert((r1, c1), HashMap::new());}
+            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
+            sheet.dependencies.entry((r1, c1)).or_default();
             sheet
                 .dependencies
                 .get_mut(&(r1, c1))
                 .unwrap()
                 .insert((r, c), ());
 
-            if !sheet.dependencies.contains_key(&(r2, c2)) {
-            sheet.dependencies.insert((r2, c2), HashMap::new());}
+            // if !sheet.dependencies.contains_key(&(r2, c2)) {
+            // sheet.dependencies.insert((r2, c2), HashMap::new());}
+            sheet.dependencies.entry((r2, c2)).or_default();
+            //sheet.dependencies.entry((r2, c2)).or_insert_with(|| HashMap::new());
             sheet
                 .dependencies
                 .get_mut(&(r2, c2))
@@ -502,8 +519,11 @@ pub fn subtractionofcellandvalue(
             dfs_remove_depend(sheet, r, c);
 
             // Update dependencies
-            if !sheet.dependencies.contains_key(&(r1, c1)) {
-            sheet.dependencies.insert((r1, c1), HashMap::new());}
+            // if !sheet.dependencies.contains_key(&(r1, c1)) {
+            // sheet.dependencies.insert((r1, c1), HashMap::new());}
+
+            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
+            sheet.dependencies.entry((r1, c1)).or_default();
             sheet
                 .dependencies
                 .get_mut(&(r1, c1))
@@ -555,8 +575,9 @@ pub fn subtractionofvalueandcell(
             dfs_remove_depend(sheet, r, c);
 
             // Update dependencies
-            if !sheet.dependencies.contains_key(&(r2, c2)) {
-            sheet.dependencies.insert((r2, c2), HashMap::new());}
+            //if !sheet.dependencies.contains_key(&(r2, c2)) {
+            //sheet.dependencies.insert((r2, c2), HashMap::new());}
+            sheet.dependencies.entry((r2, c2)).or_default();
             sheet
                 .dependencies
                 .get_mut(&(r2, c2))
@@ -617,16 +638,18 @@ pub fn divisionwithcells(
         dfs_remove_depend(sheet, r, c);
 
         // Update dependencies
-        if !sheet.dependencies.contains_key(&(r1, c1)) {
-        sheet.dependencies.insert((r1, c1), HashMap::new());}
+       // if !sheet.dependencies.contains_key(&(r1, c1)) {
+        //sheet.dependencies.insert((r1, c1), HashMap::new());
+        sheet.dependencies.entry((r1, c1)).or_default();
         sheet
             .dependencies
             .get_mut(&(r1, c1))
             .unwrap()
             .insert((r, c), ());
 
-        if !sheet.dependencies.contains_key(&(r2, c2)) {
-        sheet.dependencies.insert((r2, c2), HashMap::new());}
+        //if !sheet.dependencies.contains_key(&(r2, c2)) {
+        //sheet.dependencies.insert((r2, c2), HashMap::new());}
+        sheet.dependencies.entry((r2, c2)).or_default();
         sheet
             .dependencies
             .get_mut(&(r2, c2))
@@ -680,8 +703,9 @@ pub fn divisionofcellandvalue(
         dfs_remove_depend(sheet, r, c);
 
         // Update dependencies
-        if !sheet.dependencies.contains_key(&(r1, c1)) {
-        sheet.dependencies.insert((r1, c1), HashMap::new());}
+        // if !sheet.dependencies.contains_key(&(r1, c1)) {
+        // sheet.dependencies.insert((r1, c1), HashMap::new());}
+        sheet.dependencies.entry((r1, c1)).or_default();
         sheet
             .dependencies
             .get_mut(&(r1, c1))
@@ -735,8 +759,9 @@ pub fn divisionofvalueandcell(
         dfs_remove_depend(sheet, r, c);
 
         // Update dependencies
-        if !sheet.dependencies.contains_key(&(r2, c2)) {
-        sheet.dependencies.insert((r2, c2), HashMap::new());}
+        //if !sheet.dependencies.contains_key(&(r2, c2)) {
+        //sheet.dependencies.insert((r2, c2), HashMap::new());}
+        sheet.dependencies.entry((r2, c2)).or_default();
         sheet
             .dependencies
             .get_mut(&(r2, c2))
@@ -836,8 +861,9 @@ pub fn assigncell(
         dfs_remove_depend(sheet, r, c);
 
         // Update dependencies
-        if !sheet.dependencies.contains_key(&(r1, c1)) {
-        sheet.dependencies.insert((r1, c1), HashMap::new());}
+        // if !sheet.dependencies.contains_key(&(r1, c1)) {
+        // sheet.dependencies.insert((r1, c1), HashMap::new());}
+        sheet.dependencies.entry((r1, c1)).or_default();
         sheet
             .dependencies
             .get_mut(&(r1, c1))
@@ -927,8 +953,9 @@ pub fn minimum(
     // update_cell_dependencies(sheet, r, c, &cells);
     for i in r1..=r2 {
         for j in c1..=c2 {
-            if !sheet.dependencies.contains_key(&(i, j)) {
-            sheet.dependencies.insert((i, j), HashMap::new());}
+            // if !sheet.dependencies.contains_key(&(i, j)) {
+            // sheet.dependencies.insert((i, j), HashMap::new());}
+            sheet.dependencies.entry((i, j)).or_default();
             sheet
                 .dependencies
                 .get_mut(&(i, j))
@@ -1008,8 +1035,9 @@ pub fn maximum(
     dfs_remove_depend(sheet, r, c);
     for i in r1..=r2 {
         for j in c1..=c2 {
-            if !sheet.dependencies.contains_key(&(i, j)) {
-            sheet.dependencies.insert((i, j), HashMap::new());}
+            // if !sheet.dependencies.contains_key(&(i, j)) {
+            // sheet.dependencies.insert((i, j), HashMap::new());}
+            sheet.dependencies.entry((i, j)).or_default();
             sheet
                 .dependencies
                 .get_mut(&(i, j))
@@ -1089,9 +1117,10 @@ pub fn summation(
     dfs_remove_depend(sheet, r, c);
     for i in r1..=r2 {
         for j in c1..=c2 {
-            if !sheet.dependencies.contains_key(&(i, j)) {
-            sheet.dependencies.insert((i, j), HashMap::new());
-            }
+            // if !sheet.dependencies.contains_key(&(i, j)) {
+            // sheet.dependencies.insert((i, j), HashMap::new());
+            sheet.dependencies.entry((i, j)).or_default();
+            
             sheet
                 .dependencies
                 .get_mut(&(i, j))
@@ -1155,10 +1184,11 @@ pub fn average(
         dfs_remove_depend(sheet, r, c);
         for i in r1..=r2 {
             for j in c1..=c2 {
-                if !sheet.dependencies.contains_key(&(i, j)) {
-                sheet.dependencies.insert((i, j), HashMap::new());
+                // if !sheet.dependencies.contains_key(&(i, j)) {
+                // sheet.dependencies.insert((i, j), HashMap::new());
+                sheet.dependencies.entry((i, j)).or_default();
                 // ::new());
-                }
+                
                 sheet
                     .dependencies
                     .get_mut(&(i, j))
@@ -1256,9 +1286,10 @@ pub fn stdev(
         dfs_remove_depend(sheet, r, c);
         for i in r1..=r2 {
             for j in c1..=c2 {
-                if !sheet.dependencies.contains_key(&(i, j)) {
-                sheet.dependencies.insert((i, j), HashMap::new());
-                }
+                // if !sheet.dependencies.contains_key(&(i, j)) {
+                // sheet.dependencies.insert((i, j), HashMap::new());
+                sheet.dependencies.entry((i, j)).or_default();
+                
                 sheet
                     .dependencies
                     .get_mut(&(i, j))
@@ -1362,9 +1393,10 @@ pub fn sleep_cell(
                 sheet.cells[r][c].is_error = true;
             }
             dfs_remove_depend(sheet, r, c);
-            if !sheet.dependencies.contains_key(&(r1, c1)) {
-            sheet.dependencies.insert((r1, c1), HashMap::new());
-            }
+            // if !sheet.dependencies.contains_key(&(r1, c1)) {
+            // sheet.dependencies.insert((r1, c1), HashMap::new());
+            sheet.dependencies.entry((r1, c1)).or_default();
+            
             sheet
                 .dependencies
                 .get_mut(&(r1, c1))
