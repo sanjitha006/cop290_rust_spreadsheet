@@ -1266,8 +1266,8 @@ pub fn stdev(
         return;
     }
 
-    let mut sum = 0.0;
-    let mut sum_sq = 0.0;
+    let mut sum = 0;
+    let mut sum_sq = 0;
     let mut count = 0;
 
     if *recalc == 0 {
@@ -1281,9 +1281,9 @@ pub fn stdev(
                 if cell.is_error {
                     _err = true;
                 } else {
-                    let val = cell.value as f64;
+                    let val = cell.value;
                     sum += val;
-                    sum_sq += val * val;
+                    //sum_sq += val * val;
                 }
                 root.insert((i, j), ());
                 count += 1;
@@ -1297,8 +1297,17 @@ pub fn stdev(
         }
 
         if !_err {
-            let mean = sum / count as f64;
-            let variance = (sum_sq / count as f64) - (mean * mean);
+            let mean = sum / count as i32;
+            for i in r1..=r2 {
+                for j in c1..=c2 {
+                    let cell = &sheet.cells[i][j];
+                    if !cell.is_error {
+                        let val = cell.value;
+                        sum_sq += (val - mean) * (val - mean);
+                    }
+                }
+            }
+            let variance = (sum_sq / count) as f64;
             let std_dev = variance.sqrt();
             sheet.cells[r][c].value = std_dev.round() as i32;
             sheet.cells[r][c].is_error = false;
@@ -1336,9 +1345,8 @@ pub fn stdev(
                     *v = 1;
                     return;
                 }
-                let val = cell.value as f64;
+                let val = cell.value;
                 sum += val;
-                sum_sq += val * val;
                 count += 1;
             }
         }
@@ -1348,8 +1356,17 @@ pub fn stdev(
             return;
         }
 
-        let mean = sum / count as f64;
-        let variance = (sum_sq / count as f64) - (mean * mean);
+        let mean = sum / count as i32;
+            for i in r1..=r2 {
+                for j in c1..=c2 {
+                    let cell = &sheet.cells[i][j];
+                    if !cell.is_error {
+                        let val = cell.value;
+                        sum_sq += (val - mean) * (val - mean);
+                    }
+                }
+            }
+        let variance = (sum_sq / count) as f64;
         let std_dev = variance.sqrt();
         sheet.cells[r][c].value = std_dev.round() as i32;
         sheet.cells[r][c].is_error = false;
