@@ -34,7 +34,11 @@ pub fn additionofvalueandcell(
                 sheet.cells[r][c].is_error = false;
             }
             dfs_remove_depend(sheet, r, c);
-            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((r2, c2))
+                .or_default()
+                .insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -84,9 +88,17 @@ pub fn additionwithcells(
     if check_cycle(sheet, r, c, &root) {
         compute_add(sheet, r, c, r1, c1, r2, c2);
         dfs_remove_depend(sheet, r, c);
-        
-        sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
-        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
+
+        sheet
+            .dependencies
+            .entry((r2, c2))
+            .or_default()
+            .insert((r, c), ());
+        sheet
+            .dependencies
+            .entry((r1, c1))
+            .or_default()
+            .insert((r, c), ());
         // sheet
         //     .formulas
         //     .insert((r, c), (12, (r1 as i32, c1), (r2 as i32, c2)));
@@ -130,7 +142,11 @@ pub fn additionofcellandvalue(
         }
         dfs_remove_depend(sheet, r, c);
 
-        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
+        sheet
+            .dependencies
+            .entry((r1, c1))
+            .or_default()
+            .insert((r, c), ());
 
         // Store formula
         // sheet
@@ -196,9 +212,11 @@ pub fn multiplicationofcellandvalue(
             }
             dfs_remove_depend(sheet, r, c);
 
-            
-            sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
-            
+            sheet
+                .dependencies
+                .entry((r1, c1))
+                .or_default()
+                .insert((r, c), ());
 
             recalculate(sheet, r, c);
         } else {
@@ -242,9 +260,16 @@ pub fn multiplicationwithcells(
             }
             dfs_remove_depend(sheet, r, c);
 
-            
-            sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
-            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((r1, c1))
+                .or_default()
+                .insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((r2, c2))
+                .or_default()
+                .insert((r, c), ());
             // Store formula
             // sheet
             //     .formulas
@@ -291,7 +316,11 @@ pub fn multiplicationofvalueandcell(
             }
             dfs_remove_depend(sheet, r, c);
 
-            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((r2, c2))
+                .or_default()
+                .insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -352,8 +381,16 @@ pub fn subtractionwithcells(
                 sheet.cells[r][c].is_error = false;
             }
             dfs_remove_depend(sheet, r, c);
-            sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
-            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((r1, c1))
+                .or_default()
+                .insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((r2, c2))
+                .or_default()
+                .insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -413,7 +450,11 @@ pub fn subtractionofcellandvalue(
                 sheet.cells[r][c].is_error = false;
             }
             dfs_remove_depend(sheet, r, c);
-            sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((r1, c1))
+                .or_default()
+                .insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -453,7 +494,11 @@ pub fn subtractionofvalueandcell(
                 sheet.cells[r][c].is_error = false;
             }
             dfs_remove_depend(sheet, r, c);
-            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((r2, c2))
+                .or_default()
+                .insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -503,8 +548,16 @@ pub fn divisionwithcells(
         }
         dfs_remove_depend(sheet, r, c);
 
-        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
-        sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
+        sheet
+            .dependencies
+            .entry((r1, c1))
+            .or_default()
+            .insert((r, c), ());
+        sheet
+            .dependencies
+            .entry((r2, c2))
+            .or_default()
+            .insert((r, c), ());
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -524,7 +577,6 @@ pub fn divisionofcellandvalue(
     recalc: &mut i32,
 ) {
     if *recalc == 1 {
-        
         if val == 0 || sheet.cells[r1][c1].is_error {
             sheet.cells[r][c].is_error = true;
         } else {
@@ -547,7 +599,11 @@ pub fn divisionofcellandvalue(
             sheet.cells[r][c].is_error = false;
         }
         dfs_remove_depend(sheet, r, c);
-        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
+        sheet
+            .dependencies
+            .entry((r1, c1))
+            .or_default()
+            .insert((r, c), ());
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -590,7 +646,11 @@ pub fn divisionofvalueandcell(
         }
         dfs_remove_depend(sheet, r, c);
 
-        sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
+        sheet
+            .dependencies
+            .entry((r2, c2))
+            .or_default()
+            .insert((r, c), ());
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -681,7 +741,11 @@ pub fn assigncell(
         }
         dfs_remove_depend(sheet, r, c);
 
-        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
+        sheet
+            .dependencies
+            .entry((r1, c1))
+            .or_default()
+            .insert((r, c), ());
         recalculate(sheet, r, c);
         *v = 1;
     } else {
@@ -782,7 +846,11 @@ pub fn minimum(
             //     .get_mut(&(i, j))
             //     .unwrap()
             //     .insert((r, c), ());
-            sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((i, j))
+                .or_default()
+                .insert((r, c), ());
         }
     }
 
@@ -866,7 +934,11 @@ pub fn maximum(
             //     .get_mut(&(i, j))
             //     .unwrap()
             //     .insert((r, c), ());
-            sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((i, j))
+                .or_default()
+                .insert((r, c), ());
         }
     }
     // sheet
@@ -904,7 +976,7 @@ pub fn summation(
             }
         }
 
-        sheet.cells[r][c].value = total ;
+        sheet.cells[r][c].value = total;
         sheet.cells[r][c].is_error = false;
         *v = 1;
         return;
@@ -921,7 +993,7 @@ pub fn summation(
                 _err = true;
             }
             if !_err {
-                total += cell.value ;
+                total += cell.value;
             }
             root.insert((i, j), ());
         }
@@ -936,7 +1008,7 @@ pub fn summation(
     if _err {
         sheet.cells[r][c].is_error = true;
     } else {
-        sheet.cells[r][c].value = total ;
+        sheet.cells[r][c].value = total;
         sheet.cells[r][c].is_error = false;
     }
     dfs_remove_depend(sheet, r, c);
@@ -951,7 +1023,11 @@ pub fn summation(
             //     .get_mut(&(i, j))
             //     .unwrap()
             //     .insert((r, c), ());
-            sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
+            sheet
+                .dependencies
+                .entry((i, j))
+                .or_default()
+                .insert((r, c), ());
         }
     }
     // sheet
@@ -988,7 +1064,7 @@ pub fn average(
                 if cell.is_error {
                     _err = true;
                 } else {
-                    req += cell.value ;
+                    req += cell.value;
                 }
 
                 root.insert((i, j), ());
@@ -1003,7 +1079,7 @@ pub fn average(
         }
 
         if !_err {
-            sheet.cells[r][c].value = req / count ;
+            sheet.cells[r][c].value = req / count;
             sheet.cells[r][c].is_error = false;
         } else {
             sheet.cells[r][c].is_error = true;
@@ -1021,7 +1097,11 @@ pub fn average(
                 //     .get_mut(&(i, j))
                 //     .unwrap()
                 //     .insert((r, c), ());
-                sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
+                sheet
+                    .dependencies
+                    .entry((i, j))
+                    .or_default()
+                    .insert((r, c), ());
             }
         }
         // sheet
@@ -1043,7 +1123,7 @@ pub fn average(
                     *v = 1;
                     return;
                 }
-                req += cell.value ;
+                req += cell.value;
                 count += 1;
             }
         }
@@ -1053,7 +1133,7 @@ pub fn average(
             return;
         }
 
-        sheet.cells[r][c].value = req / count  ;
+        sheet.cells[r][c].value = req / count;
         sheet.cells[r][c].is_error = false;
         *v = 1;
     }
@@ -1104,20 +1184,20 @@ pub fn stdev(
         }
 
         if !_err {
-            let mean = sum / count ;
+            let mean = sum / count;
             // as i32;
             for i in r1..=r2 {
                 for j in c1..=c2 {
                     let cell = &sheet.cells[i][j];
                     // if !cell.is_error {
-                        let val = cell.value;
-                        sum_sq += (val - mean) * (val - mean);
+                    let val = cell.value;
+                    sum_sq += (val - mean) * (val - mean);
                     // }
                 }
             }
             let variance = (sum_sq / count) as f64;
             let std_dev = variance.sqrt();
-            sheet.cells[r][c].value = std_dev.round() as i32 ;
+            sheet.cells[r][c].value = std_dev.round() as i32;
             //  as i32;
             sheet.cells[r][c].is_error = false;
         } else {
@@ -1135,7 +1215,11 @@ pub fn stdev(
                 //     .get_mut(&(i, j))
                 //     .unwrap()
                 //     .insert((r, c), ());
-                sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
+                sheet
+                    .dependencies
+                    .entry((i, j))
+                    .or_default()
+                    .insert((r, c), ());
             }
         }
         // sheet
@@ -1166,17 +1250,17 @@ pub fn stdev(
             return;
         }
 
-        let mean = sum / count ;
+        let mean = sum / count;
         // as i32;
-            for i in r1..=r2 {
-                for j in c1..=c2 {
-                    let cell = &sheet.cells[i][j];
-                    // if !cell.is_error {
-                        let val = cell.value;
-                        sum_sq += (val - mean) * (val - mean);
-                    // }
-                }
+        for i in r1..=r2 {
+            for j in c1..=c2 {
+                let cell = &sheet.cells[i][j];
+                // if !cell.is_error {
+                let val = cell.value;
+                sum_sq += (val - mean) * (val - mean);
+                // }
             }
+        }
         let variance = (sum_sq / count) as f64;
         let std_dev = variance.sqrt();
         sheet.cells[r][c].value = std_dev.round() as i32;

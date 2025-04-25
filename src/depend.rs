@@ -17,7 +17,7 @@ pub fn dfs_remove_depend(sheet: &mut Spreadsheet, row: usize, col: usize) {
             deps.remove(&(row, col));
             // if deps.is_empty() {
             //     sheet.dependencies.remove(&(dep_row, dep_col));
-            // }CHECK THE TIME CHANGE BCZ OF THIS 
+            // }CHECK THE TIME CHANGE BCZ OF THIS
         }
     }
     // sheet.formulas.remove(&(row, col));

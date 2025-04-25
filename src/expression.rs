@@ -567,7 +567,7 @@ pub fn call_by_formulae(
             r1 = nr1;
             c1 = nc1;
             i = new_i;
-            val1 = -1; 
+            val1 = -1;
             if !check(spreadsheet, r1, c1) {
                 *v = 0;
                 return;
@@ -583,7 +583,7 @@ pub fn call_by_formulae(
                 }
             };
             val1 = val;
-            if i==new_i {
+            if i == new_i {
                 *v = 0;
                 return;
             }
@@ -614,7 +614,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        
+
         spreadsheet
             .formulas
             .insert((*r - 1, *c - 1), (8, ((r1 - 1) as i32, c1 - 1), (val1, 0)));
@@ -639,7 +639,7 @@ pub fn call_by_formulae(
             *v = 0;
             return;
         }
-        if c1 != 0 && (!check(spreadsheet, r1, c1)||neg1==-1) {
+        if c1 != 0 && (!check(spreadsheet, r1, c1) || neg1 == -1) {
             *v = 0;
             return;
         }
