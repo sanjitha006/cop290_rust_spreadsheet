@@ -494,7 +494,7 @@ mod tests {
 
         // Subtraction of Cell and Cell
         sheet.cells[0][0].is_error = true; // A1
-        sheet.cells[0][1].value = 5;  // B1
+        sheet.cells[0][1].value = 5; // B1
         subtractionwithcells(&mut sheet, (1, 3), (0, 0), (0, 1), &mut v, &mut recalc); // D2 = A1 - B1
         assert!(sheet.cells[1][3].is_error);
     }
@@ -540,7 +540,7 @@ mod tests {
 
         // Division of Cell and Cell
         sheet.cells[0][0].is_error = true; // A1
-        sheet.cells[0][1].value = 2;  // B1
+        sheet.cells[0][1].value = 2; // B1
         divisionwithcells(&mut sheet, (1, 3), (0, 0), (0, 1), &mut v, &mut recalc); // D2 = A1 / B1
         assert!(sheet.cells[1][3].is_error);
         recalc = 1;
@@ -555,10 +555,9 @@ mod tests {
 
         // Division of Cell and Cell
         sheet.cells[0][0].is_error = true; // A1
-        sheet.cells[0][1].value = 2;  // B1
+        sheet.cells[0][1].value = 2; // B1
         divisionwithcells(&mut sheet, (1, 3), (0, 0), (0, 1), &mut v, &mut recalc); // D2 = A1 / B1
         assert!(sheet.cells[1][3].is_error);
-
     }
     #[test]
     fn test_range_functions() {
@@ -567,7 +566,7 @@ mod tests {
         let mut recalc = 0;
 
         // Set up values in a range
-        sheet.cells[0][0].is_error = true;  // A1
+        sheet.cells[0][0].is_error = true; // A1
         sheet.cells[0][1].value = 10; // B1
         sheet.cells[1][0].value = 15; // A2
         sheet.cells[1][1].value = 20; // B2

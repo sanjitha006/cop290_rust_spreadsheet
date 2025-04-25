@@ -436,6 +436,6 @@ mod tests {
 
         // // Verify updated values
         assert_eq!(sheet.cells[0][0].value, 2); // A1
-        // assert_eq!(sheet.cells[1][0].value, 2); // A2
+                                                // assert_eq!(sheet.cells[1][0].value, 2); // A2
     }
 }

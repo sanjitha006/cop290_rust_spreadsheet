@@ -3,7 +3,6 @@ use crate::depend::*; // Import depend.rs functions
 use crate::spreadsheet::Spreadsheet; // Fixed import for Spreadsheet
 use std::collections::HashMap;
 
-
 /// Performs addition of an integer and a cell's value. ex. `B1=3+A1`
 pub fn additionofvalueandcell(
     sheet: &mut Spreadsheet,
@@ -38,7 +37,7 @@ pub fn additionofvalueandcell(
 
             // Update dependencies HashMap
             sheet.dependencies.entry((r2, c2)).or_default();
-           // sheet.dependencies.entry((r2, c2)).or_insert_with(HashMap::new);
+            // sheet.dependencies.entry((r2, c2)).or_insert_with(HashMap::new);
             sheet
                 .dependencies
                 .get_mut(&(r2, c2))
@@ -111,13 +110,13 @@ pub fn additionwithcells(
         // if !sheet.dependencies.contains_key(&(r1, c1)) {
         //     sheet.dependencies.insert((r1, c1), HashMap::new());
         //     }
-            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
-            sheet.dependencies.entry((r1, c1)).or_default();
-            sheet
-                .dependencies
-                .get_mut(&(r1, c1))
-                .unwrap()
-                .insert((r, c), ());
+        //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
+        sheet.dependencies.entry((r1, c1)).or_default();
+        sheet
+            .dependencies
+            .get_mut(&(r1, c1))
+            .unwrap()
+            .insert((r, c), ());
 
         // sheet
         //     .formulas
@@ -651,7 +650,7 @@ pub fn divisionwithcells(
         dfs_remove_depend(sheet, r, c);
 
         // Update dependencies
-       // if !sheet.dependencies.contains_key(&(r1, c1)) {
+        // if !sheet.dependencies.contains_key(&(r1, c1)) {
         //sheet.dependencies.insert((r1, c1), HashMap::new());
         sheet.dependencies.entry((r1, c1)).or_default();
         sheet
@@ -833,7 +832,7 @@ pub fn assignvalue(
         let cell = &mut sheet.cells[r][c];
         cell.value = val;
         cell.is_error = false;
-        sheet.formulas.insert((r, c), (2, (val, 0), (0,0)));
+        sheet.formulas.insert((r, c), (2, (val, 0), (0, 0)));
         recalculate(sheet, r, c);
     } else {
         let cell = &mut sheet.cells[r][c];
@@ -1141,7 +1140,7 @@ pub fn summation(
             // if !sheet.dependencies.contains_key(&(i, j)) {
             // sheet.dependencies.insert((i, j), HashMap::new());
             sheet.dependencies.entry((i, j)).or_default();
-            
+
             sheet
                 .dependencies
                 .get_mut(&(i, j))
@@ -1210,7 +1209,7 @@ pub fn average(
                 // sheet.dependencies.insert((i, j), HashMap::new());
                 sheet.dependencies.entry((i, j)).or_default();
                 // ::new());
-                
+
                 sheet
                     .dependencies
                     .get_mut(&(i, j))
@@ -1312,7 +1311,7 @@ pub fn stdev(
                 // if !sheet.dependencies.contains_key(&(i, j)) {
                 // sheet.dependencies.insert((i, j), HashMap::new());
                 sheet.dependencies.entry((i, j)).or_default();
-                
+
                 sheet
                     .dependencies
                     .get_mut(&(i, j))
@@ -1419,7 +1418,7 @@ pub fn sleep_cell(
             // if !sheet.dependencies.contains_key(&(r1, c1)) {
             // sheet.dependencies.insert((r1, c1), HashMap::new());
             sheet.dependencies.entry((r1, c1)).or_default();
-            
+
             sheet
                 .dependencies
                 .get_mut(&(r1, c1))

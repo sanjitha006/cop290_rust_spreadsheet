@@ -47,12 +47,12 @@ pub fn find_r_c(i: usize, input: &str, rows: usize, cols: usize) -> Option<(usiz
 }
 
 /// Extracts an integer value from the input string starting at the given index.
-/// 
+///
 /// Used for parsing numbers in formula assignments.
 ///
 /// # Arguments
 /// - `i`: The starting index in the input string  
-/// - `input`: The string containing the number 
+/// - `input`: The string containing the number
 ///
 /// # Returns
 /// - `Some((value, next_index))` where `value` is the parsed integer and `next_index` is the index after the number  
@@ -610,7 +610,9 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        if flag==0  {val1= -1;}
+        if flag == 0 {
+            val1 = -1;
+        }
         spreadsheet
             .formulas
             .insert((*r - 1, *c - 1), (8, ((r1 - 1) as i32, c1 - 1), (val1, 0)));
@@ -989,9 +991,8 @@ pub fn call_by_formulae(
     *v = 0;
 }
 
-
 /// Calculates the value of a cell based on its formula during recalculation.
-/// 
+///
 /// # Arguments
 /// - `sheet`: Mutable reference to the spreadsheet  
 /// - `row`, `col`: The row and column index of the cell to be recalculated  
@@ -1106,4 +1107,3 @@ pub fn calc(sheet: &mut Spreadsheet, row: usize, col: usize, v: &mut i32, recalc
         }
     }
 }
-

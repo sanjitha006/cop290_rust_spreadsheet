@@ -150,6 +150,4 @@ mod tests {
         assert!(sheet.cells[0][0].value == 0);
         assert!(!sheet.cells[0][0].is_error);
     }
-
-    
 }
