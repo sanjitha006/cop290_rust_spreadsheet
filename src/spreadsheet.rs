@@ -103,7 +103,7 @@ pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str, v: &mut i32) {
     let mut is_row = false;
 
     for c in ptr.chars() {
-        if c.is_ascii_alphabetic() && !is_row {
+        if c.is_ascii_uppercase() && !is_row {
             col = col * 26 + (c as u8 - b'A' + 1) as usize;
         } else if c.is_ascii_digit() {
             is_row = true;
