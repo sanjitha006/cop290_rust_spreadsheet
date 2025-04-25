@@ -919,6 +919,8 @@ pub fn call_by_formulae(
     *v = 0;
 }
 
+
+
 pub fn calc(sheet: &mut Spreadsheet, row: usize, col: usize, v: &mut i32, recalc: &mut i32) {
     // Get formula or return early if none exists
     let formula = match sheet.formulas.get(&(row, col)) {

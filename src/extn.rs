@@ -1,3 +1,13 @@
+//! Extension utilities for the spreadsheet engine.
+//!
+//! This module provides support for:
+//! - CSV export/import
+//! - Terminal display and value highlighting
+//! - Histogram generation
+//! - Group assignment of formulas
+//! - Formula rendering
+//! - Dependency inspection and debug tools
+
 #[cfg(feature = "modee")]
 use std::fs::File;
 #[cfg(feature = "modee")]
@@ -16,6 +26,14 @@ use crate::depend::get_adj_list;  // Changed from depend to crate::depend
     // Changed from vim to crate::vim
 
 #[cfg(feature = "modee")]
+/// Exports the spreadsheet contents to a CSV file.
+/// 
+/// # Arguments
+/// * `filename` - The name of the file to write to.
+/// * `sheet` - A reference to the spreadsheet to export.
+/// 
+/// # Returns
+/// An `io::Result<()>` indicating success or failure.
 pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()> {
     let file = File::create(filename)?;
     let mut writer = BufWriter::new(file);
@@ -35,6 +53,13 @@ pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()>
     Ok(())
 }
 #[cfg(feature = "modee")]
+/// Initializes the spreadsheet from a CSV file.
+/// 
+/// Reads values line by line and populates the sheet's cells.
+/// 
+/// # Arguments
+/// * `filename` - The CSV file path to load.
+/// * `sheet` - The spreadsheet to modify.
 pub fn init_from_csv(filename: &str, sheet: &mut Spreadsheet) {
   
     let file = File::open(filename).expect("Unable to open file");
@@ -58,6 +83,15 @@ pub fn init_from_csv(filename: &str, sheet: &mut Spreadsheet) {
     }
 }
 #[cfg(feature = "modee")]
+/// Assigns a formula to multiple cells in a looped fashion by substituting a variable.
+/// 
+/// # Arguments
+/// * `formula` - The formula string containing a loop variable.
+/// * `var` - The loop variable to replace.
+/// * `start` - The starting index of the loop.
+/// * `stop` - The ending index of the loop.
+/// * `sheet` - The spreadsheet to modify.
+/// * `v` - A mutable flag set to 0 on failure.
 pub fn group_assign(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
     if start>stop {*v=0;return;}
     
@@ -81,6 +115,12 @@ fn get_terminal_size() -> (usize, usize) {
     }
 }
 #[cfg(feature = "modee")]
+/// Displays a portion of the spreadsheet in the terminal based on terminal size.
+/// 
+/// # Arguments
+/// * `sheet` - The spreadsheet to display.
+/// * `r` - Maximum row to display.
+/// * `c` - Maximum column to display.
 pub fn display_term(sheet: &Spreadsheet,r:usize,c:usize) {
    
     let (mut max_term_c, mut max_term_r )= get_terminal_size();
@@ -115,6 +155,12 @@ use crossterm::{terminal::{size}};
 
 
 #[cfg(feature = "modee")]
+/// Renders a histogram for a range of cell values in the terminal.
+/// 
+/// # Arguments
+/// * `sheet` - The spreadsheet containing the data.
+/// * `r1`, `c1`, `r2`, `c2` - Coordinates defining the range.
+/// * `v` - A mutable flag set to 0 on failure.
 pub fn display_histo(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize, v: &mut i32) {
     if r1 > r2 || c1 > c2 || r1<1 || c1<1 || r2>sheet.rows || c2>sheet.cols { 
         *v = 0;
@@ -152,6 +198,11 @@ pub fn display_histo(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: u
     }
 }
 #[cfg(feature = "modee")]
+/// Prints reverse dependencies (cells that depend on the given cell).
+/// 
+/// # Arguments
+/// * `sheet` - The spreadsheet to inspect.
+/// * `r`, `c` - The cell coordinates.
 pub fn print_revdep(sheet: & Spreadsheet, r: usize, c: usize) {
     if r > sheet.rows || c > sheet.cols {
         println!("Invalid cell reference.");
@@ -171,6 +222,11 @@ pub fn print_revdep(sheet: & Spreadsheet, r: usize, c: usize) {
 }
 
 #[cfg(feature = "modee")]
+/// Generates a readable formula string for a given formula representation.
+/// 
+/// # Arguments
+/// * `r`, `c` - The coordinates of the cell.
+/// * `formula` - The internal formula representation.
 pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usize))) -> String {
     let (symbol, (b, col1), (d, col2)) = formula;
 
@@ -213,6 +269,11 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
     }
 }    
 #[cfg(feature = "modee")]
+/// Prints the direct dependencies of a given cell.
+/// 
+/// # Arguments
+/// * `sheet` - The spreadsheet to inspect.
+/// * `r`, `c` - The cell coordinates.
 pub fn print_dep(sheet: & Spreadsheet, r: usize, c: usize) {
     if r > sheet.rows || c > sheet.cols {
         println!("Invalid cell reference.");
@@ -231,6 +292,12 @@ pub fn print_dep(sheet: & Spreadsheet, r: usize, c: usize) {
 }
 
 #[cfg(feature = "modee")]
+/// Displays values in a specified cell range.
+/// 
+/// # Arguments
+/// * `sheet` - The spreadsheet to read from.
+/// * `r1`, `c1`, `r2`, `c2` - Cell range bounds.
+/// * `v` - A mutable flag set to 0 on failure.
 pub fn disp_val_range(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize,v: &mut i32) {
     // println!("{}",3);
     if r1 > r2 || c1 > c2 || r1<1 || c1<1 || r2>sheet.rows || c2>sheet.cols { 
@@ -252,6 +319,12 @@ pub fn disp_val_range(sheet: &Spreadsheet, r1: usize, c1: usize, r2: usize, c2: 
 }
 
 #[cfg(feature = "modee")]
+/// Displays formulas in a specified cell range.
+/// 
+/// # Arguments
+/// * `sheet` - The spreadsheet to read from.
+/// * `r1`, `c1`, `r2`, `c2` - Cell range bounds.
+/// * `v` - A mutable flag set to 0 on failure.
 pub fn disp_formula_range(sheet: & Spreadsheet, r1: usize, c1: usize, r2: usize, c2: usize,v : & mut i32) {
     if r1 > r2 || c1 > c2 || r1<1 || c1<1 || r2>sheet.rows || c2>sheet.cols {
         *v = 0; 
@@ -276,30 +349,13 @@ pub fn disp_formula_range(sheet: & Spreadsheet, r1: usize, c1: usize, r2: usize,
 use crossterm::style::Stylize;
 
 #[cfg(feature = "modee")]
+/// Highlights recently recalculated cells in the terminal display.
+/// 
+/// Uses color coding to indicate errors and valid results.
 pub fn highlight(sheet: & Spreadsheet) {
-    // let  r  = sheet.scroll_row;
-    // let  c  = sheet.scroll_col;
+    
     let highlight = &sheet.recalcs;
-    // for i in r..(r+10).min(sheet.rows) {
-    //     for j in c..(c+10).min(sheet.cols) {
-    //         if highlight.contains(&(i,j)) {
-    //             if sheet.cells[i][j].is_error==true {
-    //                 print!("{:<11} ", format!("{:?}","ERR").on_red());
-    //             }else {
-    //                 print!("{:<11} ", format!("{:?<11}",sheet.cells[i][j].value).on_green());
-    //             }
-    //         }else{
-    //             if sheet.cells[i][j].is_error==true {
-    //                 print!("ERR           ");
-    //             }else {
-    //                 print!("{:<11} ", sheet.cells[i][j].value);
-    //             }
-                
-    //         }
-    //     }
-    //     println!();
-    // }
-    // println!();
+    
     if !sheet.output_enabled {
         return;
     }
@@ -330,19 +386,7 @@ pub fn highlight(sheet: & Spreadsheet) {
             }
         }
     }
-        // if sheet.cells[i][j].is_error==true {
-            //                 print!("{:<11} ", format!("{:?}","ERR").on_red());
-            //             }else {
-            //                 print!("{:<11} ", format!("{:?<11}",sheet.cells[i][j].value).on_green());
-            //             }
-            //         }else{
-            //             if sheet.cells[i][j].is_error==true {
-            //                 print!("ERR           ");
-            //             }else {
-            //                 print!("{:<11} ", sheet.cells[i][j].value);
-            //             }
-
-        //}
+        
         println!();
     
 }
