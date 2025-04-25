@@ -1,8 +1,8 @@
 #[cfg(test)]
 mod tests {
     use cop290_rust_spreadsheet::spreadsheet::{
-        Spreadsheet, Cell, base_26, display_spreadsheet, 
-        handle_scrolling, disable_output, enable_output, scroll_to
+        base_26, disable_output, display_spreadsheet, enable_output, handle_scrolling, scroll_to,
+        Cell, Spreadsheet,
     };
     use std::collections::HashMap;
     use std::collections::HashSet;
@@ -34,7 +34,7 @@ mod tests {
     #[test]
     fn test_display_spreadsheet() {
         let mut sheet = create_test_spreadsheet(5, 5);
-        
+
         // Test with empty sheet
         sheet.output_enabled = true;
         display_spreadsheet(&sheet);
@@ -80,20 +80,20 @@ mod tests {
         assert_eq!(sheet.scroll_col, 0);
 
         // Try scrolling beyond bottom
-        // sheet.scroll_row = sheet.rows - 5;
-        // handle_scrolling(&mut sheet, "s");
-        // assert_eq!(sheet.scroll_row, sheet.rows - 10);
+        sheet.scroll_row = sheet.rows - 5;
+        handle_scrolling(&mut sheet, "s");
+        assert_eq!(sheet.scroll_row, sheet.rows - 5);
 
         // // Try scrolling beyond right
-        // sheet.scroll_col = sheet.cols - 5;
-        // handle_scrolling(&mut sheet, "d");
-        // assert_eq!(sheet.scroll_col, sheet.cols - 10);
+        sheet.scroll_col = sheet.cols - 5;
+        handle_scrolling(&mut sheet, "d");
+        assert_eq!(sheet.scroll_col, sheet.cols - 5);
     }
 
     #[test]
     fn test_output_control() {
         let mut sheet = create_test_spreadsheet(5, 5);
-        
+
         // Test disable_output
         sheet.output_enabled = true;
         disable_output(&mut sheet);
@@ -121,13 +121,13 @@ mod tests {
         assert_eq!(v, 1);
 
         // // Test invalid inputs
-        scroll_to(&mut sheet, "AA1", &mut v);  // Beyond column range
+        scroll_to(&mut sheet, "AA1", &mut v); // Beyond column range
         assert_eq!(v, 0);
 
-        scroll_to(&mut sheet, "A21", &mut v);  // Beyond row range
+        scroll_to(&mut sheet, "A21", &mut v); // Beyond row range
         assert_eq!(v, 0);
 
-        scroll_to(&mut sheet, "invalid", &mut v);  // Invalid format
+        scroll_to(&mut sheet, "invalid", &mut v); // Invalid format
         assert_eq!(v, 0);
     }
 
@@ -141,7 +141,7 @@ mod tests {
     #[test]
     fn test_spreadsheet_creation() {
         let sheet = create_test_spreadsheet(10, 15);
-        
+
         assert_eq!(sheet.rows, 10);
         assert_eq!(sheet.cols, 15);
         assert_eq!(sheet.scroll_row, 0);
@@ -150,4 +150,6 @@ mod tests {
         assert!(sheet.cells[0][0].value == 0);
         assert!(!sheet.cells[0][0].is_error);
     }
+
+    
 }
