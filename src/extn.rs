@@ -93,8 +93,11 @@ pub fn init_from_csv(filename: &str, sheet: &mut Spreadsheet) {
 /// * `sheet` - The spreadsheet to modify.
 /// * `v` - A mutable flag set to 0 on failure.
 pub fn group_assign(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
-    if start>stop {*v=0;return;}
-    
+
+    if stop>sheet.rows || start>sheet.rows || start>stop {
+        *v=0;
+        return;
+    }
     for n in start..(stop+1) {
         // Replace all instances of the loop variable with the current number
         let replaced_formula = formula.replace(var, &n.to_string());

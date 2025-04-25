@@ -278,7 +278,9 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                         exit_command_mode = true;
                                     }
                                     
-                                    
+                                    else if command=="q"{
+                                        return;
+                                    }
                                        
                                     else if command =="w"{
                                         stdout.write_all(b"\x1b[2K").unwrap(); 
@@ -417,7 +419,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                         if parts.len() == 3 {
                                             let old=parts[1];
                                             let new = parts[2];
-                                            let (Ok(old), Ok(new)) = (old.parse::<i32>(), new.parse::<i32>()) else {todo!();error_msg();};
+                                            let (Ok(old), Ok(new)) = (old.parse::<i32>(), new.parse::<i32>()) else {todo!();};
                                             for i in 0..sheet.rows{
                                                 for j in 0..sheet.cols{
                                                     if sheet.cells[i][j].value==old {
@@ -429,6 +431,9 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                     }
                                                 }
                                             }
+                                        }
+                                        else{
+                                            error_msg();
                                         }
                                         stdout.execute(cursor::MoveTo(0, 0)).unwrap();
                                         display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
@@ -729,8 +734,11 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
 
 #[cfg(feature = "modev")]
 pub fn group_assign_vim(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
-    if start>stop {*v=0;return;}
-    
+   
+    if stop>sheet.rows || start>sheet.rows || start>stop {
+        *v=0;
+        return;
+    }
     for n in start..(stop+1) {
         // Replace all instances of the loop variable with the current number
         let replaced_formula = formula.replace(var, &n.to_string());
@@ -746,6 +754,6 @@ pub fn group_assign_vim(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut
 pub fn error_msg(){
     stdout().write_all(b"\x1b[2K").unwrap();
     stdout().write_all(b"\x1b[G").unwrap();
-    stdout().write_all(format!("unrecognised_commmand").as_bytes()).unwrap();
+    stdout().write_all("unrecognised_commmand".as_bytes()).unwrap();
     stdout().flush().unwrap();
 }
