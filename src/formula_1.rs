@@ -1274,7 +1274,7 @@ pub fn stdev(
 use std::thread::sleep;
 use std::time::Duration;
 
-/// Sleep function for a cell (in seconds) ex. C1=SLEEP(A1) or C1=SLEEP(5)
+/// Sleep function for a cell (in seconds) ex. C1=SLEEP(A1) 
 pub fn sleep_cell(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -1326,6 +1326,8 @@ pub fn sleep_cell(
     }
 }
 
+
+/// Sleep function for a cell for the given value (in seconds) ex. C1=SLEEP(5)
 pub fn sleep_value(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),

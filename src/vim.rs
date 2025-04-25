@@ -33,7 +33,6 @@ use crossterm::{
     ExecutableCommand,
 };
 /// Parses keyboard inputs and handles the Vim-like mode of the spreadsheet application.
-
 #[cfg(feature = "modev")]
 pub fn vim_main(sheet: &mut Spreadsheet) {
     let mut stdout = stdout();
@@ -607,13 +606,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                 KeyCode::Backspace => {
                                     if !command.is_empty() {
                                         command.pop();
-
-                                        stdout.write_all("\u{001b}[2K".as_bytes()).unwrap(); // Clear entire line
-
-                                        stdout.write_all("\u{001b}[G".as_bytes()).unwrap(); // Move cursor to start
-
-                                        stdout.write_all(b":").unwrap(); // Write prompt
-                                        stdout.write_all(command.as_bytes()).unwrap(); // Write command
+                                        stdout.write_all(b"\x08 \x08").unwrap();
                                         stdout.flush().unwrap();
                                     }
                                 }
@@ -631,9 +624,9 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                     let y_pos = (1 + (cur_row - origin_row) * 2 + 1) as u16; // +1 for header row, +1 for content line
 
                     stdout.execute(cursor::MoveTo(x_pos, y_pos)).unwrap();
-
-                    stdout.write_all(b"\x1b[K").unwrap(); // Clear to end of line
-
+                    stdout.write_all(b"\x1b[s").unwrap();
+                    stdout.write_all(b"             ").unwrap();
+                    stdout.write_all(b"\x1b[13D").unwrap();
                     let mut cell_input = sheet.cells[cur_row][cur_col].value.to_string();
                     stdout.write_all(cell_input.as_bytes()).unwrap();
                     stdout.flush().unwrap();
@@ -665,10 +658,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                 KeyCode::Backspace => {
                                     if !cell_input.is_empty() {
                                         cell_input.pop();
-                                        // Redisplay the cell content
-                                        stdout.execute(cursor::MoveTo(x_pos, y_pos)).unwrap();
-                                        stdout.write_all(b"\x1b[K").unwrap(); // Clear to end of line
-                                        stdout.write_all(cell_input.as_bytes()).unwrap();
+                                        stdout.write_all(b"\x08 \x08").unwrap();
                                     }
                                 }
                                 KeyCode::Char(c) => {

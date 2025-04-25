@@ -125,3 +125,6 @@ help:
 	@echo "  make format       - Format the code"
 	@echo "  make check        - Check for errors"
 	@echo "  make test         - Run tests"
+	@echo "  make report"      - Generate .pdf report
+	@echo "  make doc          - Generate documentation"
+	@echo "  make coverage      - Generate code coverage report"
