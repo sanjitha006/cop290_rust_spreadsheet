@@ -88,16 +88,16 @@ jobs:
       run: cargo install cargo-tarpaulin
 
     - name: Run coverage
-      run: cargo tarpaulin --out Xml
+      run: cd .. && cargo tarpaulin --out Html 
 
     - name: Check coverage report exists
       run: |
-        if [ ! -f tarpaulin-report.xml ]; then
+        if [ ! -f tarpaulin-report.html ]; then
           echo "Coverage report not found!"
           exit 1
         fi
     - name: Upload coverage report manually
       run: |
         mkdir -p artifacts
-        cp tarpaulin-report.xml artifacts/
+        cp tarpaulin-report.html artifacts/
         echo "Coverage report uploaded manually."
