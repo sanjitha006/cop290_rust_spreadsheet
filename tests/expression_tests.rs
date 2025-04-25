@@ -2,8 +2,6 @@
 mod tests {
     use cop290_rust_spreadsheet::spreadsheet::{Spreadsheet, Cell};
     use cop290_rust_spreadsheet::expression::*;
-    use cop290_rust_spreadsheet::formula_1::*;
-    use cop290_rust_spreadsheet::depend::*;
     use std::collections::HashMap;
     use std::collections::HashSet;
 

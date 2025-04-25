@@ -120,6 +120,7 @@ pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str, v: &mut i32) {
     if row >= 1 && row <= sheet.rows && col >= 1 && col <= sheet.cols {
         sheet.scroll_row = row - 1;
         sheet.scroll_col = col - 1;
+        *v = 1;
     } else {
         *v = 0;
     }
