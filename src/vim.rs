@@ -34,7 +34,6 @@ use crossterm::{
 };
 /// Parses keyboard inputs and handles the Vim-like mode of the spreadsheet application.
 
-
 #[cfg(feature = "modev")]
 pub fn vim_main(sheet: &mut Spreadsheet) {
     let mut stdout = stdout();
