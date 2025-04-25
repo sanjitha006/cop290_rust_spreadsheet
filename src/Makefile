@@ -61,7 +61,7 @@
 CARGO = cargo
 TARGET_DIR = target/release
 EXEC = cop290_rust_spreadsheet 
-DEFAULT_ARGS = 3 3 # Default arguments for rows and columns
+DEFAULT_ARGS =10 10 # Default arguments for rows and columns
 
 # Default target
 all: $(TARGET_DIR)/spreadsheet

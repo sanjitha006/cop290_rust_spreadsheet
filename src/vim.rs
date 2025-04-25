@@ -30,8 +30,6 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
     let mut copied_data: Option<(usize, usize, usize, usize)> = None;
     let mut copied_values: Vec<Vec<i32>> = Vec::new();
 
-    
-    // Enable raw mode to prevent terminal from echoing characters
     crossterm::terminal::enable_raw_mode().unwrap();
     
     stdout.execute(Clear(ClearType::All)).unwrap();
@@ -44,7 +42,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
         stdout.flush().unwrap();
 
         if let Event::Key(KeyEvent { code, .. }) = read().unwrap() {
-            // Simple debouncing - ignore keypresses that are too close together
+          
             let now = std::time::Instant::now();
             if now.duration_since(last_key_time).as_millis() < 10 {
                 continue; 
@@ -161,6 +159,9 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                         
                                             
                                         } 
+                                        else{
+                                            error_msg();
+                                        }
                                         exit_command_mode = true;
                                     }
                                     
@@ -176,10 +177,14 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                 let stop = loop_args[2].parse::<i32>().unwrap_or(0);
                                                 let mut v=1;
                                                 group_assign_vim(formula, var, start as usize, stop as usize,sheet,&mut v);
+                                             
+                                                if v==0 {
+                                                    error_msg();
+                                                }
                                                 stdout.execute(cursor::MoveTo(0, 0)).unwrap();
                                                 display_sheet(sheet, cur_row, cur_col, &mut stdout,origin_row,origin_col);
                                                 exit_command_mode = true;
-                                                //spreadsheet::display_spreadsheet(&sheet);
+                                            
                                             } 
                                         } 
                                     }
@@ -212,12 +217,11 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                     KeyCode::Char(c) => {
                                                         dimensions.push(c);
                                                         stdout.write_all(&[c as u8]).unwrap();
-                                                        stdout.flush().unwrap(); // Add this line if not already present
+                                                        stdout.flush().unwrap(); 
                                                     },
                                                     KeyCode::Backspace => {
                                                         if !dimensions.is_empty() {
                                                             dimensions.pop();
-                                                            // Handle backspace by moving cursor back, writing a space, then moving back again
                                                             stdout.write_all(b"\x08 \x08").unwrap();
                                                             stdout.flush().unwrap();
                                                         }
@@ -238,10 +242,9 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                             if parts.len() == 2 {
                                                 if let (Ok(r), Ok(c)) = (parts[0].parse::<usize>(), parts[1].parse::<usize>()) {
                                                     if r > 0 && c > 0 && cur_row + r <= sheet.rows && cur_col + c <= sheet.cols {
-                                                        // Store copy information
+                                                    
                                                         copied_data = Some((cur_row, cur_col, r, c));
                                                         
-                                                        // Copy values
                                                         copied_values = Vec::with_capacity(r);
                                                         for a in 0..r {
                                                             let mut row_vals = Vec::with_capacity(c);
@@ -250,34 +253,33 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                             }
                                                             copied_values.push(row_vals);
                                                         }
-                                                        
-                                                        // Optional: Show confirmation message
+                                                       
                                                         stdout.write_all(b"\x1b[2K").unwrap();
                                                         stdout.write_all(b"\x1b[G").unwrap();
                                                         stdout.write_all(format!("Copied {}x{} range", r, c).as_bytes()).unwrap();
                                                         stdout.flush().unwrap();
                                                         
-                                                        // No need to wait for key press here - remove this line
-                                                        // if let Event::Key(_) = read().unwrap() {}
+                                                  
                                                     }
+                                                    else{
+                                                        error_msg();
+                                                    }
+
+                                                }
+                                                else{
+                                                    error_msg();
                                                 }
                                             }
                                         }
                                         
-                                        // Redraw the sheet and exit command mode
+                                        
                                         stdout.execute(cursor::MoveTo(0, 0)).unwrap();
                                         display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
                                         exit_command_mode = true;
                                     }
                                     
                                     
-                                        // clear
-                                        // prompt enter
-                                        // read the values split whitespace
-                                        // check if valid
-                                        // store it(initialize oopar)
-                                        // exit and print as usual ending
-
+                                       
                                     else if command =="w"{
                                         stdout.write_all(b"\x1b[2K").unwrap(); 
                                         stdout.write_all(b"\x1b[G").unwrap(); 
@@ -305,12 +307,11 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                     KeyCode::Char(c) => {
                                                         dimensions.push(c);
                                                         stdout.write_all(&[c as u8]).unwrap();
-                                                        stdout.flush().unwrap(); // Add this line if not already present
+                                                        stdout.flush().unwrap(); 
                                                     },
                                                     KeyCode::Backspace => {
                                                         if !dimensions.is_empty() {
                                                             dimensions.pop();
-                                                            // Handle backspace by moving cursor back, writing a space, then moving back again
                                                             stdout.write_all(b"\x08 \x08").unwrap();
                                                             stdout.flush().unwrap();
                                                         }
@@ -331,10 +332,9 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                             if parts.len() == 2 {
                                                 if let (Ok(r), Ok(c)) = (parts[0].parse::<usize>(), parts[1].parse::<usize>()) {
                                                     if r > 0 && c > 0 && cur_row + r <= sheet.rows && cur_col + c <= sheet.cols {
-                                                        // Store copy information
+                                                   
                                                         copied_data = Some((cur_row, cur_col, r, c));
                                                         
-                                                        // Copy values
                                                         copied_values = Vec::with_capacity(r);
                                                         for a in 0..r {
                                                             let mut row_vals = Vec::with_capacity(c);
@@ -349,20 +349,23 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                             copied_values.push(row_vals);
                                                         }
                                                         
-                                                        // Optional: Show confirmation message
                                                         stdout.write_all(b"\x1b[2K").unwrap();
                                                         stdout.write_all(b"\x1b[G").unwrap();
                                                         stdout.write_all(format!("Copied {}x{} range", r, c).as_bytes()).unwrap();
                                                         stdout.flush().unwrap();
                                                         
-                                                        // No need to wait for key press here - remove this line
-                                                        // if let Event::Key(_) = read().unwrap() {}
+                                                        
                                                     }
+                                                    else{
+                                                        error_msg();
+                                                    }
+                                                }
+                                                else{
+                                                    error_msg();
                                                 }
                                             }
                                         }
                                         
-                                        // Redraw the sheet and exit command mode
                                         stdout.execute(cursor::MoveTo(0, 0)).unwrap();
                                         display_sheet(sheet, cur_row, cur_col, &mut stdout, origin_row, origin_col);
                                         exit_command_mode = true;
@@ -410,12 +413,11 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                     }
                                     
                                     else if command.starts_with("%s/") {
-                                        //let _is_global = command.starts_with("%");
                                         let parts: Vec<&str> = command.split('/').collect();
                                         if parts.len() == 3 {
                                             let old=parts[1];
                                             let new = parts[2];
-                                            let (Ok(old), Ok(new)) = (old.parse::<i32>(), new.parse::<i32>()) else {todo!()};
+                                            let (Ok(old), Ok(new)) = (old.parse::<i32>(), new.parse::<i32>()) else {todo!();error_msg();};
                                             for i in 0..sheet.rows{
                                                 for j in 0..sheet.cols{
                                                     if sheet.cells[i][j].value==old {
@@ -436,12 +438,11 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                     }
                                     else{
                                         let mut v=1;
-                                        let x=find_r_c(0,command.as_str(),sheet.rows,sheet.cols);
-
+                                        let x=find_r_c(0,command.as_str(),sheet.rows,sheet.cols);                                       
                                         
                                         if let Some(tuple) =x {
                                                 
-                                                if tuple.2 == command.len() {  //cell navigation
+                                                if tuple.2 == command.len() {
                                                     cur_row = tuple.0 - 1;
                                                     cur_col = tuple.1 - 1;
                                         
@@ -465,8 +466,14 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                 }
                                                 else{
                                                     find_row_and_column(sheet, command.as_str(), &mut v); //formula assignmrnt
+                                                    if v==0 {
+                                                        error_msg();
+                                                    }
                                                 }
                                            
+                                        }
+                                        else{
+                                            error_msg();
                                         }
                                         
                                         
@@ -493,7 +500,6 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                     if !command.is_empty() {
                                         command.pop();
                                         
-                                        //Use ANSI sequences to handle display
                                         stdout.write_all("\u{001b}[2K".as_bytes()).unwrap(); // Clear entire line
 
                                         stdout.write_all("\u{001b}[G".as_bytes()).unwrap();  // Move cursor to start
@@ -508,7 +514,6 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                         }
                     }
                     
-                    // Hide cursor and return to normal mode
                     stdout.execute(crossterm::cursor::Hide).unwrap();
                 }
                 KeyCode::Char('i') => {
@@ -735,4 +740,12 @@ pub fn group_assign_vim(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut
         }
     }
     *v=1;
+}
+
+#[cfg(feature = "modev")]
+pub fn error_msg(){
+    stdout().write_all(b"\x1b[2K").unwrap();
+    stdout().write_all(b"\x1b[G").unwrap();
+    stdout().write_all(format!("unrecognised_commmand").as_bytes()).unwrap();
+    stdout().flush().unwrap();
 }
