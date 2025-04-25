@@ -88,6 +88,8 @@ ext2:
 clean:
 	$(CARGO) clean
 	rm -rf target/release
+	rm -f report.aux report.log report.pdf report.out report.fdb_latexmk report.fls report.toc
+
 
 # Format the code
 format:
@@ -107,8 +109,12 @@ doc:
 coverage:
 	cd .. && cargo tarpaulin --out Html --features "moden"
 
+report: report.pdf
 
-# Help
+
+report.pdf: report.tex
+	latexmk -pdf -f -interaction=nonstopmode report.tex
+
 help:
 	@echo "Usage:"
 	@echo "  make              - Build the project in release mode"

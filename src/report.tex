@@ -1,0 +1,685 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{hyperref}
+  \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+  \geometry{margin=1in}
+
+%=== Listings setup for Rust ================================================
+\definecolor{keywordcolor}{RGB}{0,0,180}
+\definecolor{commentcolor}{RGB}{0,150,0}
+\definecolor{stringcolor}{RGB}{180,0,0}
+
+\lstdefinelanguage{Rust}{
+  keywords={as,break,const,continue,crate,else,enum,extern,false,fn,for,if,impl,in,let,loop,match,mod,move,mut,pub,ref,return,self,Self,static,struct,super,trait,true,type,unsafe,use,where,while},
+  ndkeywords={},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/}{/},
+  string=[b]",
+}
+
+\lstset{
+  language        = Rust,
+  basicstyle      = \ttfamily\small,
+  keywordstyle    = \color{keywordcolor}\bfseries,
+  commentstyle    = \color{commentcolor}\itshape,
+  stringstyle     = \color{stringcolor},
+  showstringspaces=false,
+  frame           = single,
+  breaklines      = true,
+  numbers         = left,
+  numberstyle     = \tiny,
+  stepnumber      = 1,
+  numbersep       = 5pt,
+  tabsize         = 2,
+  captionpos      = b,
+}
+
+%==========================================================================
+
+\title{COP290 Rust Lab Spreadsheet Report}
+\author{
+  Gangula Hari Charani\\2023CS10647
+  \and
+  G Vinuthna \\2023CS11091
+  \and
+  S Sanjitha\\2023CS50734
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+This report documents the design and implementation of a terminal-based spreadsheet application developed in Rust as part of the COP290 course. The project aims to create a user-friendly yet powerful spreadsheet tool, extending the functionalities developed in the C lab with advanced features and support for a Vim-like interface. The application supports operations such as cell editing, formula computation, bulk operations, file import/export, and data visualization.
+
+c
+
+The \lstinline{Cell} struct models the value and error state of individual cells. We maintain two \lstinline{HashMap} structures: one for formulas and another for dependencies. Additionally, we use a \lstinline{HashSet} called \lstinline{recalcs} to highlight cells that require recalculation.
+
+\section{Interfaces Between Software Modules}
+\label{sec:interfaces}
+
+We have developed a modular codebase with a separate module for Vim mode, which works when the usual command is typed with a \texttt{--vim} flag. The directory structure can be seen by the module imports in the main file of the code.
+
+\subsection{Directory Structure and Module Imports}
+
+\begin{lstlisting}[language=Rust, caption={Modules used in our project}, label=lst:modules]
+mod spreadsheet;
+mod expression;
+mod formula_1;
+mod depend;
+mod extn;
+mod new;
+mod vim;
+\end{lstlisting}
+
+\subsection{Module Responsibilities and Interfaces}
+
+\begin{description}
+
+\item[\texttt{spreadsheet}] 
+Manages the main spreadsheet functionalities including rendering, scrolling, and toggling output.
+
+\begin{lstlisting}[language=Rust, caption={Key functions across module spreadsheet}, label=lst:functions]
+pub fn display_spreadsheet(sheet: &Spreadsheet)
+pub fn handle_scrolling(sheet: &mut Spreadsheet, dir: &str)
+pub fn enable_output(sheet: &mut Spreadsheet)
+pub fn disable_output(sheet: &mut Spreadsheet)
+pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str, v: &mut i32)
+pub fn base_26(x: usize) -> String
+
+impl Spreadsheet {
+    pub fn new(rows: usize, cols: usize) -> Self
+}
+
+impl Cell {
+    pub fn new() -> Self
+}
+\end{lstlisting}
+
+\item[\texttt{expression}] 
+Responsible for parsing and evaluating mathematical or logical expressions. It provides utilities to interpret strings entered into cells and convert them into meaningful values.
+
+\item[\texttt{formula\_1}] 
+Implements the logic behind formula-based computations in the spreadsheet. Supports both binary operations and aggregate functions across cell ranges.
+
+\textbf{Implemented Functions Include:}
+\begin{itemize}
+  \item \texttt{SUM}, \texttt{AVG}, \texttt{MIN}, \texttt{MAX}, \texttt{STDEV}
+  \item Arithmetic operations: addition, subtraction, multiplication, division
+  \item \texttt{assigncell}, \texttt{assignvalue}, and \texttt{SLEEP}
+\end{itemize}
+
+\textbf{Functionality Highlights:}
+\begin{itemize}
+  \item Dependency-aware formula evaluation
+  \item DFS-based cycle detection using \texttt{check\_cycle}
+  \item Updates tracked in \texttt{sheet.dependencies}
+\end{itemize}
+
+\begin{lstlisting}[language=Rust, caption={Key functions across module formulae\_1}, label=lst:formula]
+pub fn additionofvalueandcell(...)
+pub fn additionofcellandvalue(...)
+pub fn additionwithcells(...)
+pub fn additionwithvalues(...)
+pub fn subtraction(...)
+pub fn multiplication(...)
+pub fn division(...)
+pub fn assigncell(...)
+pub fn assignvalue(...)
+pub fn sleep(...)
+\end{lstlisting}
+
+\item[\texttt{depend}] 
+Handles dependency tracking and cycle detection.
+
+\begin{lstlisting}[language=Rust, caption={Key functions across module depend}, label=lst:depend-functions]
+pub fn dfs_remove_depend(...)
+pub fn check_cycle(...)
+pub fn dfs_recalc(...)
+pub fn dfs_check(...)
+pub fn dfs_check_1(...)
+pub fn inorder(...)
+pub fn recalculate(...)
+pub fn get_adj_list(...)
+\end{lstlisting}
+
+\item[\texttt{new}] 
+Contains helper functions, formatting tools, and general utilities.
+
+\item[\texttt{vim}] 
+Implements Vim-like navigation and editing, activated using the \texttt{--vim} flag.
+
+\end{description}
+
+\subsection{Inter-Module Communication}
+
+\begin{itemize}
+  \item \texttt{spreadsheet} exposes core types and functions for all modules.
+  \item \texttt{expression} and \texttt{formula\_1} handle formula parsing and evaluation.
+  \item \texttt{depend} ensures proper recomputation and acyclic updates.
+  \item \texttt{vim} interacts with the core rendering and editing logic.
+\end{itemize}
+
+\subsection{Benefits of the Modular Design}
+
+\begin{itemize}
+  \item \textbf{Ease of Testing}: Each module can be independently unit tested.
+  \item \textbf{Code Reusability}: Shared logic reduces redundancy.
+  \item \textbf{Extensibility}: New formulas or interfaces can be added with minimal friction.
+  \item \textbf{Maintainability}: Clean boundaries reduce bugs and ease future updates.
+\end{itemize}
+
+
+
+
+
+\documentclass{article}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\lstset{
+    language=Rust,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{green!60!black},
+    numbers=left,
+    numberstyle=\tiny,
+    breaklines=true
+}
+
+\begin{document}
+
+\title{Vim Mode Implementation for Spreadsheet}
+\author{COP290 Project}
+\date{\today}
+
+\maketitle
+
+\section{Design Justification}
+
+This section presents the rationale behind the architectural and implementation choices made in the spreadsheet system. The focus is on ensuring robustness, extensibility, maintainability, and performance.
+
+\subsection*{Separation of Concerns}
+The codebase is organized into logically distinct modules, each with a single, well-defined purpose:
+\begin{itemize}
+    \item \texttt{spreadsheet.rs} manages the core spreadsheet structure, cell representation, and rendering logic.
+    \item \texttt{expression.rs} is responsible for parsing user commands and dispatching formula-specific operations.
+    \item \texttt{depend.rs} handles dependency tracking, cycle detection, and recalculation using DFS and topological traversal.
+\end{itemize}
+This clear division ensures that changes in one module (e.g., formula logic) do not affect others (e.g., visualization or scrolling), facilitating maintainability and modular testing.
+
+\subsection*{Performance}
+The system prioritizes efficient access and updates:
+\begin{itemize}
+    \item Cells are stored in a flat \texttt{Vec<Vec<Cell>>} grid, enabling constant-time access for read and write operations.
+    \item Formula parsing avoids unnecessary memory allocation by using character-level iteration and \texttt{shrink\_to\_fit()} when collecting input.
+    \item Column labels are generated using byte arithmetic instead of string operations, minimizing performance overhead.
+    \item Recalculation of dependent cells uses a depth-first post-order traversal to compute an optimal update sequence.
+\end{itemize}
+
+\subsection*{Extensibility}
+The architecture supports incremental expansion of functionality:
+\begin{itemize}
+    \item New formulas are easily incorporated into the \texttt{call\_by\_formulae} and \texttt{calc} functions using unique integer codes.
+    \item Range-based operations like \texttt{SUM}, \texttt{AVG}, \texttt{MIN}, \texttt{STDEV} are handled using pattern-matched dispatch and clean helper abstractions.
+    \item Dependency propagation is managed independently in \texttt{depend.rs}, allowing new formula types to reuse existing logic without rewriting graph traversal code.
+\end{itemize}
+
+\subsection*{Safety}
+Rust's type and ownership system ensures safety across the application:
+\begin{itemize}
+    \item Borrowing rules prevent data races and enforce memory safety without needing manual memory management.
+    \item Pattern matching on enums like \texttt{Option} and \texttt{Result} enables exhaustive handling of edge cases and fallback behavior.
+    \item All critical operations involving cell updates or dependency resolution return a mutable status flag (\texttt{v}) to indicate success or failure.
+\end{itemize}
+
+\subsection*{Memory Efficiency}
+Memory is used judiciously across the application:
+\begin{itemize}
+    \item Dependencies are stored in \texttt{HashMap} structures that are pruned of empty entries, minimizing memory footprint.
+    \item Only cells containing formulas or with dependencies are tracked in metadata structures like \texttt{formulas} and \texttt{dependencies}.
+    \item Character vectors are explicitly shrunk after parsing to release unused memory.
+\end{itemize}
+
+\subsection*{Error Handling}
+The application provides structured, user-friendly error management:
+\begin{itemize}
+    \item Invalid commands, malformed inputs, and out-of-bound cell references are handled explicitly through validation logic in \texttt{expression.rs}.
+    \item Errors during evaluation (e.g., division by zero or invalid cell references) are propagated by setting the \texttt{is\_error} flag on affected cells.
+    \item Circular dependencies are detected using DFS with backtracking, and flagged before updates are applied, preventing infinite loops.
+\end{itemize}
+\subsection*{Minimal Cognitive Load}
+\begin{itemize}
+The project structure is easy to navigate — each module addresses a specific problem, and naming conventions align closely with functionality. This makes it easier for new developers to understand and extend the code without steep onboarding.
+\end{itemize}
+\subsection*{Terminal-Native Design, not GUI-Dependent}
+
+By intentionally building a TUI (terminal user interface), we designed with constraints in mind — prioritizing performance, clarity, and minimalism. This focus led to creative solutions like cell highlighting, Vim-style navigation, and inline histograms, all without needing external graphics libraries.
+
+\subsection*{Built with Testability in Mind}
+
+Modules such as `formula_1.rs` and `depend.rs` can be tested in isolation. Their functions do not depend on side effects or global state, which simplifies both unit testing and debugging. This makes the codebase sustainable for long-term use and academic demonstration.
+
+\subsection*{6. Clear Upgrade Path}
+
+The architecture leaves room for advanced features (e.g., undo/redo, formula trees, collaborative editing) without requiring redesign. All current logic — from dependency management to rendering — sits atop well-defined interfaces that can be overridden or extended when needed.
+
+\subsection*{Summary}
+
+In summary, the design of this system reflects not only sound software principles but also an awareness of practical developer workflows, long-term code health, and user-focused improvements. It achieves a balance between performance, usability, and extensibility.
+
+\subsection{Module Design Principles}
+
+\subsubsection*{Single Responsibility Principle}
+Each module serves a distinct purpose:
+\begin{itemize}
+    \item \texttt{expression.rs} handles formula parsing and dispatch logic.
+    \item \texttt{depend.rs} is dedicated to managing cell dependency graphs and recalculations.
+    \item \texttt{spreadsheet.rs} handles grid construction, display logic, and base-level cell management.
+\end{itemize}
+
+\subsubsection*{Information Hiding}
+Implementation details are encapsulated within their respective modules:
+\begin{itemize}
+    \item Internal fields like cell values, error states, and dependency graphs are not exposed directly.
+    \item Only necessary data and methods are made public, encouraging a clean interface.
+\end{itemize}
+
+\subsubsection*{Dependency Management}
+The system accurately tracks relationships between cells:
+\begin{itemize}
+    \item Directed edges in the dependency graph enable precise recalculation paths.
+    \item DFS-based cycle detection avoids invalid updates and ensures topological correctness.
+    \item When a formula is updated or deleted, the system prunes old dependencies before inserting new ones.
+\end{itemize}
+
+\subsubsection*{Optimized Algorithms}
+Algorithmic choices are made to maintain responsiveness and correctness:
+\begin{itemize}
+    \item Topological sorting ensures formulas are evaluated in the correct order.
+    \item Path-based cycle checks avoid unnecessary recomputation and prevent stack overflows.
+    \item Scrolling and viewing logic operates on fixed-size windows for efficient terminal output.
+\end{itemize}
+
+\section{Design Evolution and Modifications}
+
+Over the course of development, several key design changes were made to improve code clarity, performance, and scalability. These adjustments were informed by both technical requirements and real-world testing.
+
+\subsection*{1. Dependency Graph Representation}
+
+\textbf{Original Approach:} We used a 2D matrix (Vec<Vec<bool>>) to track dependencies between cells. This approach quickly became memory-intensive and inefficient, especially for sparse graphs.
+
+\textbf{Updated Approach:} We moved to using a \texttt{HashMap<(usize, usize), HashMap<(usize, usize), ()>>}, which stores only active edges in the graph.
+
+\begin{lstlisting}[language=Rust, caption=Modified dependency representation]
+pub dependencies: HashMap<(usize, usize), HashMap<(usize, usize), ()>>,
+\end{lstlisting}
+
+This change drastically reduced memory usage and allowed more efficient dependency updates and traversal.
+
+\subsection*{2. Error Propagation and Formula Evaluation}
+
+\textbf{Initial Design:} Formula parsing returned a result directly and printed errors on the fly. There was no way to track which cells had invalid formulas once execution completed.
+
+\textbf{Improved Design:} We added an \texttt{is\_error} field to the \texttt{Cell} struct to persist error state.
+
+\begin{lstlisting}[language=Rust]
+pub struct Cell {
+    pub is_error: bool,
+    pub value: i32,
+}
+\end{lstlisting}
+
+This enabled visual cues during rendering and better handling during recalculations.
+
+\subsection*{3. Modularization of Vim Mode}
+
+\textbf{Earlier Implementation:} Vim-like input was embedded inside the core rendering and scrolling logic, causing confusion and violating separation of concerns.
+
+\textbf{Refactor:} We separated the Vim handling logic into its own module \texttt{vim.rs}, triggered via a command-line flag.
+
+\begin{lstlisting}[language=Rust]
+// main.rs
+mod vim;
+if args.contains(&"--vim".to_string()) {
+    vim::launch(sheet);
+}
+\end{lstlisting}
+
+This isolated all Vim-style commands, enabling easier debugging and feature extensions.
+
+\subsection*{4. Formula Execution Overhaul}
+
+\textbf{Initial Logic:} All formula operations were hard-coded in a single dispatch function.
+
+\textbf{Redesign:} We moved formula functions into \texttt{formula\_1.rs} and introduced pattern-based dispatch using integer tags and enums. This made it easier to extend support for new functions (e.g., STDEV).
+
+\begin{lstlisting}[language=Rust]
+// Example formula operation
+pub fn additionofvalueandcell(...) -> i32 { ... }
+pub fn assignvalue(...) -> Result<(), String> { ... }
+\end{lstlisting}
+
+\subsection*{5. UI Modifications for Feedback}
+
+Initially, we displayed all output via simple \texttt{println!()} commands. To enhance UX, we added a popup-like interface that draws to specific terminal coordinates using the \texttt{crossterm} crate.
+
+\begin{lstlisting}[language=Rust, caption=Popup display]
+queue!(
+    stdout,
+    cursor::MoveTo(0, popup_y),
+    Print("Cell A1: 42\nDependencies: B1, C2")
+)?;
+\end{lstlisting}
+
+This offered better clarity and improved usability during live demos.
+
+\subsection*{Summary}
+These design changes reflect a natural evolution toward cleaner separation, more maintainable code, and better runtime performance. We used actual usage feedback and iterative testing to inform these improvements, demonstrating the importance of flexible architecture in software design.
+
+\documentclass{article}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\lstset{
+    language=Rust,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{green!60!black},
+    numbers=left,
+    numberstyle=\tiny,
+    breaklines=true
+}
+
+
+
+\section{Features and Benefits}
+
+\subsection*{Highlighting Functionality}
+To improve the user experience and debugging capability during spreadsheet usage, we implemented a custom \texttt{highlight()} function. This function visually distinguishes recalculated cells and error cells in the terminal output. Recalculated cells are highlighted in green, while cells with errors are shown in red. This feature is integrated into the display pipeline and is conditionally invoked based on the \texttt{output\_enabled} flag.
+
+The function checks the \texttt{recalcs} \texttt{HashSet} to determine which cells require updates and uses color-coded formatting to reflect their status. This significantly improves the user's ability to track changes and detect faulty formulas during runtime.
+
+\subsection*{Text-based Histogram Display}
+
+We implemented a custom function, \texttt{display\_histo()}, to visualize numerical values in the spreadsheet as a histogram directly in the terminal. This function accepts a rectangular range of cells, extracts their values, and prints a scaled horizontal bar chart using Unicode characters.
+
+The histogram helps users intuitively understand the relative magnitude of cell values without manually scanning through the data. It adapts dynamically to the terminal width, and each bar is labeled with the corresponding cell name and its numerical value.
+
+Key features of the function include:
+\begin{itemize}
+  \item Dynamic terminal width adaptation using \texttt{crossterm::size()}.
+  \item Graceful handling of invalid ranges or zero maximum value.
+  \item Uses Unicode block character \texttt for visual clarity.
+  \item Scales all bars proportionally to the maximum value in the range.
+\end{itemize}
+
+This feature not only enhances data interpretation but also demonstrates the potential of terminal-based visualization tools in Rust.
+\noindent Example output of \texttt{display\_histo(A1:A4)}:
+
+\subsection*{Addition of Recalculation Tracking}
+
+As the project progressed, we realized the need to visually differentiate cells whose values had been updated due to dependency changes or formula evaluations. To achieve this, we modified the \texttt{Spreadsheet} struct by introducing a new field:
+
+\begin{lstlisting}[language=Rust]
+pub recalcs: HashSet<(usize, usize)>,
+\end{lstlisting}
+
+This \texttt{recalcs} set keeps track of all cells that were modified during a recalculation cycle. It is populated during formula evaluations and dependency propagation in the \texttt{depend.rs} module.
+
+This addition enabled us to implement the \texttt{highlight()} function, which visually marks updated cells (in green) and error cells (in red) in the terminal. This was a crucial improvement for both user experience and debugging visibility, allowing users to instantly identify affected areas in the spreadsheet after any operation.
+\subsection*{Relocation of Formula and Dependency Metadata}
+
+In the initial stages of development, formula-related data and dependency tracking were stored directly inside each \texttt{Cell} instance. While this design simplified access for individual cell updates, it quickly became inefficient in terms of memory usage, especially since most cells in the grid are empty or contain plain values.
+
+To optimize space and improve performance, we refactored the design by moving formula and dependency metadata into centralized structures within the \texttt{Spreadsheet} struct:
+
+\begin{lstlisting}[language=Rust]
+pub formulas: HashMap<(usize, usize), FormulaData>,
+pub dependencies: HashMap<(usize, usize), HashMap<(usize, usize), ()>>,
+\end{lstlisting}
+
+This change ensures that only the subset of cells with active formulas or dependencies are tracked, greatly reducing memory overhead in large grids. Additionally, this decoupling simplifies the \texttt{Cell} structure and allows for more efficient formula lookup, update propagation, and dependency management using graph traversal algorithms.
+
+This modification was a key step toward building a scalable, sparse-friendly spreadsheet system.
+\subsection*{Optimizing Graph Traversal with HashSet}
+
+Initially, during dependency resolution and cycle detection (especially in DFS traversal), we used a 2D boolean matrix or nested \texttt{Vec<Vec<bool>>} structures to keep track of visited cells. While functional, this approach consumed unnecessary memory for large spreadsheets, especially since the number of active cells is often sparse.
+
+To address this, we transitioned to using a \texttt{HashSet<(usize, usize)>} to represent the set of visited cells during traversals:
+
+\begin{lstlisting}[language=Rust]
+let mut visited: HashSet<(usize, usize)> = HashSet::new();
+\end{lstlisting}
+
+This change had multiple advantages:
+\begin{itemize}
+  \item Reduced memory usage by only storing actively visited nodes.
+  \item Improved performance during DFS and recalculation passes.
+  \item Cleaner, more idiomatic Rust code using set operations.
+\end{itemize}
+
+This adjustment further aligned with our overall goal of making the spreadsheet system memory-efficient and responsive, particularly when dealing with complex formula dependencies or large input ranges.
+
+\subsection*{CSV Export Functionality}
+
+We implemented the \texttt{export\_to\_csv()} function to allow users to export the current state of the spreadsheet into a standard CSV (Comma-Separated Values) file. This feature enables users to store data persistently and open it using other tools such as Excel, Google Sheets, or Python scripts.
+
+
+\noindent
+This function iterates over all cells in the spreadsheet, converts each value to a string, and writes them row by row into a file using buffered I/O for performance. The use of Rust's \texttt{BufWriter} and error propagation via \texttt{Result} ensures that the function is both efficient and robust.
+
+\textbf{Key Benefits:}
+\begin{itemize}
+  \item Enables seamless interoperability with external tools and systems.
+  \item Provides a lightweight mechanism to persist spreadsheet state.
+  \item Easy to modify for more complex exports (e.g., including formulas or error states).
+\end{itemize}
+\subsection*{Addition of CSV Export Functionality}
+
+During the latter stages of development, we recognized the importance of allowing users to persist spreadsheet data beyond a single session. As a result, we introduced a file export feature through the \texttt{export\_to\_csv()} function.
+
+\begin{lstlisting}[language=Rust]
+pub fn export_to_csv(filename: &str, sheet: &Spreadsheet) -> std::io::Result<()> {
+    // Writes all cell values to a CSV file
+}
+\end{lstlisting}
+
+This design change required minimal structural modification but added significant usability. It serializes the current spreadsheet state into a widely supported CSV format, compatible with tools like Excel, Google Sheets, and Python data libraries.
+
+We opted to use Rust's \texttt{BufWriter} for efficient file I/O and ensured error-safe writing using the \texttt{Result} pattern. This addition made the application more practical and production-ready, expanding its utility beyond a simple terminal tool.
+\subsection*{CSV Import Functionality}
+
+The application supports seamless integration with existing data via CSV files:
+\begin{itemize}
+  \item \texttt{:CSV(filename.csv)} — Loads a CSV file and populates the sheet accordingly
+  \item Automatically detects row and column boundaries based on file contents
+  \item Ensures type consistency across imported data, especially in the first column (which may be string-typed)
+\end{itemize}
+
+
+\section*{Approaches for Encapsulation}
+
+Encapsulation ensures that each module hides its internal implementation details while exposing only essential interfaces. Our spreadsheet system follows this principle closely by leveraging Rust’s module system, visibility rules, and ownership semantics.
+
+\subsection*{1. Module-level Encapsulation}
+
+Each core functionality is isolated in its own module:
+\begin{itemize}
+    \item \texttt{spreadsheet.rs} – Cell grid management, scrolling, rendering
+    \item \texttt{formula\_1.rs} – Arithmetic and aggregate formula logic
+    \item \texttt{depend.rs} – Dependency tracking, DFS-based recalculation
+    \item \texttt{expression.rs} – Command parsing and dispatch
+\end{itemize}
+
+Functions and data types are marked \texttt{pub} only when required externally. Internal helper logic remains private, minimizing external dependencies and reducing coupling.
+
+\subsection*{2. Encapsulated Data Access}
+
+The \texttt{Spreadsheet} and \texttt{Cell} structs expose only a clean public interface. For example, instead of allowing direct mutation of internal fields, we define controlled operations via methods such as:
+
+\begin{lstlisting}[language=Rust]
+impl Cell {
+    pub fn new() -> Self {
+        Cell { value: 0, is_error: false }
+    }
+}
+\end{lstlisting}
+
+This prevents inconsistent state and keeps validation logic centralized.
+
+\subsection*{3. Ownership and Borrowing for Safety}
+
+Rust's ownership system inherently supports encapsulation:
+\begin{itemize}
+    \item Functions operate on \texttt{&mut Spreadsheet} or \texttt{&Spreadsheet}, ensuring intentional control over modifications.
+    \item Shared state (like recalculated cells) is accessed only via safe references.
+    \item Compiler-enforced borrowing prevents race conditions or invalid access.
+\end{itemize}
+
+\subsection*{4. Controlled Inter-module Communication}
+
+Each module exposes only well-defined entry points. For instance:
+\begin{itemize}
+    \item \texttt{spreadsheet.rs} provides display and scroll interfaces.
+    \item \texttt{depend.rs} only exposes dependency APIs (e.g., \texttt{dfs\_check}, \texttt{recalculate}).
+    \item \texttt{vim.rs} interacts with core logic via command calls.
+\end{itemize}
+
+This keeps each module focused, testable, and extensible independently.
+
+\subsection*{Summary}
+
+By adhering to encapsulation principles through Rust’s visibility control, method interfaces, and memory safety guarantees, we ensured that:
+\begin{itemize}
+    \item Modules remain self-contained and reusable
+    \item Internal states are protected from unintended access
+    \item System design remains robust and scalable
+\end{itemize}
+
+\section*{Extra Extensions Implemented}
+
+Beyond the original feature proposal, we implemented several advanced functionalities in a Vim-inspired interface, significantly enhancing usability, efficiency, and interactivity. All of these are accessible through the \texttt{--vim} mode of the spreadsheet.
+
+\subsection*{1. Vim-Style Navigation}
+
+We adopted classic Vim keybindings for efficient cell navigation:
+\begin{itemize}
+  \item \texttt{h, j, k, l} — Move left, down, up, and right, respectively
+  \item The viewport scrolls dynamically when the cursor reaches the visible boundaries
+  \item The currently selected cell is highlighted with a green background
+\end{itemize}
+
+\subsection*{2. Command Mode via Colon Commands}
+
+Pressing \texttt{:} enters command mode, enabling rich, expressive input features:
+\begin{itemize}
+  \item \texttt{POPUP(A1)} — Displays a stylized popup showing the value and formula of cell \texttt{A1}
+  \item \texttt{FOR(i,1,5)\,DO(A[i]=i*2)} — Executes loop-based assignments for batch operations
+  \item \texttt{:B3} — Moves the cursor directly to cell \texttt{B3}
+  \item Any valid formula string — Automatically assigned to the current cell
+\end{itemize}
+
+\subsection*{3. Copy, Cut, and Paste Functionality}
+
+Commands inspired by Vim macros allow full-range manipulation:
+\begin{itemize}
+  \item \texttt{:y} — Copies a rectangular range (dimensions prompted interactively)
+  \item \texttt{:w} — Cuts a cell range and clears values and formulas
+  \item \texttt{:p} — Pastes copied/cut data into the current cell position
+\end{itemize}
+
+\subsection*{4. Search and Replace}
+
+\begin{itemize}
+  \item \texttt{:\%s/\textit{old}/\textit{new}/} — Replaces all occurrences of a numeric value \textit{old} with \textit{new}
+  \item Operates across the entire sheet, modifying matching cells efficiently
+\end{itemize}
+
+\subsection*{5. Insert Mode for Direct Editing}
+
+\begin{itemize}
+  \item Pressing \texttt{i} allows the user to edit the selected cell's value inline
+  \item Input is committed by pressing Enter, with visual feedback during editing
+\end{itemize}
+
+\subsection*{6. Styled Terminal Output}
+
+Using the \texttt{crossterm} crate, we enhanced the display layer with:
+\begin{itemize}
+  \item Boxed popups featuring borders and centered titles
+  \item Background colors for cell highlighting and status feedback
+  \item A full grid with column labels and row numbers styled for readability
+\end{itemize}
+
+\subsection*{Summary}
+
+These extensions transform the spreadsheet into a robust terminal-based application with interactive capabilities similar to traditional GUI tools. The Vim-mode allows advanced users to work quickly with keyboard-driven commands, improving efficiency and user satisfaction — all without relying on any graphical interface.
+
+
+\subsection*{8. Dynamic Sheet Resizing}
+
+Users can dynamically expand or contract the sheet's dimensions:
+\begin{itemize}
+  \item \texttt{:RESIZE(rows, cols)} — Resizes the grid to the specified number of rows and columns
+  \item Maintains data integrity for existing cells
+  \item Newly added cells are initialized with empty values and no formulas
+\end{itemize}
+
+\subsection*{9. Toggle Display Modes}
+
+Two primary display modes enhance flexibility in viewing either in formula or values
+
+
+\section{Further Functionalities}
+\label{sec:further-functionalities}
+
+Beyond core spreadsheet functionality, we explore several advanced and experimental features that extend the spreadsheet's utility and user experience:
+
+\begin{itemize}
+    \item \textbf{Graphical User Interface (GUI)}: A GUI layer can be developed using libraries such as \texttt{egui}, \texttt{iced}, or \texttt{gtk-rs} to provide a more intuitive interaction model compared to terminal-based interfaces. This enables features like mouse-driven cell selection, context menus, and visual formula editors.
+
+    \item \textbf{Embedded Games}: Simple games like Sudoku, Conway's Game of Life, or Minesweeper can be embedded within the spreadsheet interface as interactive worksheets. These can serve both as entertainment and as demonstrations of the system's reactive cell update capabilities.
+
+    \item \textbf{Web-based Interface}: Using frameworks like \texttt{Yew} (Rust to WASM), the spreadsheet can be compiled to run in a browser. This enables sharing, collaboration, and persistent access from anywhere.
+
+    \item \textbf{Direct CSV Import/Export}: A parser for the CSV format can be implemented to directly import spreadsheet data from files. This makes the tool compatible with common software like Microsoft Excel and Google Sheets, and simplifies bulk data entry and migration.
+
+    \item \textbf{Online Server-based Spreadsheet}: A collaborative, real-time spreadsheet system can be built using a backend server (e.g., using \texttt{actix-web} or \texttt{warp}) to handle synchronization, user sessions, and storage. WebSocket support would enable live updates across clients, making this akin to a simplified Google Sheets.
+
+    \item \textbf{Plugin System}: Advanced users could write custom Rust plugins or scripts to define new functions, automate workflows, or interact with external systems such as databases or APIs.
+
+\end{itemize}
+
+These extensions would significantly enhance the spreadsheet’s versatility and align it with modern productivity tools while maintaining the performance and safety guarantees of Rust.
+\section{Proposed Extensions which did'nt implement}
+\label{sec:limitations}
+
+\begin{itemize}
+    \item \textbf{Strings and Comments in Cells}: We initially planned to support string data types and allow user comments in each cell. However, this would have significantly increased the memory footprint and complexity of our storage model. In particular, dynamic memory management for strings, combined with the need to preserve formatting and encoding, made this feature less feasible for our current performance goals.
+
+    \item \textbf{Undo/Redo Functionality}: While desirable for user experience, implementing a reliable undo/redo mechanism proved challenging. We explored several approaches, including command stacks and snapshots, but could not finalize a correct and efficient algorithm within the project timeframe. This feature remains a promising candidate for future work.
+
+    \item \textbf{Sorting Rows or Columns}: Sorting was considered as an advanced data manipulation feature, particularly for numeric or alphabetic data. However, correctly maintaining formula dependencies, recalculations, and preserving stable references during row/column shifts introduced significant algorithmic complexity. As a result, we chose to focus on core spreadsheet behavior and defer sorting to a later iteration.
+
+\end{itemize}
+
+These omissions were made to ensure the core system remained robust, efficient, and maintainable. Future versions of the spreadsheet may reintroduce these features with proper architectural support.
+
+
+\end {document}
+
