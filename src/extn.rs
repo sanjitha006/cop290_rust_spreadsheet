@@ -1,19 +1,20 @@
 //! Extension utilities for the spreadsheet engine.
 //!
-//! This module provides support for:
+//! This module provides support for normal mode's features along with the following:
 //! - CSV export/import
-//! - Terminal display and value highlighting
+//! - Terminal display - adaptive resize to terminal size 
 //! - Histogram generation
 //! - Group assignment of formulas
 //! - Formula rendering
-//! - Dependency inspection and debug tools
+//! - Dependency and reverse dependencies printing
+//! - Highlighting recently recalculated cells
+//! - Displaying values and formulas in a range of cells
 
 #[cfg(feature = "modee")]
 use std::fs::File;
 #[cfg(feature = "modee")]
 use std::io::{BufWriter, Write};
 #[cfg(feature = "modee")]
-
 use std::io::{self, BufRead};
 #[cfg(feature = "modee")]
 use crate::spreadsheet::Spreadsheet;
@@ -109,6 +110,7 @@ pub fn group_assign(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spr
     *v=1;
 }
 
+/// obtain terminal size at the time of parsing input
 #[cfg(feature = "modee")]
 fn get_terminal_size() -> (usize, usize) {
     if let Some((width, height)) = term_size::dimensions() {
@@ -230,6 +232,8 @@ pub fn print_revdep(sheet: & Spreadsheet, r: usize, c: usize) {
 /// # Arguments
 /// * `r`, `c` - The coordinates of the cell.
 /// * `formula` - The internal formula representation.
+/// # Returns 
+/// * a string representing the formula ex. "A1=B1+3"
 pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usize))) -> String {
     let (symbol, (b, col1), (d, col2)) = formula;
 

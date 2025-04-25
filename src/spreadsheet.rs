@@ -1,13 +1,11 @@
 //! Spreadsheet data model and utilities.
 //!
-//! This module provides the core spreadsheet data structures, cell representation,
+//! This module provides the core spreadsheet, cell, formula data structures.
 //! and display/scrolling logic for CLI-based spreadsheet interactions.
-//! use cop290_rust_spreadsheet::spreadsheet::base_26;
+
 use std::collections::{HashMap, HashSet};
 
-/// Converts a column index into a spreadsheet-style base-26 alphabet label (e.g., 1 -> A, 27 -> AA).
-///
-
+/// Converts a column index into alphabet representation
 pub fn base_26(mut x: usize) -> String {
     let mut res = String::new();
 
@@ -21,7 +19,7 @@ pub fn base_26(mut x: usize) -> String {
 }
 
 #[cfg(any(feature = "modee", feature = "moden"))]
-/// Prints a formatted grid representation of the spreadsheet to the terminal.
+/// Prints the spreadsheet.
 pub fn display_spreadsheet(sheet: &Spreadsheet) {
     if !sheet.output_enabled {
         return;
@@ -95,7 +93,7 @@ pub fn enable_output(sheet: &mut Spreadsheet) {
 
 #[cfg(any(feature = "modee", feature = "moden"))]
 /// Scrolls to a specific cell reference (like `"B3"`), updating the sheet view.
-///
+///Input: string like "B3"
 /// Sets `v` to 0 on invalid input or out-of-bounds coordinates.
 pub fn scroll_to(sheet: &mut Spreadsheet, ptr: &str, v: &mut i32) {
     let mut col = 0;
@@ -133,7 +131,7 @@ pub struct Cell {
 }
 
 impl Cell {
-    /// Creates a new empty cell with default values.
+    /// Creates a new empty cell with default value=0.
     pub fn new() -> Self {
         Cell {
             is_error: false,
@@ -150,8 +148,8 @@ impl Default for Cell {
 
 /// Internal type for representing formula metadata:
 /// - function type  
-/// - primary operand (row/col)  
-/// - secondary operand (row/col)
+/// - primary operand (row/col) or if it is a number then (number,0)  
+/// - secondary operand (row/col) or if its a number then (number,0)
 type FormulaData = (usize, (i32, usize), (i32, usize));
 
 /// Main spreadsheet structure containing cell values, formulas, and dependency tracking.
@@ -183,8 +181,6 @@ impl Spreadsheet {
     /// # Arguments
     /// - `rows`: number of rows
     /// - `cols`: number of columns
-    ///
-   
     pub fn new(rows: usize, cols: usize) -> Self {
         Spreadsheet {
             output_enabled: true,

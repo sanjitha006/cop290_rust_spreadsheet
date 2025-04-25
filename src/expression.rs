@@ -1,6 +1,24 @@
+//! This module does the input parsing and handles calling appropriate functions for formula assignment.
 use crate::formula_1::*;
 use crate::spreadsheet::Spreadsheet;
 
+/// Finds the row and column indices (1-based) from the string representation of a cell reference (e.g., `"A1"`, `"Z10"`, `"AB12"`).
+///
+/// # Arguments
+/// - `i`: Starting index in the input string from where to parse the cell reference  
+/// - `input`: The input string containing the cell reference  
+/// - `rows`: Maximum allowed number of rows in the spreadsheet  
+/// - `cols`: Maximum allowed number of columns in the spreadsheet  
+///
+/// # Returns
+/// - `Some((row, col, next_index))` — the parsed row, column, and index immediately after the cell reference if valid  
+/// - `None` — if the reference is invalid or out of range  
+///
+/// # Example
+/// ```
+/// let result = find_r_c(0, "B12+C9", 999, 18278);
+/// assert_eq!(result, Some((12, 2, 3))); // Row 12, Column 2, next parsing index is 3
+/// ```
 pub fn find_r_c(i: usize, input: &str, rows: usize, cols: usize) -> Option<(usize, usize, usize)> {
     let mut r: usize = 0;
     let mut c: usize = 0;
@@ -28,6 +46,23 @@ pub fn find_r_c(i: usize, input: &str, rows: usize, cols: usize) -> Option<(usiz
     Some((r, c, idx))
 }
 
+/// Extracts an integer value from the input string starting at the given index.
+/// 
+/// Used for parsing numbers in formula assignments.
+///
+/// # Arguments
+/// - `i`: The starting index in the input string  
+/// - `input`: The string containing the number 
+///
+/// # Returns
+/// - `Some((value, next_index))` where `value` is the parsed integer and `next_index` is the index after the number  
+/// - Always returns `Some`, even if no digits are found (value will be `0` and `next_index == i`)
+///
+/// # Example
+/// ```
+/// let result = find_val(0, "123+A1");
+/// returns Some(123, 3);
+/// ```
 pub fn find_val(i: usize, input: &str) -> Option<(i32, usize)> {
     let mut val: i32 = 0;
     let chars: Vec<char> = input.chars().collect();
@@ -42,6 +77,13 @@ pub fn find_val(i: usize, input: &str) -> Option<(i32, usize)> {
     Some((val, idx))
 }
 
+/// Checks if the given row and column indices are within the bounds of the spreadsheet.
+/// # Arguments
+/// * `spreadsheet`: reference to the spreadsheet
+/// * `i`: row index (1-based)
+/// * `j`: column index (1-based)
+/// # Returns
+/// * `true` if the indices are valid, `false` otherwise
 pub fn check(spreadsheet: &Spreadsheet, i: usize, j: usize) -> bool {
     if i < 1 || i > spreadsheet.rows || j < 1 || j > spreadsheet.cols {
         return false;
@@ -49,6 +91,23 @@ pub fn check(spreadsheet: &Spreadsheet, i: usize, j: usize) -> bool {
     true
 }
 
+/// Parses the left-hand side (LHS) of a formula assignment to determine the target cell's row and column.
+///
+/// # Arguments
+/// - `spreadsheet`: Mutable reference to the spreadsheet  
+/// - `input`: The full input string containing the formula assignment  
+/// - `v`: A mutable flag used to track validity (set to `0` on failure)  
+///
+/// # Behavior
+/// - If the cell reference or syntax is invalid, sets `*v = 0` and returns early  
+/// - If valid, calls `call_by_formulae()` with the RHS expression for evaluation  
+///
+/// # Example
+/// ```
+/// let mut v = 1;
+/// find_row_and_column(&mut spreadsheet, "B2=A1+C3", &mut v);
+/// // If "B2" is a valid cell and the formula is valid, `v` remains 1 and calls call_by_formula with "A1+C3"
+/// ```
 pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32) {
     let l = input.len();
     let mut i: usize = 0;
@@ -83,6 +142,17 @@ pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i
     call_by_formulae(spreadsheet, &input[i..], v, &mut recalc, &r, &c);
 }
 
+/// Calls appropriate arithmetic or range functions by parsing RHS of the formula assignment
+/// # Arguments
+/// * `spreadsheet`: mutable reference to the spreadsheet
+/// * `input`: string input representing the RHS of the formula
+/// * `v`: mutable reference to integer to indicate validity of command - 0 if unrecognised command
+/// * `recalc`: Set to `1` to indicate recalculation mode (operation functions skip dependency checks)  
+/// * `r,c`: row and column index of the cell to be assigned the formula
+/// # Returns
+/// * None
+/// # Operation
+/// * Parses the input string to identify the type of formula (arithmetic or range function) EX: if input = "A1+B1" then calls additionwithcells
 pub fn call_by_formulae(
     spreadsheet: &mut Spreadsheet,
     input: &str,
@@ -920,7 +990,17 @@ pub fn call_by_formulae(
 }
 
 
-
+/// Calculates the value of a cell based on its formula during recalculation.
+/// 
+/// # Arguments
+/// - `sheet`: Mutable reference to the spreadsheet  
+/// - `row`, `col`: The row and column index of the cell to be recalculated  
+/// - `v`: A flag to mark whether the cell previously had a formula (`0` if not)  
+/// - `recalc`: Set to `1` to indicate recalculation mode (operation functions skip dependency checks)  
+/// # Returns:
+///  None
+/// # Operation:
+/// calls the appropriate arithmetic or range function based on the formula type.
 pub fn calc(sheet: &mut Spreadsheet, row: usize, col: usize, v: &mut i32, recalc: &mut i32) {
     // Get formula or return early if none exists
     let formula = match sheet.formulas.get(&(row, col)) {

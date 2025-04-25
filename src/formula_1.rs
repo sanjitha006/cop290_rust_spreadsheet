@@ -1,8 +1,10 @@
+//! This module has functions to perform basic arithmetic operations and range functions on cells in a spreadsheet for recalculation and formula assignment after checking for cyclic dependencies.
 use crate::depend::*; // Import depend.rs functions
 use crate::spreadsheet::Spreadsheet; // Fixed import for Spreadsheet
 use std::collections::HashMap;
 
 
+/// Performs addition of an integer and a cell's value. ex. `B1=3+A1`
 pub fn additionofvalueandcell(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -57,6 +59,7 @@ pub fn additionofvalueandcell(
     }
 }
 
+/// Performs addition of two cell values. ex. `B1=A1+A2`
 pub fn additionwithcells(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -126,7 +129,7 @@ pub fn additionwithcells(
     }
 }
 
-
+/// Performs addition of a cell's value and an integer. ex. `B1=A1+3`
 pub fn additionofcellandvalue(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -185,6 +188,7 @@ pub fn additionofcellandvalue(
     *v = 1;
 }
 
+/// Performs addition of two integers. ex. `B1=6+3`
 pub fn additionwithvalues(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -203,6 +207,7 @@ pub fn additionwithvalues(
     }
 }
 
+/// Performs multiplication of a cell's value and an integer. ex. `B1=A1*3`
 pub fn multiplicationofcellandvalue(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -260,6 +265,7 @@ pub fn multiplicationofcellandvalue(
     }
 }
 
+/// Performs multiplication of two cell values. ex. `B1=A1*A2`
 pub fn multiplicationwithcells(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -328,6 +334,7 @@ pub fn multiplicationwithcells(
     }
 }
 
+/// Performs multiplication of an integer and a cell's value. ex. `B1=3*A1`
 pub fn multiplicationofvalueandcell(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -385,6 +392,7 @@ pub fn multiplicationofvalueandcell(
     }
 }
 
+/// Performs multiplication of two integers. ex. `B1=6*3`
 pub fn multiplicationwithvalues(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -403,6 +411,7 @@ pub fn multiplicationwithvalues(
     }
 }
 
+/// Performs subtraction of two cell values ex. `B1=A1-A2`
 pub fn subtractionwithcells(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -469,6 +478,7 @@ pub fn subtractionwithcells(
     }
 }
 
+/// Performs subtraction of 2 integers. ex. `B1=6-3`
 pub fn subtractionwithvalues(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -488,6 +498,7 @@ pub fn subtractionwithvalues(
     }
 }
 
+/// Performs subtraction of a cell's value and an integer. ex. `B1=A1-3`
 pub fn subtractionofcellandvalue(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -544,6 +555,7 @@ pub fn subtractionofcellandvalue(
     }
 }
 
+/// Performs subtraction of an integer and a cell's value. ex. `B1=A1-3`
 pub fn subtractionofvalueandcell(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -598,6 +610,7 @@ pub fn subtractionofvalueandcell(
     }
 }
 
+/// Performs division of two cell values (round to floor integer), if second cell's value is 0, marks ERR in the cell. ex. `B1=A1/A2`
 pub fn divisionwithcells(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -670,6 +683,7 @@ pub fn divisionwithcells(
     *v = 1;
 }
 
+/// Performs division of a cell's value and an integer (round to floor integer), if integer is 0, marks ERR in the cell. ex. `B1=A1/3`
 pub fn divisionofcellandvalue(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -726,6 +740,7 @@ pub fn divisionofcellandvalue(
     *v = 1;
 }
 
+/// Performs division of an integer and a cell's value (round to floor integer), if cell value is 0, marks ERR in the cell. ex. `B1=3/A1`
 pub fn divisionofvalueandcell(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -782,6 +797,7 @@ pub fn divisionofvalueandcell(
     *v = 1;
 }
 
+/// Performs division of two values (floor integer) if second value is 0, marks ERR in the cell. ex. `B1=3/2`
 pub fn divisionwithvalues(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -804,6 +820,7 @@ pub fn divisionwithvalues(
     }
 }
 
+/// Assigns an integer to a cell. ex. `A1=5`
 pub fn assignvalue(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -827,6 +844,7 @@ pub fn assignvalue(
     *v = 1;
 }
 
+/// Assigns a cell's value to another cell . ex. `B1=A1`
 pub fn assigncell(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -880,6 +898,7 @@ pub fn assigncell(
     }
 }
 
+/// Assigns the minimum value of a range of cells in a spreadsheet. ex. `C1=MIN(A1:B2)`
 pub fn minimum(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -971,6 +990,7 @@ pub fn minimum(
     *v = 1;
 }
 
+/// Asssigns the maximum value of a range of cells in a spreadsheet. EX. `C1=MAX(A1:B2)`
 pub fn maximum(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -1052,6 +1072,7 @@ pub fn maximum(
     *v = 1;
 }
 
+/// Assigns the sum of a range of cells in a spreadsheet ex. `C1=SUM(A1:B2)`
 pub fn summation(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -1135,6 +1156,7 @@ pub fn summation(
     *v = 1;
 }
 
+/// Assigns the average of a range of cells in a spreadsheet ex. `C1=AVERAGE(A1:B2)`
 pub fn average(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -1231,6 +1253,7 @@ pub fn average(
     }
 }
 
+/// Assigns the standard deviation of a range of cells ex. C1=STDEV(A1:A10)
 pub fn stdev(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
@@ -1338,7 +1361,7 @@ pub fn stdev(
 use std::thread::sleep;
 use std::time::Duration;
 
-
+/// Sleep function for a cell (in seconds) ex. C1=SLEEP(A1) or C1=SLEEP(5)
 pub fn sleep_cell(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),

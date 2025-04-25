@@ -23,7 +23,7 @@ pub fn dfs_remove_depend(sheet: &mut Spreadsheet, row: usize, col: usize) {
     sheet.formulas.remove(&(row, col));
 }
 
-/// Performs DFS to compute recalculation order starting from cell (r, c).
+/// Performs DFS to compute recalculation of dependencies of cell (r,c) starting from cell (r, c).
 ///
 /// Marks visited cells and pushes them onto the stack in post-order.
 pub fn dfs_recalc(

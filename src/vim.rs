@@ -1,3 +1,16 @@
+//! This module provides a Vim-like command-line interface for a spreadsheet application.
+//!
+//! It supports the following modes:
+//!
+//! - **Normal mode** (default): Navigate the sheet using `h`, `j`, `k`, `l` keys.
+//! - **Command mode**: Enter by pressing `:` in normal mode. Supports commands available in normal mode plus additional ones.
+//! - **Insert mode**: Enter by pressing `i` in normal mode. Allows direct input of integer values into cells.
+//!
+//! Features include:
+//! - Sheet display and navigation
+//! - Command parsing for different modes
+//! - Editing cell values
+
 #[cfg(feature = "modev")]
 use crate::spreadsheet::*;
 
@@ -18,7 +31,26 @@ use crossterm::{
     terminal::{Clear, ClearType,EnterAlternateScreen, LeaveAlternateScreen},
     ExecutableCommand,
 };
-
+/// Parses keyboard inputs and handles the Vim-like mode of the spreadsheet application.
+/// 
+/// ### Normal Mode Keys:
+/// - `q` : Quit  
+/// - `h` / `j` / `k` / `l` : Navigate left / down / up / right  
+/// - `i` : Enter insert mode  
+/// - `:` : Enter command mode  
+///
+/// ### Command Mode Commands:
+/// - `:y` : Copy current cell  
+/// - `:w` : Cut current cell  
+/// - `:p` : Paste to current cell  
+/// - `:FOR(1,2,3)DO(A1+A2)` : Execute a FOR loop with the given expression  
+/// - `:POPUP(A1)` : Show a popup displaying the contents of cell A1  
+/// - `:s/old/new` : Search and replace `old` with `new`
+/// - `Esc` to exit the command mode and go to normal mode
+/// - `Enter` to apply the command
+/// 
+/// ### Insert Mode Commands:
+/// `Enter` : to apply the value and return to normal mode
 #[cfg(feature = "modev")]
 pub fn vim_main(sheet: &mut Spreadsheet) {
     let mut stdout = stdout();
@@ -455,18 +487,18 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
                                                     if sheet.rows <= 10 || cur_row<5 {
                                                         origin_row = 0;
                                                     } 
-                                                    else if cur_row > sheet.rows - (10 + 1) / 2 {
+                                                    else if cur_row > sheet.rows - 5 {
                                                         origin_row = sheet.rows - 10;
                                                     } else {
-                                                        origin_row = cur_row -10 / 2;
+                                                        origin_row = cur_row - 5;
                                                     }
                                         
-                                                    if sheet.cols <=10 || cur_col<10/2 {
+                                                    if sheet.cols <=10 || cur_col<5 {
                                                         origin_col = 0;
-                                                    } else if cur_col > sheet.cols - (10 + 1) / 2 {
+                                                    } else if cur_col > sheet.cols - 5 {
                                                         origin_col = sheet.cols - 10;
                                                     } else {
-                                                        origin_col = cur_col - 10/ 2;
+                                                        origin_col = cur_col - 5;
                                                     }
                                                 }
                                                 else{
@@ -598,6 +630,7 @@ pub fn vim_main(sheet: &mut Spreadsheet) {
     crossterm::terminal::disable_raw_mode().unwrap();
 }
 
+/// Displays the spreadsheet in a formatted manner - highlighting the current cursor placed cell.
 #[cfg(feature = "modev")]
 pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &mut impl Write,origin_row:usize,origin_col:usize) {
   
@@ -653,6 +686,14 @@ pub fn display_sheet(sheet: &Spreadsheet, cur_row: usize, cur_col: usize, out: &
         queue!(out, Print("\n")).unwrap();
     }
 }
+
+/// Generates a readable formula string to print for POPUP command.
+/// 
+/// # Arguments
+/// * `r`, `c` - The coordinates of the cell.
+/// * `formula` - The internal formula representation.
+/// # Returns 
+/// * a string representing the formula ex. "A1=B1+3"
 #[cfg(feature = "modev")]
 pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usize))) -> String {
     let (symbol, (b, col1), (d, col2)) = formula;
@@ -731,7 +772,15 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
     // }
 }    
 
-
+/// Assigns a formula to multiple cells in a looped fashion by substituting a variable.
+/// 
+/// # Arguments
+/// * `formula` - The formula string containing a loop variable.
+/// * `var` - The loop variable to replace.
+/// * `start` - The starting index of the loop.
+/// * `stop` - The ending index of the loop.
+/// * `sheet` - The spreadsheet to modify.
+/// * `v` - A mutable flag set to 0 on failure.
 #[cfg(feature = "modev")]
 pub fn group_assign_vim(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut Spreadsheet, v: &mut i32){
    
@@ -750,6 +799,8 @@ pub fn group_assign_vim(formula:&str,var:&str,start:usize,stop:usize,sheet: &mut
     *v=1;
 }
 
+/// Function to display an error message in the terminal
+/// This function clears the current line and prints the error message "unrecognised_command" in case of out of bound row/column or invalid input.
 #[cfg(feature = "modev")]
 pub fn error_msg(){
     stdout().write_all(b"\x1b[2K").unwrap();

@@ -102,7 +102,7 @@ test:
 	$(CARGO) test
 
 doc:
-	$(CARGO) doc --open
+	$(CARGO) doc --open --all-features
 
 coverage:
 	cd .. && cargo tarpaulin --out Html --features "moden"
