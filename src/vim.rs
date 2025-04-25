@@ -33,25 +33,8 @@ use crossterm::{
     ExecutableCommand,
 };
 /// Parses keyboard inputs and handles the Vim-like mode of the spreadsheet application.
-///
-/// ### Normal Mode Keys:
-/// - `q` : Quit  
-/// - `h` / `j` / `k` / `l` : Navigate left / down / up / right  
-/// - `i` : Enter insert mode  
-/// - `:` : Enter command mode  
-///
-/// ### Command Mode Commands:
-/// - `:y` : Copy current cell  
-/// - `:w` : Cut current cell  
-/// - `:p` : Paste to current cell  
-/// - `:FOR(1,2,3)DO(A1+A2)` : Execute a FOR loop with the given expression  
-/// - `:POPUP(A1)` : Show a popup displaying the contents of cell A1  
-/// - `:s/old/new` : Search and replace `old` with `new`
-/// - `Esc` to exit the command mode and go to normal mode
-/// - `Enter` to apply the command
-///
-/// ### Insert Mode Commands:
-/// `Enter` : to apply the value and return to normal mode
+
+
 #[cfg(feature = "modev")]
 pub fn vim_main(sheet: &mut Spreadsheet) {
     let mut stdout = stdout();

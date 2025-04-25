@@ -1155,6 +1155,8 @@ pub fn stdev(
 
     let mut sum = 0;
     let mut sum_sq = 0;
+    let mut sum = 0;
+    let mut sum_sq = 0;
     let mut count = 0;
 
     if *recalc == 0 {
@@ -1169,7 +1171,9 @@ pub fn stdev(
                     _err = true;
                 } else {
                     let val = cell.value;
+                    let val = cell.value;
                     sum += val;
+                    //sum_sq += val * val;
                     //sum_sq += val * val;
                 }
                 root.insert((i, j), ());
@@ -1239,6 +1243,7 @@ pub fn stdev(
                     *v = 1;
                     return;
                 }
+                let val = cell.value;
                 let val = cell.value;
                 sum += val;
                 count += 1;
