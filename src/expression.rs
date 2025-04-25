@@ -15,10 +15,10 @@ use crate::spreadsheet::Spreadsheet;
 /// - `None` — if the reference is invalid or out of range  
 ///
 /// # Example
-/// ```
+///
 /// let result = find_r_c(0, "B12+C9", 999, 18278);
 /// assert_eq!(result, Some((12, 2, 3))); // Row 12, Column 2, next parsing index is 3
-/// ```
+///
 pub fn find_r_c(i: usize, input: &str, rows: usize, cols: usize) -> Option<(usize, usize, usize)> {
     let mut r: usize = 0;
     let mut c: usize = 0;
@@ -59,10 +59,10 @@ pub fn find_r_c(i: usize, input: &str, rows: usize, cols: usize) -> Option<(usiz
 /// - Always returns `Some`, even if no digits are found (value will be `0` and `next_index == i`)
 ///
 /// # Example
-/// ```
+///
 /// let result = find_val(0, "123+A1");
 /// returns Some(123, 3);
-/// ```
+///
 pub fn find_val(i: usize, input: &str) -> Option<(i32, usize)> {
     let mut val: i32 = 0;
     let chars: Vec<char> = input.chars().collect();
@@ -103,11 +103,11 @@ pub fn check(spreadsheet: &Spreadsheet, i: usize, j: usize) -> bool {
 /// - If valid, calls `call_by_formulae()` with the RHS expression for evaluation  
 ///
 /// # Example
-/// ```
+///
 /// let mut v = 1;
 /// find_row_and_column(&mut spreadsheet, "B2=A1+C3", &mut v);
 /// // If "B2" is a valid cell and the formula is valid, `v` remains 1 and calls call_by_formula with "A1+C3"
-/// ```
+///
 pub fn find_row_and_column(spreadsheet: &mut Spreadsheet, input: &str, v: &mut i32) {
     let l = input.len();
     let mut i: usize = 0;
