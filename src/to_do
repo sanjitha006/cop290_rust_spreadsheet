@@ -33,3 +33,73 @@ should not assign formula if invalid range
 11.additionofcellandvalue
 12.additionwithcells
 
+i += 6;
+        
+        if i < l && chars[i].is_ascii_uppercase() {
+            let mut flag = 0; //if min max...flag=1... none case will be matched
+            let (nr1, nc1, new_i) = match find_r_c(i, input, r_max, c_max) {
+                Some(tuple) => tuple,
+                None => {
+                    flag = 1;
+                    (0, 0, 0)
+                }
+            };
+            if flag == 0 {
+                r1 = nr1;
+                c1 = nc1;
+                i = new_i;
+                if i + 1== l {
+                    if !check(spreadsheet, r1, c1) {
+                        *v = 0;
+                        return;
+                    }
+                    sleepcell(spreadsheet, (*r - 1, *c - 1), (r1 - 1, c1 - 1), v, recalc);
+                    if *v == 0 {
+                        return;
+                    }
+                    spreadsheet
+                        .formulas
+                        .insert((*r - 1, *c - 1), (8, ((r1 - 1) as i32, c1 - 1), (0, 0)));
+                    //TC OF THIS INSERT
+                    *v = 1;
+                    return;
+                }
+            }
+        } else {
+            let mut neg: i32 = 1;
+            if i < l && chars[i] == '-' {
+                neg = -1;
+                i += 1;
+            }
+            if i == l {
+                *v = 0;
+                return;
+            }
+            let mut flag = 0;
+            let (val, new_i) = match find_val(i, input) {
+                Some(tuple) => tuple,
+                None => {
+                    flag = 1;
+                    (0, 0)
+                }
+            };
+            // println!("{}{}{}",val,new_i,l);
+            if flag == 0 {
+                val1 = val;
+                i = new_i;
+                if i + 1 == l {
+                    // if !check(spreadsheet, *r, *c) {
+                    //     *v = 0;
+                    //     return;
+                    // }//changed
+                    sleepval(spreadsheet, (*r - 1, *c - 1), neg * val1, v, recalc);
+                    if *v == 0 {
+                        return;
+                    }
+                    spreadsheet
+                        .formulas
+                        .insert((*r - 1, *c - 1), (25, (neg * val1, 0), (0, 0)));
+                    *v = 1;
+                    return;
+                }
+            }

@@ -87,9 +87,7 @@ pub fn get_adj_list(sheet: &Spreadsheet, row: usize, col: usize) -> Vec<(usize, 
                 }
             }
             8 => {
-                if d < 0 {
-                    adj.push((b as usize, c));
-                }
+                adj.push((b as usize, c));
             }
             10 | 14 | 18 | 22 => adj.push((d as usize, e)),
             11 | 15 | 19 | 23 => adj.push((b as usize, c)),

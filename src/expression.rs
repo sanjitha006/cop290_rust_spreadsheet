@@ -246,7 +246,7 @@ pub fn call_by_formulae(
     c1 = 0;
     r2 = 0;
     c2 = 0;
-    val1 = -1;
+    // val1 = -1;
 
     if i + 4 <= l && &input[i..i + 4] == "MIN(" {
         i += 4;
@@ -555,71 +555,79 @@ pub fn call_by_formulae(
         return;
     } else if i + 6 <= l && &input[i..i + 6] == "SLEEP(" {
         i += 6;
-        let mut flag = 0;
-        let (nr1, nc1, new_i) = match find_r_c(i, input, r_max, c_max) {
-            Some(tuple) => tuple,
-            None => {
-                flag = 1;
-                (0, 0, 0)
-            }
-        };
-        if flag == 0 {
-            r1 = nr1;
-            c1 = nc1;
-            i = new_i;
-            val1 = -1;
-            if !check(spreadsheet, r1, c1) {
-                *v = 0;
-                return;
-            }
-        }
-
-        if flag == 1 {
-            let (val, new_i) = match find_val(i, input) {
+        if i < l && chars[i].is_ascii_uppercase() {
+            let mut flag = 0;
+            let (nr1, nc1, new_i) = match find_r_c(i, input, r_max, c_max) {
                 Some(tuple) => tuple,
                 None => {
+                    flag = 1;
+                    (0, 0, 0)
+                }
+            };
+            if flag == 0 {
+                r1 = nr1;
+                c1 = nc1;
+                i = new_i;
+                if i < l && input.chars().nth(i) != Some(')') {
                     *v = 0;
                     return;
                 }
-            };
-            val1 = val;
-            if i == new_i {
+                i += 1;
+                if i == l {
+                    if !check(spreadsheet, r1, c1) {
+                        *v = 0;
+                        return;
+                    }
+                    sleep_cell(spreadsheet, (*r - 1, *c - 1), (r1 - 1, c1 - 1), v, recalc);
+                    if *v == 0 {
+                        return;
+                    }
+                    spreadsheet
+                        .formulas
+                        .insert((*r - 1, *c - 1), (8, ((r1 - 1) as i32, c1 - 1), (0, 0)));
+                    *v = 1;
+                    return;
+                }
+            }
+        } else {
+            let mut neg: i32 = 1;
+            if i < l && chars[i] == '-' {
+                neg = -1;
+                i += 1;
+            }
+            if i == l {
                 *v = 0;
                 return;
             }
-            i = new_i;
-            r1 = 1;
-            c1 = 1;
+            let mut flag = 0;
+            let (val, new_i) = match find_val(i, input) {
+                Some(tuple) => tuple,
+                None => {
+                    flag = 1;
+                    (0, 0)
+                }
+            };
+            if flag == 0 {
+                val1 = val;
+                i = new_i;
+                if i < l && input.chars().nth(i) != Some(')') {
+                    *v = 0;
+                    return;
+                }
+                i += 1;
+                if i == l {
+                    sleep_value(spreadsheet, (*r - 1, *c - 1), neg * val1, v, recalc);
+                    if *v == 0 {
+                        return;
+                    }
+                    spreadsheet
+                        .formulas
+                        .insert((*r - 1, *c - 1), (25, (neg * val1, 0), (0, 0)));
+                    *v = 1;
+                    return;
+                }
+            }
         }
-
-        if i < l && input.chars().nth(i) != Some(')') {
-            *v = 0;
-            return;
-        }
-        i += 1;
-        if i != l {
-            *v = 0;
-            return;
-        }
-
-        sleep_cell(
-            spreadsheet,
-            (*r - 1, *c - 1),
-            (r1 - 1, c1 - 1),
-            val1,
-            v,
-            recalc,
-        );
-
-        if *v == 0 {
-            return;
-        }
-
-        spreadsheet
-            .formulas
-            .insert((*r - 1, *c - 1), (8, ((r1 - 1) as i32, c1 - 1), (val1, 0)));
-        *v = 1;
-        return;
     } else {
         while i < l && chars[i].is_ascii_uppercase() {
             c1 = c1 * 26 + (chars[i] as usize - 'A' as usize) + 1;
@@ -1058,7 +1066,7 @@ pub fn calc(sheet: &mut Spreadsheet, row: usize, col: usize, v: &mut i32, recalc
             v,
             recalc,
         ),
-        8 => sleep_cell(sheet, (row, col), (b as usize, c), d, v, recalc),
+        8 => sleep_cell(sheet, (row, col), (b as usize, c), v, recalc),
         9 => additionwithvalues(sheet, (row, col), b, d, v, recalc),
         10 => additionofvalueandcell(sheet, (row, col), b, (d as usize, e), v, recalc),
         11 => additionofcellandvalue(sheet, (row, col), (b as usize, c), d, v, recalc),
@@ -1103,6 +1111,7 @@ pub fn calc(sheet: &mut Spreadsheet, row: usize, col: usize, v: &mut i32, recalc
             v,
             recalc,
         ),
+        25 => sleep_value(sheet, (row, col), b, v, recalc),
         _ => {
             *v = 0;
             // return;

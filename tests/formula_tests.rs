@@ -431,25 +431,34 @@ mod tests {
         let mut recalc = 0;
 
         // Test sleep with direct value
-        sleep_cell(&mut sheet, (0, 0), (0, 0), 1, &mut v, &mut recalc);
-        assert_eq!(sheet.cells[0][0].value, 1);
+        sleep_value(&mut sheet, (0, 0), -1, &mut v, &mut recalc);
+        assert_eq!(sheet.cells[0][0].value, -1);
         assert!(!sheet.cells[0][0].is_error);
 
         // Test sleep with cell reference
         sheet.cells[1][1].value = 2; // Set sleep duration in another cell
-        sleep_cell(&mut sheet, (0, 1), (1, 1), -1, &mut v, &mut recalc);
+        sleep_cell(&mut sheet, (0, 1), (1, 1), &mut v, &mut recalc);
         assert_eq!(sheet.cells[0][1].value, 2);
         assert!(!sheet.cells[0][1].is_error);
 
         // Test with recalculation
         recalc = 1;
-        sleep_cell(&mut sheet, (0, 0), (0, 0), 1, &mut v, &mut recalc);
+        sleep_value(&mut sheet, (0, 0), 1, &mut v, &mut recalc);
         assert_eq!(sheet.cells[0][0].value, 1);
+        assert!(!sheet.cells[0][0].is_error);
+        // recalc = 1;
+        sleep_value(&mut sheet, (0, 0), -1, &mut v, &mut recalc);
+        assert_eq!(sheet.cells[0][0].value, -1);
         assert!(!sheet.cells[0][0].is_error);
 
         // Test with error case - negative sleep duration
         sheet.cells[1][2].value = 2;
-        sleep_cell(&mut sheet, (0, 2), (1, 2), 0, &mut v, &mut recalc);
+        sleep_cell(&mut sheet, (0, 2), (1, 2), &mut v, &mut recalc);
+        assert_eq!(sheet.cells[0][2].value, 2);
+        assert!(!sheet.cells[0][2].is_error);
+        sheet.cells[1][2].value = -2;
+        sleep_cell(&mut sheet, (0, 2), (1, 2), &mut v, &mut recalc);
+        assert_eq!(sheet.cells[0][2].value, -2);
         assert!(!sheet.cells[0][2].is_error);
     }
 

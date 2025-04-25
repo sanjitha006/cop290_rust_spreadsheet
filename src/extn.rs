@@ -253,6 +253,7 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
     match symbol {
         1 => format!("{}{} = CELL({}{})", base_26(c), r, base_26(col1 + 1), b + 1),
         2 => format!("{}{} = {}", base_26(c), r, b),
+        25 => format!("{}{} = SLEEP({})", base_26(c), r, b),
         3 => format!(
             "{}{} = MIN({}{}:{}{})",
             base_26(c),
@@ -299,19 +300,8 @@ pub fn formula_gen(r: usize, c: usize, formula: (usize, (i32, usize), (i32, usiz
             d + 1
         ),
         8 => {
-            if d >= 0 {
-                // Direct value case: SLEEP(value, return_value)
-                format!("{}{} = SLEEP({})", base_26(c), r, d)
-            } else {
-                // Cell reference case: SLEEP(cell_reference, return_value)
-                format!(
-                    "{}{} = SLEEP({}{})",
-                    base_26(c),
-                    r,
-                    base_26(col1 + 1),
-                    (b + 1)
-                )
-            }
+            // Direct value case: SLEEP(value, return_value)
+            format!("{}{} = SLEEP({})", base_26(c), r, d)
         }
         9 => format!("{}{} = {}+{}", base_26(c), r, b, d),
         10 => format!("{}{} = {}+{}{}", base_26(c), r, b, base_26(col2 + 1), d + 1),

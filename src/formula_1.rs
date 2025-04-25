@@ -1279,72 +1279,71 @@ pub fn sleep_cell(
     sheet: &mut Spreadsheet,
     (r, c): (usize, usize),
     (r1, c1): (usize, usize),
-    val: i32,
+
     v: &mut i32,
     recalc: &mut i32,
 ) {
     if *recalc == 1 {
-        if val >= 0 {
-            sleep(Duration::from_secs(val as u64));
-            sheet.cells[r][c].value = val;
-            sheet.cells[r][c].is_error = false;
-            *v = 1;
-        } else {
-            if !sheet.cells[r1][c1].is_error {
-                let sleep_val = sheet.cells[r1][c1].value;
-                if sleep_val >= 0 {
-                    sleep(Duration::from_secs(sleep_val as u64));
-                }
-                sheet.cells[r][c].value = sleep_val;
-                sheet.cells[r][c].is_error = false;
-            } else {
-                sheet.cells[r][c].is_error = true;
+        if !sheet.cells[r1][c1].is_error {
+            let sleep_val = sheet.cells[r1][c1].value;
+            if sleep_val > 0 {
+                sleep(Duration::from_secs(sleep_val as u64));
             }
-            *v = 1;
+            sheet.cells[r][c].value = sleep_val;
+            sheet.cells[r][c].is_error = false;
+        } else {
+            sheet.cells[r][c].is_error = true;
         }
+        *v = 1;
+
         return;
     }
 
-    if val >= 0 {
-        sleep(Duration::from_secs(val as u64));
+    let mut root = HashMap::new();
+    root.insert((r1, c1), ());
+    // root.shrink_to_fit();
+
+    if check_cycle(sheet, r, c, &root) {
+        if sheet.cells[r1][c1].is_error {
+            sheet.cells[r][c].is_error = true;
+        } else {
+            sheet.cells[r][c].value = sheet.cells[r1][c1].value;
+            if sheet.cells[r1][c1].value > 0 {
+                sleep(Duration::from_secs(sheet.cells[r1][c1].value as u64));
+            }
+            sheet.cells[r][c].is_error = false;
+        }
+        dfs_remove_depend(sheet, r, c);
+        sheet
+            .dependencies
+            .entry((r1, c1))
+            .or_default()
+            .insert((r, c), ());
+        recalculate(sheet, r, c);
+        *v = 1;
+    } else {
+        *v = 0;
+    }
+}
+
+pub fn sleep_value(
+    sheet: &mut Spreadsheet,
+    (r, c): (usize, usize),
+    val: i32,
+    v: &mut i32,
+    recalc: &mut i32,
+) {
+    if *recalc == 0 {
         dfs_remove_depend(sheet, r, c);
         sheet.cells[r][c].value = val;
         sheet.cells[r][c].is_error = false;
         recalculate(sheet, r, c);
-        *v = 1;
     } else {
-        let mut root = HashMap::new();
-        root.insert((r1, c1), ());
-        // root.shrink_to_fit();
-
-        if check_cycle(sheet, r, c, &root) {
-            if !sheet.cells[r1][c1].is_error {
-                let sleep_val = sheet.cells[r1][c1].value;
-                if sleep_val > 0 {
-                    sleep(Duration::from_secs(sleep_val as u64));
-                }
-                sheet.cells[r][c].value = sleep_val;
-                sheet.cells[r][c].is_error = false;
-            } else {
-                sheet.cells[r][c].is_error = true;
-            }
-            dfs_remove_depend(sheet, r, c);
-            // if !sheet.dependencies.contains_key(&(r1, c1)) {
-            // sheet.dependencies.insert((r1, c1), HashMap::new());
-            sheet.dependencies.entry((r1, c1)).or_default();
-
-            sheet
-                .dependencies
-                .get_mut(&(r1, c1))
-                .unwrap()
-                .insert((r, c), ());
-            // sheet
-            //     .formulas
-            //     .insert((r, c), (28, (val, 0), (r1 as i32, c1)));
-            recalculate(sheet, r, c);
-            *v = 1;
-        } else {
-            *v = 0;
-        }
+        sheet.cells[r][c].value = val;
+        sheet.cells[r][c].is_error = false;
     }
+    if val > 0 {
+        sleep(Duration::from_secs(val as u64));
+    }
+    *v = 1;
 }
