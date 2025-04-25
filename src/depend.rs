@@ -15,12 +15,12 @@ pub fn dfs_remove_depend(sheet: &mut Spreadsheet, row: usize, col: usize) {
     for (dep_row, dep_col) in adj_list {
         if let Some(deps) = sheet.dependencies.get_mut(&(dep_row, dep_col)) {
             deps.remove(&(row, col));
-            if deps.is_empty() {
-                sheet.dependencies.remove(&(dep_row, dep_col));
-            }
+            // if deps.is_empty() {
+            //     sheet.dependencies.remove(&(dep_row, dep_col));
+            // }CHECK THE TIME CHANGE BCZ OF THIS 
         }
     }
-    sheet.formulas.remove(&(row, col));
+    // sheet.formulas.remove(&(row, col));
 }
 
 /// Performs DFS to compute recalculation of dependencies of cell (r,c) starting from cell (r, c).

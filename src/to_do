@@ -18,3 +18,18 @@ wa
 
 is clear() or new hwich reduces the time
 should not assign formula if invalid range
+
+
+1.assigncell
+2.assignvalue
+3.min()
+4.max()
+5.summation()
+6.AVG
+7.stddev
+8.sleep
+9.ADDVALS
+10.additionofvalueandcell
+11.additionofcellandvalue
+12.additionwithcells
+

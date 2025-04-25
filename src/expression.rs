@@ -225,10 +225,10 @@ pub fn call_by_formulae(
             val1 = val;
             i = new_i;
             if i == l {
-                if !check(spreadsheet, *r, *c) {
-                    *v = 0;
-                    return;
-                }
+                // if !check(spreadsheet, *r, *c) {
+                //     *v = 0;
+                //     return;
+                // }//changed
                 assignvalue(spreadsheet, (*r - 1, *c - 1), neg * val1, v, recalc);
                 if *v == 0 {
                     return;
@@ -567,7 +567,7 @@ pub fn call_by_formulae(
             r1 = nr1;
             c1 = nc1;
             i = new_i;
-            val1 = -10;
+            val1 = -1; 
             if !check(spreadsheet, r1, c1) {
                 *v = 0;
                 return;
@@ -583,6 +583,10 @@ pub fn call_by_formulae(
                 }
             };
             val1 = val;
+            if i==new_i {
+                *v = 0;
+                return;
+            }
             i = new_i;
             r1 = 1;
             c1 = 1;
@@ -610,9 +614,7 @@ pub fn call_by_formulae(
         if *v == 0 {
             return;
         }
-        if flag == 0 {
-            val1 = -1;
-        }
+        
         spreadsheet
             .formulas
             .insert((*r - 1, *c - 1), (8, ((r1 - 1) as i32, c1 - 1), (val1, 0)));
@@ -637,7 +639,7 @@ pub fn call_by_formulae(
             *v = 0;
             return;
         }
-        if c1 != 0 && !check(spreadsheet, r1, c1) {
+        if c1 != 0 && (!check(spreadsheet, r1, c1)||neg1==-1) {
             *v = 0;
             return;
         }
@@ -670,7 +672,7 @@ pub fn call_by_formulae(
             *v = 0;
             return;
         }
-        if c2 != 0 && !check(spreadsheet, r2, c2) {
+        if c2 != 0 && (!check(spreadsheet, r2, c2) || neg2 == -1) {
             *v = 0;
             return;
         }

@@ -34,21 +34,7 @@ pub fn additionofvalueandcell(
                 sheet.cells[r][c].is_error = false;
             }
             dfs_remove_depend(sheet, r, c);
-
-            // Update dependencies HashMap
-            sheet.dependencies.entry((r2, c2)).or_default();
-            // sheet.dependencies.entry((r2, c2)).or_insert_with(HashMap::new);
-            sheet
-                .dependencies
-                .get_mut(&(r2, c2))
-                .unwrap()
-                .insert((r, c), ());
-
-            // Update formula
-            // sheet
-            //     .formulas
-            //     .insert((r, c), (10, (val, 0), (r2 as i32, c2)));
-
+            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -98,26 +84,9 @@ pub fn additionwithcells(
     if check_cycle(sheet, r, c, &root) {
         compute_add(sheet, r, c, r1, c1, r2, c2);
         dfs_remove_depend(sheet, r, c);
-        // if !sheet.dependencies.contains_key(&(r2, c2)) {
-        //     sheet.dependencies.insert((r2, c2), HashMap::new());
-        //     }
-        sheet.dependencies.entry((r2, c2)).or_default();
-        sheet
-            .dependencies
-            .get_mut(&(r2, c2))
-            .unwrap()
-            .insert((r, c), ());
-        // if !sheet.dependencies.contains_key(&(r1, c1)) {
-        //     sheet.dependencies.insert((r1, c1), HashMap::new());
-        //     }
-        //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
-        sheet.dependencies.entry((r1, c1)).or_default();
-        sheet
-            .dependencies
-            .get_mut(&(r1, c1))
-            .unwrap()
-            .insert((r, c), ());
-
+        
+        sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
+        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
         // sheet
         //     .formulas
         //     .insert((r, c), (12, (r1 as i32, c1), (r2 as i32, c2)));
@@ -161,17 +130,7 @@ pub fn additionofcellandvalue(
         }
         dfs_remove_depend(sheet, r, c);
 
-        // Update dependencies
-        // if !sheet.dependencies.contains_key(&(r1, c1)) {
-        // sheet.dependencies.insert((r1, c1), HashMap::new());
-        // }
-        //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
-        sheet.dependencies.entry((r1, c1)).or_default();
-        sheet
-            .dependencies
-            .get_mut(&(r1, c1))
-            .unwrap()
-            .insert((r, c), ());
+        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
 
         // Store formula
         // sheet
@@ -237,22 +196,9 @@ pub fn multiplicationofcellandvalue(
             }
             dfs_remove_depend(sheet, r, c);
 
-            // Update dependencies
-            // if !sheet.dependencies.contains_key(&(r1, c1)) {
-            // sheet.dependencies.insert((r1, c1), HashMap::new());
-            // }
-            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
-            sheet.dependencies.entry((r1, c1)).or_default();
-            sheet
-                .dependencies
-                .get_mut(&(r1, c1))
-                .unwrap()
-                .insert((r, c), ());
-
-            // Store formula
-            // sheet
-            //     .formulas
-            //     .insert((r, c), (13, (val, 0), (r1 as i32, c1)));
+            
+            sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
+            
 
             recalculate(sheet, r, c);
         } else {
@@ -296,28 +242,9 @@ pub fn multiplicationwithcells(
             }
             dfs_remove_depend(sheet, r, c);
 
-            // Update dependencies
-            // if !sheet.dependencies.contains_key(&(r1, c1)) {
-            // sheet.dependencies.insert((r1, c1), HashMap::new());}
-
-            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
-            sheet.dependencies.entry((r1, c1)).or_default();
-
-            sheet
-                .dependencies
-                .get_mut(&(r1, c1))
-                .unwrap()
-                .insert((r, c), ());
-
-            // if !sheet.dependencies.contains_key(&(r2, c2)) {
-            // sheet.dependencies.insert((r2, c2), HashMap::new());}
-            sheet.dependencies.entry((r2, c2)).or_default();
-            sheet
-                .dependencies
-                .get_mut(&(r2, c2))
-                .unwrap()
-                .insert((r, c), ());
-
+            
+            sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
+            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
             // Store formula
             // sheet
             //     .formulas
@@ -364,23 +291,7 @@ pub fn multiplicationofvalueandcell(
             }
             dfs_remove_depend(sheet, r, c);
 
-            // Update dependencies
-            // if !sheet.dependencies.contains_key(&(r2, c2)) {
-            // sheet.dependencies.insert((r2, c2), HashMap::new());
-            // }
-            sheet.dependencies.entry((r2, c2)).or_default();
-            //sheet.dependencies.entry((r2, c2)).or_insert_with(|| HashMap::new());
-            sheet
-                .dependencies
-                .get_mut(&(r2, c2))
-                .unwrap()
-                .insert((r, c), ());
-
-            // Store formula
-            // sheet
-            //     .formulas
-            //     .insert((r, c), (15, (val, 0), (r2 as i32, c2)));
-
+            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -441,33 +352,8 @@ pub fn subtractionwithcells(
                 sheet.cells[r][c].is_error = false;
             }
             dfs_remove_depend(sheet, r, c);
-
-            // Update dependencies
-            // if !sheet.dependencies.contains_key(&(r1, c1)) {
-            // sheet.dependencies.insert((r1, c1), HashMap::new());}
-            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
-            sheet.dependencies.entry((r1, c1)).or_default();
-            sheet
-                .dependencies
-                .get_mut(&(r1, c1))
-                .unwrap()
-                .insert((r, c), ());
-
-            // if !sheet.dependencies.contains_key(&(r2, c2)) {
-            // sheet.dependencies.insert((r2, c2), HashMap::new());}
-            sheet.dependencies.entry((r2, c2)).or_default();
-            //sheet.dependencies.entry((r2, c2)).or_insert_with(|| HashMap::new());
-            sheet
-                .dependencies
-                .get_mut(&(r2, c2))
-                .unwrap()
-                .insert((r, c), ());
-
-            // Store formula
-            // sheet
-            //     .formulas
-            //     .insert((r, c), (16, (r1 as i32, c1), (r2 as i32, c2)));
-
+            sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
+            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -527,24 +413,7 @@ pub fn subtractionofcellandvalue(
                 sheet.cells[r][c].is_error = false;
             }
             dfs_remove_depend(sheet, r, c);
-
-            // Update dependencies
-            // if !sheet.dependencies.contains_key(&(r1, c1)) {
-            // sheet.dependencies.insert((r1, c1), HashMap::new());}
-
-            //sheet.dependencies.entry((r1, c1)).or_insert_with(|| HashMap::new());
-            sheet.dependencies.entry((r1, c1)).or_default();
-            sheet
-                .dependencies
-                .get_mut(&(r1, c1))
-                .unwrap()
-                .insert((r, c), ());
-
-            // Store formula
-            // sheet
-            //     .formulas
-            //     .insert((r, c), (17, (val, 0), (r1 as i32, c1)));
-
+            sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -584,22 +453,7 @@ pub fn subtractionofvalueandcell(
                 sheet.cells[r][c].is_error = false;
             }
             dfs_remove_depend(sheet, r, c);
-
-            // Update dependencies
-            //if !sheet.dependencies.contains_key(&(r2, c2)) {
-            //sheet.dependencies.insert((r2, c2), HashMap::new());}
-            sheet.dependencies.entry((r2, c2)).or_default();
-            sheet
-                .dependencies
-                .get_mut(&(r2, c2))
-                .unwrap()
-                .insert((r, c), ());
-
-            // Store formula
-            // sheet
-            //     .formulas
-            //     .insert((r, c), (18, (val, 0), (r2 as i32, c2)));
-
+            sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
             recalculate(sheet, r, c);
         } else {
             *v = 0;
@@ -649,30 +503,8 @@ pub fn divisionwithcells(
         }
         dfs_remove_depend(sheet, r, c);
 
-        // Update dependencies
-        // if !sheet.dependencies.contains_key(&(r1, c1)) {
-        //sheet.dependencies.insert((r1, c1), HashMap::new());
-        sheet.dependencies.entry((r1, c1)).or_default();
-        sheet
-            .dependencies
-            .get_mut(&(r1, c1))
-            .unwrap()
-            .insert((r, c), ());
-
-        //if !sheet.dependencies.contains_key(&(r2, c2)) {
-        //sheet.dependencies.insert((r2, c2), HashMap::new());}
-        sheet.dependencies.entry((r2, c2)).or_default();
-        sheet
-            .dependencies
-            .get_mut(&(r2, c2))
-            .unwrap()
-            .insert((r, c), ());
-
-        // Store formula
-        // sheet
-        //     .formulas
-        //     .insert((r, c), (19, (r1 as i32, c1), (r2 as i32, c2)));
-
+        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
+        sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -692,13 +524,14 @@ pub fn divisionofcellandvalue(
     recalc: &mut i32,
 ) {
     if *recalc == 1 {
-        *v = 1;
+        
         if val == 0 || sheet.cells[r1][c1].is_error {
             sheet.cells[r][c].is_error = true;
         } else {
             sheet.cells[r][c].value = sheet.cells[r1][c1].value / val;
             sheet.cells[r][c].is_error = false;
         }
+        *v = 1;
         return;
     }
 
@@ -714,22 +547,7 @@ pub fn divisionofcellandvalue(
             sheet.cells[r][c].is_error = false;
         }
         dfs_remove_depend(sheet, r, c);
-
-        // Update dependencies
-        // if !sheet.dependencies.contains_key(&(r1, c1)) {
-        // sheet.dependencies.insert((r1, c1), HashMap::new());}
-        sheet.dependencies.entry((r1, c1)).or_default();
-        sheet
-            .dependencies
-            .get_mut(&(r1, c1))
-            .unwrap()
-            .insert((r, c), ());
-
-        // Store formula
-        // sheet
-        //     .formulas
-        //     .insert((r, c), (20, (val, 0), (r1 as i32, c1)));
-
+        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -772,21 +590,7 @@ pub fn divisionofvalueandcell(
         }
         dfs_remove_depend(sheet, r, c);
 
-        // Update dependencies
-        //if !sheet.dependencies.contains_key(&(r2, c2)) {
-        //sheet.dependencies.insert((r2, c2), HashMap::new());}
-        sheet.dependencies.entry((r2, c2)).or_default();
-        sheet
-            .dependencies
-            .get_mut(&(r2, c2))
-            .unwrap()
-            .insert((r, c), ());
-
-        // Store formula
-        // sheet
-        //     .formulas
-        //     .insert((r, c), (21, (val, 0), (r2 as i32, c2)));
-
+        sheet.dependencies.entry((r2, c2)).or_default().insert((r, c), ());
         recalculate(sheet, r, c);
     } else {
         *v = 0;
@@ -877,19 +681,7 @@ pub fn assigncell(
         }
         dfs_remove_depend(sheet, r, c);
 
-        // Update dependencies
-        // if !sheet.dependencies.contains_key(&(r1, c1)) {
-        // sheet.dependencies.insert((r1, c1), HashMap::new());}
-        sheet.dependencies.entry((r1, c1)).or_default();
-        sheet
-            .dependencies
-            .get_mut(&(r1, c1))
-            .unwrap()
-            .insert((r, c), ());
-
-        // Store formula
-        // sheet.formulas.insert((r, c), (22, (0, 0), (r1 as i32, c1)));
-        //dbt
+        sheet.dependencies.entry((r1, c1)).or_default().insert((r, c), ());
         recalculate(sheet, r, c);
         *v = 1;
     } else {
@@ -937,22 +729,33 @@ pub fn minimum(
     let mut min_val = i32::MAX;
 
     // Collect all cells in range
-    let cells: Vec<_> = (r1..=r2)
-        .flat_map(|i| (c1..=c2).map(move |j| (i, j)))
-        .collect();
+    // let cells: Vec<_> = (r1..=r2)
+    //     .flat_map(|i| (c1..=c2).map(move |j| (i, j)))
+    //     .collect();
 
-    // Process cells
-    for &(i, j) in &cells {
-        let cell = &sheet.cells[i][j];
-        if cell.is_error {
-            _err = true;
+    // // Process cells
+    // for &(i, j) in &cells {
+    //     let cell = &sheet.cells[i][j];
+    //     if cell.is_error {
+    //         _err = true;
+    //     }
+    //     if !_err {
+    //         min_val = min_val.min(cell.value);
+    //     }
+    //     root.insert((i, j), ());
+    // }
+    for i in r1..=r2 {
+        for j in c1..=c2 {
+            let cell = &sheet.cells[i][j];
+            if cell.is_error {
+                _err = true;
+            }
+            if !_err {
+                min_val = min_val.min(cell.value);
+            }
+            root.insert((i, j), ());
         }
-        if !_err {
-            min_val = min_val.min(cell.value);
-        }
-        root.insert((i, j), ());
     }
-
     if !check_cycle(sheet, r, c, &root) {
         *v = 0;
         return;
@@ -973,12 +776,13 @@ pub fn minimum(
         for j in c1..=c2 {
             // if !sheet.dependencies.contains_key(&(i, j)) {
             // sheet.dependencies.insert((i, j), HashMap::new());}
-            sheet.dependencies.entry((i, j)).or_default();
-            sheet
-                .dependencies
-                .get_mut(&(i, j))
-                .unwrap()
-                .insert((r, c), ());
+            // sheet.dependencies.entry((i, j)).or_default();
+            // sheet
+            //     .dependencies
+            //     .get_mut(&(i, j))
+            //     .unwrap()
+            //     .insert((r, c), ());
+            sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
         }
     }
 
@@ -1056,12 +860,13 @@ pub fn maximum(
         for j in c1..=c2 {
             // if !sheet.dependencies.contains_key(&(i, j)) {
             // sheet.dependencies.insert((i, j), HashMap::new());}
-            sheet.dependencies.entry((i, j)).or_default();
-            sheet
-                .dependencies
-                .get_mut(&(i, j))
-                .unwrap()
-                .insert((r, c), ());
+            // sheet.dependencies.entry((i, j)).or_default();
+            // sheet
+            //     .dependencies
+            //     .get_mut(&(i, j))
+            //     .unwrap()
+            //     .insert((r, c), ());
+            sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
         }
     }
     // sheet
@@ -1086,7 +891,7 @@ pub fn summation(
     }
 
     if *recalc == 1 {
-        let mut total: i64 = 0;
+        let mut total: i32 = 0;
         for i in r1..=r2 {
             for j in c1..=c2 {
                 let cell = &sheet.cells[i][j];
@@ -1095,11 +900,11 @@ pub fn summation(
                     *v = 1;
                     return;
                 }
-                total += cell.value as i64;
+                total += cell.value;
             }
         }
 
-        sheet.cells[r][c].value = total as i32;
+        sheet.cells[r][c].value = total ;
         sheet.cells[r][c].is_error = false;
         *v = 1;
         return;
@@ -1107,7 +912,7 @@ pub fn summation(
 
     let mut root = HashMap::new();
     let mut _err = false;
-    let mut total: i64 = 0;
+    let mut total: i32 = 0;
 
     for i in r1..=r2 {
         for j in c1..=c2 {
@@ -1116,7 +921,7 @@ pub fn summation(
                 _err = true;
             }
             if !_err {
-                total += cell.value as i64;
+                total += cell.value ;
             }
             root.insert((i, j), ());
         }
@@ -1131,7 +936,7 @@ pub fn summation(
     if _err {
         sheet.cells[r][c].is_error = true;
     } else {
-        sheet.cells[r][c].value = total as i32;
+        sheet.cells[r][c].value = total ;
         sheet.cells[r][c].is_error = false;
     }
     dfs_remove_depend(sheet, r, c);
@@ -1139,13 +944,14 @@ pub fn summation(
         for j in c1..=c2 {
             // if !sheet.dependencies.contains_key(&(i, j)) {
             // sheet.dependencies.insert((i, j), HashMap::new());
-            sheet.dependencies.entry((i, j)).or_default();
+            // sheet.dependencies.entry((i, j)).or_default();
 
-            sheet
-                .dependencies
-                .get_mut(&(i, j))
-                .unwrap()
-                .insert((r, c), ());
+            // sheet
+            //     .dependencies
+            //     .get_mut(&(i, j))
+            //     .unwrap()
+            //     .insert((r, c), ());
+            sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
         }
     }
     // sheet
@@ -1173,7 +979,7 @@ pub fn average(
         let mut root = HashMap::new();
         // new()
         let mut _err = false;
-        let mut req: i64 = 0;
+        let mut req: i32 = 0;
         let mut count = 0;
 
         for i in r1..=r2 {
@@ -1182,7 +988,7 @@ pub fn average(
                 if cell.is_error {
                     _err = true;
                 } else {
-                    req += cell.value as i64;
+                    req += cell.value ;
                 }
 
                 root.insert((i, j), ());
@@ -1197,7 +1003,7 @@ pub fn average(
         }
 
         if !_err {
-            sheet.cells[r][c].value = (req / count as i64) as i32;
+            sheet.cells[r][c].value = req / count ;
             sheet.cells[r][c].is_error = false;
         } else {
             sheet.cells[r][c].is_error = true;
@@ -1207,14 +1013,15 @@ pub fn average(
             for j in c1..=c2 {
                 // if !sheet.dependencies.contains_key(&(i, j)) {
                 // sheet.dependencies.insert((i, j), HashMap::new());
-                sheet.dependencies.entry((i, j)).or_default();
-                // ::new());
+                // sheet.dependencies.entry((i, j)).or_default();
+                // // ::new());
 
-                sheet
-                    .dependencies
-                    .get_mut(&(i, j))
-                    .unwrap()
-                    .insert((r, c), ());
+                // sheet
+                //     .dependencies
+                //     .get_mut(&(i, j))
+                //     .unwrap()
+                //     .insert((r, c), ());
+                sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
             }
         }
         // sheet
@@ -1223,20 +1030,20 @@ pub fn average(
         recalculate(sheet, r, c);
         *v = 1;
     } else {
-        let mut req: i64 = 0;
+        let mut req: i32 = 0;
         let mut count = 0;
-        let mut _err = false;
+        // let mut _err = false;
 
         for i in r1..=r2 {
             for j in c1..=c2 {
                 let cell = &sheet.cells[i][j];
                 if cell.is_error {
                     sheet.cells[r][c].is_error = true;
-                    _err = true;
+                    // _err = true;
                     *v = 1;
                     return;
                 }
-                req += cell.value as i64;
+                req += cell.value ;
                 count += 1;
             }
         }
@@ -1246,7 +1053,7 @@ pub fn average(
             return;
         }
 
-        sheet.cells[r][c].value = (req / count as i64) as i32;
+        sheet.cells[r][c].value = req / count  ;
         sheet.cells[r][c].is_error = false;
         *v = 1;
     }
@@ -1266,8 +1073,8 @@ pub fn stdev(
         return;
     }
 
-    let mut sum = 0.0;
-    let mut sum_sq = 0.0;
+    let mut sum = 0;
+    let mut sum_sq = 0;
     let mut count = 0;
 
     if *recalc == 0 {
@@ -1281,9 +1088,9 @@ pub fn stdev(
                 if cell.is_error {
                     _err = true;
                 } else {
-                    let val = cell.value as f64;
+                    let val = cell.value;
                     sum += val;
-                    sum_sq += val * val;
+                    //sum_sq += val * val;
                 }
                 root.insert((i, j), ());
                 count += 1;
@@ -1297,10 +1104,21 @@ pub fn stdev(
         }
 
         if !_err {
-            let mean = sum / count as f64;
-            let variance = (sum_sq / count as f64) - (mean * mean);
+            let mean = sum / count ;
+            // as i32;
+            for i in r1..=r2 {
+                for j in c1..=c2 {
+                    let cell = &sheet.cells[i][j];
+                    // if !cell.is_error {
+                        let val = cell.value;
+                        sum_sq += (val - mean) * (val - mean);
+                    // }
+                }
+            }
+            let variance = (sum_sq / count) as f64;
             let std_dev = variance.sqrt();
-            sheet.cells[r][c].value = std_dev.round() as i32;
+            sheet.cells[r][c].value = std_dev.round() as i32 ;
+            //  as i32;
             sheet.cells[r][c].is_error = false;
         } else {
             sheet.cells[r][c].is_error = true;
@@ -1310,13 +1128,14 @@ pub fn stdev(
             for j in c1..=c2 {
                 // if !sheet.dependencies.contains_key(&(i, j)) {
                 // sheet.dependencies.insert((i, j), HashMap::new());
-                sheet.dependencies.entry((i, j)).or_default();
+                // sheet.dependencies.entry((i, j)).or_default();
 
-                sheet
-                    .dependencies
-                    .get_mut(&(i, j))
-                    .unwrap()
-                    .insert((r, c), ());
+                // sheet
+                //     .dependencies
+                //     .get_mut(&(i, j))
+                //     .unwrap()
+                //     .insert((r, c), ());
+                sheet.dependencies.entry((i, j)).or_default().insert((r, c), ());
             }
         }
         // sheet
@@ -1325,20 +1144,19 @@ pub fn stdev(
         recalculate(sheet, r, c);
         *v = 1;
     } else {
-        let mut _err = false;
+        // let mut _err = false;
 
         for i in r1..=r2 {
             for j in c1..=c2 {
                 let cell = &sheet.cells[i][j];
                 if cell.is_error {
                     sheet.cells[r][c].is_error = true;
-                    _err = true;
+                    // _err = true;
                     *v = 1;
                     return;
                 }
-                let val = cell.value as f64;
+                let val = cell.value;
                 sum += val;
-                sum_sq += val * val;
                 count += 1;
             }
         }
@@ -1348,15 +1166,24 @@ pub fn stdev(
             return;
         }
 
-        let mean = sum / count as f64;
-        let variance = (sum_sq / count as f64) - (mean * mean);
+        let mean = sum / count ;
+        // as i32;
+            for i in r1..=r2 {
+                for j in c1..=c2 {
+                    let cell = &sheet.cells[i][j];
+                    // if !cell.is_error {
+                        let val = cell.value;
+                        sum_sq += (val - mean) * (val - mean);
+                    // }
+                }
+            }
+        let variance = (sum_sq / count) as f64;
         let std_dev = variance.sqrt();
         sheet.cells[r][c].value = std_dev.round() as i32;
         sheet.cells[r][c].is_error = false;
         *v = 1;
     }
 }
-
 use std::thread::sleep;
 use std::time::Duration;
 
