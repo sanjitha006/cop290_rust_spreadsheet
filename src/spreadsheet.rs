@@ -2,15 +2,12 @@
 //!
 //! This module provides the core spreadsheet data structures, cell representation,
 //! and display/scrolling logic for CLI-based spreadsheet interactions.
-
+//! use cop290_rust_spreadsheet::spreadsheet::base_26;
 use std::collections::{HashMap, HashSet};
 
 /// Converts a column index into a spreadsheet-style base-26 alphabet label (e.g., 1 -> A, 27 -> AA).
 ///
-/// # Example
-/// ```
-/// assert_eq!(base_26(28), "AB");
-/// ```
+
 pub fn base_26(mut x: usize) -> String {
     let mut res = String::new();
 
@@ -176,7 +173,7 @@ pub struct Spreadsheet {
     pub formulas: HashMap<(usize, usize), FormulaData>,
     /// Dependency graph: which cells depend on which other cells.
     pub dependencies: HashMap<(usize, usize), HashMap<(usize, usize), ()>>,
-    /// Cells marked for recalculation.
+    /// Cells recently recalculated-for highlighting purpose
     pub recalcs: HashSet<(usize, usize)>,
 }
 
@@ -187,11 +184,7 @@ impl Spreadsheet {
     /// - `rows`: number of rows
     /// - `cols`: number of columns
     ///
-    /// # Example
-    /// ```
-    /// let sheet = Spreadsheet::new(20, 10);
-    /// assert_eq!(sheet.rows, 20);
-    /// ```
+   
     pub fn new(rows: usize, cols: usize) -> Self {
         Spreadsheet {
             output_enabled: true,

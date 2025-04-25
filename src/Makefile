@@ -100,8 +100,11 @@ check:
 # Run tests
 test:
 	$(CARGO) test
+
+doc:
+	$(CARGO) doc --open
+
 coverage:
-	
 	cd .. && cargo tarpaulin --out Html --features "moden"
 
 
